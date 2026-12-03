@@ -9,6 +9,26 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+function scrollElementIntoView(el: HTMLElement, lenis?: Lenis | null, immediate = false) {
+  const stage = document.getElementById("solutions-portfolio-stage");
+  const pinSt = ScrollTrigger.getById("solutions-pin");
+  if (stage && pinSt && el !== stage && stage.contains(el) && el.id !== "solutions-section") {
+    const offsetInsideStage = el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const targetY = pinSt.end + offsetInsideStage - 70;
+    if (lenis) {
+      lenis.scrollTo(targetY, { immediate });
+    } else {
+      window.scrollTo({ top: targetY, behavior: immediate ? "auto" : "smooth" });
+    }
+    return;
+  }
+  if (lenis) {
+    lenis.scrollTo(el, { offset: -70, immediate });
+  } else {
+    el.scrollIntoView({ behavior: immediate ? "auto" : "smooth" });
+  }
+}
+
 /** Smoothly scroll to an in-page section or return to "/" without appending a #hash to the URL. */
 export function navigateToSection(
   e: React.MouseEvent<HTMLAnchorElement>,
@@ -22,12 +42,8 @@ export function navigateToSection(
   const targetId = hashHref.slice(1);
   const el = document.getElementById(targetId);
   if (el) {
-    const lenis = (window as unknown as { lenis?: Lenis }).lenis;
-    if (lenis) {
-      lenis.scrollTo(el, { offset: -70 });
-    } else {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    const lenis = (window as unknown as { lenis?: Lenis }).lenis ?? null;
+    scrollElementIntoView(el, lenis);
   } else {
     window.sessionStorage.setItem("scrollTarget", targetId);
     routerPush("/");
@@ -67,11 +83,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     }
 
     const scrollToElement = (el: Element, immediate = false) => {
-      if (lenis) {
-        lenis.scrollTo(el as HTMLElement, { offset: -70, immediate });
-      } else {
-        el.scrollIntoView({ behavior: immediate || prefersReducedMotion ? "auto" : "smooth" });
-      }
+      scrollElementIntoView(el as HTMLElement, lenis, immediate || prefersReducedMotion);
     };
 
     // Support query param for programmatic QA scroll testing

@@ -34,11 +34,11 @@ export default function HomePage() {
           {/* 4. Our Customers (Change 09) */}
           <CustomersSection />
 
-          {/* 5. What We Do / Solutions */}
-          <SolutionsSection />
-
-          {/* 6. Portfolio (Change 10A, 10B) */}
-          <PortfolioSection />
+          {/* 5 & 6. Pinned What We Do + Portfolio Stage (no dead void between sections) */}
+          <div id="solutions-portfolio-stage">
+            <SolutionsSection />
+            <PortfolioSection />
+          </div>
 
           {/* 7. Testimonials */}
           <TestimonialsSection />

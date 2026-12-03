@@ -48,6 +48,8 @@ export default function PortfolioSection({
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {
+      const stageEl = sectionRef.current?.closest("#solutions-portfolio-stage") ?? undefined;
+
       // 1. Animate Cyan Oval stroke drawing around "pixel perfect"
       const path = circlePathRef.current;
       if (path) {
@@ -59,7 +61,8 @@ export default function PortfolioSection({
 
           ScrollTrigger.create({
             trigger: sectionRef.current,
-            start: "top 70%",
+            pinnedContainer: stageEl,
+            start: "top 68%",
             once: true,
             onEnter: () => {
               gsap.to(path, {
@@ -94,6 +97,7 @@ export default function PortfolioSection({
                 ease: "power3.out",
                 scrollTrigger: {
                   trigger: ".portfolio__bottom-container",
+                  pinnedContainer: stageEl,
                   start: "top 78%",
                   once: true,
                 },
