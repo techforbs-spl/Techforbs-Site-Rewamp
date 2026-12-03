@@ -732,9 +732,22 @@ export const AI_AUTOMATION_ECOSYSTEM: TechEcosystemItem[] = [
 
 export const WEB_DEVELOPMENT_ECOSYSTEM: TechEcosystemItem[] = [
   {
-    name: "React",
+    name: "WordPress",
+    icon: "/images/technologies/666afa6eb6685d452d4d6e53_wp-36-without-filters.svg",
+    alt: "WordPress logo",
+    href: "/technologies/wordpress-development-agency",
+  },
+  {
+    name: "PHP",
+    icon: "/images/technologies/6613b9a8135ca957aa3d95c4_php.svg",
+    alt: "PHP logo",
+    href: "/technologies/php",
+  },
+  {
+    name: "React.js",
     icon: "/images/technologies/6613b9d1ecb1cc050a0e9b21_react.svg",
-    alt: "React logo",
+    alt: "React.js logo",
+    href: "/technologies/react",
   },
   {
     name: "Next.js",
@@ -745,31 +758,178 @@ export const WEB_DEVELOPMENT_ECOSYSTEM: TechEcosystemItem[] = [
     name: "Node.js",
     icon: "/images/technologies/6613ba19ecc9cd312295669d_nodevg.svg",
     alt: "Node.js logo",
+    href: "/technologies/node-js",
   },
   {
-    name: "TypeScript",
-    icon: "/images/technologies/6613b9be680c55ac4b07fa82_python.svg",
-    alt: "TypeScript / Python logo",
+    name: "Express.js",
+    icon: "/images/technologies/664af8c8588e94bdb28086bb_expressjs.svg",
+    alt: "Express.js logo",
   },
   {
     name: "Laravel",
     icon: "/images/technologies/6630d61c4c4edfd2fc11e5c4_laravel.svg",
     alt: "Laravel logo",
+    href: "/technologies/laravel",
+  },
+  {
+    name: "MySQL / DB",
+    icon: "/images/technologies/66963d979771a1787630197d_mysql.svg",
+    alt: "MySQL logo",
+  },
+];
+
+export interface ServiceOffering {
+  id: string;
+  title: string;
+  description: string;
+  href?: string;
+}
+
+export type WebsiteServiceOffering = ServiceOffering;
+
+export const WEBSITE_DEVELOPMENT_OFFERINGS: WebsiteServiceOffering[] = [
+  {
+    id: "wordpress-development",
+    title: "WordPress development",
+    description:
+      "Custom themes, Gutenberg & ACF architectures, headless WordPress setups, and high-speed editorial or marketing websites built without bloated templates.",
+    href: "/services/wordpress-services",
+  },
+  {
+    id: "custom-website-development",
+    title: "Custom website development",
+    description:
+      "Bespoke web platforms, multi-page business websites, and custom portals engineered from scratch around your brand, workflows, and Core Web Vitals.",
+  },
+  {
+    id: "php-development",
+    title: "PHP development",
+    description:
+      "Secure, maintainable PHP backends, custom modules, REST APIs, and legacy system upgrades built for long-term stability and enterprise performance.",
+    href: "/technologies/php",
+  },
+  {
+    id: "cakephp-development",
+    title: "CakePHP development",
+    description:
+      "Rapid MVC web applications, legacy CakePHP upgrades, custom plugins, and database-driven portals structured for clean maintainability.",
+  },
+  {
+    id: "reactjs-development",
+    title: "React.js development",
+    description:
+      "Interactive SPAs, modular component libraries, and lightning-fast Next.js/React storefronts engineered for smooth UX and conversion.",
+    href: "/technologies/react",
+  },
+  {
+    id: "angular-development",
+    title: "Angular development",
+    description:
+      "Enterprise-grade TypeScript frontends, role-based dashboards, and complex multi-step portals built with scalable Angular architecture.",
+  },
+  {
+    id: "nodejs-development",
+    title: "Node.js development",
+    description:
+      "High-concurrency APIs, real-time services, microservices, and full-stack JavaScript backends connecting your website to CRMs and ERPs.",
+    href: "/technologies/node-js",
+  },
+  {
+    id: "website-maintenance",
+    title: "Website maintenance",
+    description:
+      "Proactive uptime monitoring, security patching, dependency & CMS updates, backups, and Core Web Vitals optimization with dependable SLAs.",
+  },
+  {
+    id: "website-customization",
+    title: "Website customization",
+    description:
+      "Tailored UI/UX enhancements, custom plugins or feature extensions, third-party API integrations, and checkout or workflow refinements on your live site.",
+  },
+];
+
+export const WORDPRESS_SERVICES_ECOSYSTEM: TechEcosystemItem[] = [
+  {
+    name: "WordPress",
+    icon: "/images/technologies/666afa6eb6685d452d4d6e53_wp-36-without-filters.svg",
+    alt: "WordPress logo",
+    href: "/technologies/wordpress-development-agency",
+  },
+  {
+    name: "Elementor",
+    icon: "/images/technologies/688c60c2abec0caecbcc6d40_elementor.svg",
+    alt: "Elementor logo",
+  },
+  {
+    name: "ACF",
+    icon: "/images/technologies/688c611222b688c7c2100e0d_ACF.svg",
+    alt: "Advanced Custom Fields (ACF) logo",
+  },
+  {
+    name: "WooCommerce",
+    icon: "/images/technologies/6613b99db664ec9b28788819_woocom.svg",
+    alt: "WooCommerce logo",
+    href: "/technologies/woocommerce",
+  },
+  {
+    name: "WPML",
+    icon: "/images/technologies/688c611ec04b37d19136e164_WPML.svg",
+    alt: "WPML logo",
+  },
+  {
+    name: "WPForms",
+    icon: "/images/technologies/688c60eea25d584abc3fcf5c_WPForms.svg",
+    alt: "WPForms logo",
   },
   {
     name: "PHP",
     icon: "/images/technologies/6613b9a8135ca957aa3d95c4_php.svg",
     alt: "PHP logo",
+    href: "/technologies/php",
   },
   {
-    name: "Shopify",
-    icon: "/images/technologies/6613ba0792d3339b64c8a066_hopify.svg",
-    alt: "Shopify logo",
+    name: "MySQL / DB",
+    icon: "/images/technologies/66963d979771a1787630197d_mysql.svg",
+    alt: "MySQL logo",
+  },
+];
+
+export const WORDPRESS_SERVICES_OFFERINGS: ServiceOffering[] = [
+  {
+    id: "wordpress-theme-development-and-customization",
+    title: "WordPress theme development and customization",
+    description:
+      "Pixel-accurate custom themes, Gutenberg block systems, and tailored theme customizations engineered from your brand or Figma specs without heavy page-builder bloat.",
   },
   {
-    name: "GraphQL",
-    icon: "/images/technologies/688c5fea055c5070b38b092a_GraphQL.svg",
-    alt: "GraphQL logo",
+    id: "wordpress-plugin-development",
+    title: "WordPress plugin development",
+    description:
+      "Clean, modular OOP plugins built to WordPress coding standards — extending your site with custom post types, booking logic, editorial tools, and API bridges.",
+  },
+  {
+    id: "plugin-installation-and-integration",
+    title: "Plugin installation and integration",
+    description:
+      "Safe vetting, conflict-free installation, and end-to-end configuration of ACF, WooCommerce, WPML, WPForms, payment gateways, and CRM/ERP webhooks.",
+  },
+  {
+    id: "custom-wordpress-development",
+    title: "Custom WordPress development",
+    description:
+      "Full-cycle enterprise WordPress builds, multisite networks, membership portals, and headless WordPress + React/Next.js architectures built for scale.",
+  },
+  {
+    id: "wordpress-website-optimization",
+    title: "WordPress website optimization",
+    description:
+      "Core Web Vitals tuning, database query cleanup, object and page caching, asset optimization, and CDN integration for sub-second page loads.",
+  },
+  {
+    id: "wordpress-maintenance",
+    title: "WordPress maintenance",
+    description:
+      "Scheduled core, theme, and plugin updates on staging first, automated off-site backups, malware hardening, and 24/7 uptime monitoring.",
   },
 ];
 

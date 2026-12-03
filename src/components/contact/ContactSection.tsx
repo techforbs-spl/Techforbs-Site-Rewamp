@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cx, type SectionBaseProps } from "@/components/types";
+import ContactMarquee from "./ContactMarquee";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -12,6 +13,10 @@ if (typeof window !== "undefined") {
 export interface ContactSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
   label?: string;
+  /** Optional custom heading text (falls back to default multi-line flagship copy). */
+  title?: string;
+  /** Optional supporting subheading under the main heading. */
+  subtitle?: string;
   /**
    * Prefix for the form controls' own ids (`<prefix>-name`, `-email`,
    * `-message`). Change it alongside `id` when the section is used twice in
@@ -32,6 +37,8 @@ export default function ContactSection({
   id = "contact-section",
   className,
   label = "CONTACT US",
+  title,
+  subtitle,
   fieldIdPrefix = "contact",
   onSubmit,
 }: ContactSectionProps = {}) {
@@ -94,10 +101,29 @@ export default function ContactSection({
               <div className="body-smaller text-uppercase section-label">{label}</div>
             </div>
             <h3 className="contact-section__title title_regular">
-              Let’s build your <br />
-              next digital <br />
-              flagship together
+              {title ? (
+                title
+              ) : (
+                <>
+                  Let’s build your <br />
+                  next digital <br />
+                  flagship together
+                </>
+              )}
             </h3>
+            {subtitle && (
+              <p
+                style={{
+                  marginTop: "0.75rem",
+                  color: "rgba(255, 255, 255, 0.72)",
+                  fontSize: "0.95rem",
+                  lineHeight: 1.6,
+                  maxWidth: "38ch",
+                }}
+              >
+                {subtitle}
+              </p>
+            )}
           </div>
 
           <div
@@ -364,16 +390,7 @@ export default function ContactSection({
       </div>
 
       {/* Marquee Ribbon Ticker */}
-      <div className="contact__marquee" aria-label="Global Innovation Marquee">
-        <div className="contact__marquee-track">
-          <div className="contact__marquee-text title_huge">
-            Global Innovation · Scalable Web Platforms · Certified Specialists · TechForbs Delivery
-          </div>
-          <div className="contact__marquee-text title_huge" aria-hidden="true">
-            Global Innovation · Scalable Web Platforms · Certified Specialists · TechForbs Delivery
-          </div>
-        </div>
-      </div>
+      <ContactMarquee />
     </section>
   );
 }
