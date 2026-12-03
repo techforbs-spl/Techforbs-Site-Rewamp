@@ -47,19 +47,30 @@ export default function SolutionsSection({
     const ctx = gsap.context(() => {
       if (isDesktop && !prefersReducedMotion && sectionRef.current) {
         const total = solutions.length;
+        const thresholds = [0, 0.19, 0.38, 0.57, 0.76, 0.96];
         const st = ScrollTrigger.create({
           trigger: sectionRef.current,
           pin: true,
           start: "top top",
-          end: "+=1500",
+          end: "+=1150",
           scrub: 0.2,
           anticipatePin: 1,
           onUpdate: (self) => {
-            const step = Math.min(
-              total - 1,
-              Math.max(0, Math.floor(self.progress * total))
-            );
-            setActiveTab(step);
+            if (total === thresholds.length) {
+              let step = 0;
+              for (let i = 0; i < thresholds.length; i++) {
+                if (self.progress >= thresholds[i]) {
+                  step = i;
+                }
+              }
+              setActiveTab(step);
+            } else {
+              const step = Math.min(
+                total - 1,
+                Math.max(0, Math.floor(self.progress * total))
+              );
+              setActiveTab(step);
+            }
           },
         });
         scrollTriggerRef.current = st;
@@ -81,13 +92,21 @@ export default function SolutionsSection({
     setActiveTab(index);
     if (scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
-      const progressPerItem = 1 / solutions.length;
-      const targetProgress = (index + 0.35) * progressPerItem;
+      const clickTargets = [0.08, 0.28, 0.47, 0.66, 0.85, 0.97];
+      const targetProgress =
+        solutions.length === clickTargets.length
+          ? clickTargets[index]
+          : (index + 0.35) / solutions.length;
       const targetScroll = st.start + targetProgress * (st.end - st.start);
-      window.scrollTo({
-        top: targetScroll,
-        behavior: "smooth",
-      });
+      const lenis = (window as unknown as { lenis?: { scrollTo: (pos: number) => void } }).lenis;
+      if (lenis) {
+        lenis.scrollTo(targetScroll);
+      } else {
+        window.scrollTo({
+          top: targetScroll,
+          behavior: "smooth",
+        });
+      }
     }
   };
 
