@@ -28,6 +28,41 @@ export interface ContactSectionProps extends SectionBaseProps {
 }
 
 /**
+ * Global Delivery Hubs item rendered in both desktop and mobile contact info blocks.
+ */
+function GlobalDeliveryHubList({ textClassName }: { textClassName?: string }) {
+  return (
+    <ul role="list" className="contact__info-list">
+      <li className="contact__info-item contact__info-item--partner">
+        <a
+          href="https://digicio.ca/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="contact__partner-link"
+          title="Visit Digicio - Enterprise Digital & Transformation"
+        >
+          <div className="contact__partner-badge-row">
+            <span className="contact__partner-badge">Partner</span>
+          </div>
+          <img
+            src="/images/ui/flag-ca.svg"
+            loading="lazy"
+            alt="Canada - DIGICIO Enterprise Digital & Transformation"
+            className="contact__info-item-icon contact__info-item-icon--partner contact__partner-flag"
+          />
+          <strong className={cx("contact__info-item-text contact__partner-name", textClassName)}>
+            DIGICIO
+          </strong>
+          <span className={cx("contact__info-item-text contact__partner-desc", textClassName)}>
+            Enterprise Digital &amp; Transformation
+          </span>
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+/**
  * "Contact Us" — office details beside the enquiry form.
  *
  * Animation: the left and right columns rise 35px with a 0.15s stagger when
@@ -171,31 +206,7 @@ export default function ContactSection({
                 <div className="contact__info-title">
                   <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
                 </div>
-                <ul role="list" className="contact__info-list">
-                  <li className="contact__info-item contact__info-item--partner">
-                    <a
-                      href="https://digicio.ca/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact__partner-link"
-                      title="Visit Digicio - Enterprise Digital & Transformation"
-                    >
-                      <img
-                        src="/images/ui/flag-ca.svg"
-                        loading="lazy"
-                        alt="Canada - DIGICIO Enterprise Digital & Transformation"
-                        className="contact__info-item-icon contact__info-item-icon--partner"
-                      />
-                      <div className="contact__info-item-text" style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
-                        <div>
-                          <span className="contact__partner-badge">Partner</span>
-                        </div>
-                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO</strong>
-                        <span style={{ fontWeight: 400, textTransform: "none", opacity: 0.85, fontSize: "0.85rem" }}>Enterprise Digital &amp; Transformation</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
+                <GlobalDeliveryHubList />
               </div>
             </div>
 
@@ -336,36 +347,11 @@ export default function ContactSection({
                   </li>
                 </ul>
               </div>
-              <div className="contact__info-col" style={{ marginTop: '1.5rem' }}>
+              <div className="contact__info-col" style={{ marginTop: "1.5rem" }}>
                 <div className="contact__info-title">
                   <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
                 </div>
-                <ul role="list" className="contact__info-list">
-                  <li className="contact__info-item contact__info-item--partner">
-                    <a
-                      href="https://digicio.ca/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact__partner-link"
-                      title="Visit Digicio - Enterprise Digital & Transformation"
-                      style={{ display: "flex", alignItems: "center", gap: "0.75rem", textDecoration: "none", color: "inherit" }}
-                    >
-                      <img
-                        src="/images/ui/flag-ca.svg"
-                        loading="lazy"
-                        alt="Canada - DIGICIO Enterprise Digital & Transformation"
-                        className="contact__info-item-icon contact__info-item-icon--partner"
-                      />
-                      <div className="contact__info-item-text text-uppercase body-smaller weight-600" style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
-                        <div>
-                          <span className="contact__partner-badge">Partner</span>
-                        </div>
-                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO</strong>
-                        <span style={{ fontWeight: 400, textTransform: "none", opacity: 0.85, fontSize: "0.85rem" }}>Enterprise Digital &amp; Transformation</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
+                <GlobalDeliveryHubList textClassName="text-uppercase body-smaller weight-600" />
               </div>
             </div>
             <a

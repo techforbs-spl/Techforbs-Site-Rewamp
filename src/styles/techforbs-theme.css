@@ -2366,6 +2366,12 @@ body {
   margin-bottom: 0 !important;
 }
 
+.section--build-for:not(.tf-inner-stack-section) {
+  --build-for-sticky-top: 4.5rem;
+  --build-for-stack-step: 3.35rem;
+  padding-bottom: 0.75rem !important;
+}
+
 .section--build-for.is_home {
   padding-bottom: 0.25rem !important;
 }
@@ -2378,36 +2384,49 @@ body {
 
 @media screen and (min-width: 992px) {
   .build-for__inner-left {
-    grid-column-gap: 4rem !important;
-    grid-row-gap: 4rem !important;
+    grid-column-gap: 3.25rem !important;
+    grid-row-gap: 3.25rem !important;
     flex-flow: column !important;
     flex: 1 !important;
     padding-right: 5rem !important;
     display: flex !important;
     position: sticky !important;
-    top: 7rem !important;
+    top: 6.5rem !important;
     height: auto !important;
     box-sizing: border-box !important;
   }
 
   .build-for__inner-right {
-    grid-row-gap: 1rem !important;
+    grid-row-gap: 1.75rem !important;
     flex-direction: column !important;
     flex: 1 !important;
     max-width: 40rem !important;
     display: flex !important;
     position: relative !important;
-    padding-bottom: 2.5rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  .section--build-for:not(.tf-inner-stack-section) .build-for__inner-right {
+    padding-bottom: calc((var(--build-for-stack-step, 3.35rem) * 3) + 1rem) !important;
+  }
+
+  .build-for__card-slot {
+    position: sticky !important;
+    top: var(--build-for-sticky-top, 4.5rem) !important;
+    transform: translateY(
+      calc(var(--card-index, 0) * var(--build-for-stack-step, 3.35rem))
+    ) !important;
+    will-change: transform;
   }
 
   .build-for__card {
-    grid-column-gap: 2rem !important;
-    grid-row-gap: 2rem !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    grid-column-gap: 1.5rem !important;
+    grid-row-gap: 1.25rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     background-color: #13141f !important;
     border-radius: 1.5rem 0.25rem !important;
     flex-flow: column !important;
-    padding: 2.5rem !important;
+    padding: 0.95rem 2rem 1.55rem !important;
     display: flex !important;
     position: sticky !important;
     top: 7rem !important;
@@ -2417,8 +2436,15 @@ body {
     min-height: auto !important;
     max-height: none !important;
     margin-bottom: 0 !important;
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.45) !important;
+    transform-origin: top center !important;
     transition: border-color 0.4s ease, box-shadow 0.4s ease !important;
-    will-change: transform;
+    will-change: transform, filter;
+  }
+
+  .section--build-for:not(.tf-inner-stack-section) .build-for__card {
+    position: relative !important;
+    top: 0 !important;
   }
 
   .build-for__card:last-child {
@@ -2427,8 +2453,8 @@ body {
 
   .build-for__card-head {
     z-index: 1 !important;
-    grid-column-gap: 1.5rem !important;
-    grid-row-gap: 1.5rem !important;
+    grid-column-gap: 1.25rem !important;
+    grid-row-gap: 0.85rem !important;
     flex-flow: wrap !important;
     justify-content: space-between !important;
     align-items: center !important;
@@ -2438,7 +2464,7 @@ body {
 
   .build-for__card-image {
     z-index: 1 !important;
-    aspect-ratio: 16/9 !important;
+    aspect-ratio: 716 / 295 !important;
     object-fit: cover !important;
     border-radius: 1rem 0.25rem !important;
     width: 100% !important;
@@ -2452,10 +2478,10 @@ body {
 
   .build-for__card-content {
     z-index: 1 !important;
-    grid-column-gap: 1.5rem !important;
-    grid-row-gap: 1.5rem !important;
+    grid-column-gap: 1.25rem !important;
+    grid-row-gap: 1.1rem !important;
     flex-flow: column !important;
-    padding-top: 0.625rem !important;
+    padding-top: 0.2rem !important;
     display: flex !important;
     position: relative !important;
   }
@@ -2466,33 +2492,56 @@ body {
     border-bottom-left-radius: 1rem !important;
     padding: 0.5rem !important;
   }
-}
 
-/* media for desktop wider screens */
-@media screen and (min-aspect-ratio: 16 / 8) and (min-width: 1600px) {
-  .build-for__card-image {
-    aspect-ratio: 716/295 !important;
+  .section--build-for:not(.tf-inner-stack-section) + .section--awards-grid.is_home {
+    padding-top: 2rem !important;
+    padding-bottom: 3.5rem !important;
   }
 }
 
-/* media for laptop taller screens */
-@media screen and (min-width: 992px) and (max-width: 1599px) and (max-height: 960px) {
-  .build-for__card-image {
-    aspect-ratio: 716/295 !important;
+/* Mac & taller / wider desktop screens: prevent extra blank gap below stacked deck */
+@media screen and (min-width: 992px) and (min-height: 860px),
+  screen and (min-width: 1600px) {
+  .section--build-for:not(.tf-inner-stack-section) {
+    --build-for-sticky-top: 4.85rem;
+    --build-for-stack-step: 3.55rem;
+    padding-bottom: 0.25rem !important;
+  }
+  .section--build-for:not(.tf-inner-stack-section) .build-for__inner-left {
+    top: 7rem !important;
+  }
+  .section--build-for:not(.tf-inner-stack-section) .build-for__inner-right {
+    padding-bottom: calc((var(--build-for-stack-step, 3.55rem) * 3) + 0.5rem) !important;
+  }
+  .section--build-for:not(.tf-inner-stack-section) + .section--awards-grid.is_home {
+    padding-top: 1.5rem !important;
+    padding-bottom: 3rem !important;
+  }
+  .section--build-for:not(.tf-inner-stack-section) + .section--awards-grid.is_home .awards-grid__item {
+    min-height: 98px !important;
+    height: 98px !important;
+    padding: 0.5rem 1rem !important;
   }
 }
 
-/* media for laptop shorter screens */
-@media screen and (min-width: 992px) and (max-height: 740px) {
-  .build-for__card-image {
-    aspect-ratio: 716/250 !important;
+/* media for laptop shorter screens (768p / 720p) */
+@media screen and (min-width: 992px) and (max-height: 780px) {
+  .section--build-for:not(.tf-inner-stack-section) {
+    --build-for-sticky-top: 4.1rem;
+    --build-for-stack-step: 2.95rem;
   }
-  .build-for__card {
-    padding: 1.5rem !important;
-    grid-row-gap: 1rem !important;
+  .section--build-for:not(.tf-inner-stack-section) .build-for__inner-left {
+    top: 5.5rem !important;
+  }
+  .build-for__card-image {
+    aspect-ratio: 716 / 240 !important;
+  }
+  .section--build-for:not(.tf-inner-stack-section) .build-for__card {
+    padding: 0.85rem 1.5rem 1.25rem !important;
+    grid-row-gap: 0.85rem !important;
   }
   .build-for__card-content {
-    grid-row-gap: 1rem !important;
+    grid-row-gap: 0.85rem !important;
     padding-top: 0 !important;
   }
   .build-for__card-highlight {
@@ -3137,12 +3186,51 @@ body {
 }
 
 .contact__partner-link {
-  display: flex !important;
+  display: grid !important;
+  grid-template-columns: 1.5rem 1fr !important;
+  column-gap: 0.75rem !important;
+  row-gap: 0.2rem !important;
   align-items: center !important;
-  gap: 0.75rem !important;
   text-decoration: none !important;
   color: inherit !important;
   transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+
+.contact__partner-badge-row {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  margin-bottom: 0.35rem !important;
+}
+
+.contact__partner-flag {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  align-self: center !important;
+  justify-self: center !important;
+}
+
+.contact__partner-name {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  align-self: center !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  opacity: 0.95 !important;
+}
+
+.contact__partner-desc {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+  font-size: 0.85rem !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+  line-height: 1.35 !important;
+  opacity: 0.8 !important;
+  margin-top: 0.1rem !important;
 }
 
 .contact__partner-link:hover {
@@ -3152,6 +3240,7 @@ body {
 
 .contact__partner-link:hover .contact__info-item-text {
   color: #ffffff !important;
+  opacity: 1 !important;
 }
 
 .contact__info-item-icon--partner {
@@ -3169,7 +3258,8 @@ body {
   font-size: 0.58rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
-  padding: 0.12rem 0.45rem !important;
+  text-transform: uppercase !important;
+  padding: 0.14rem 0.48rem !important;
   border-radius: 9999px !important;
   background: rgba(0, 163, 255, 0.15) !important;
   border: 1px solid rgba(0, 200, 255, 0.4) !important;

@@ -48,71 +48,102 @@ export default function WhoWeBuildFor({
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      const cardEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card");
-      if (!cardEls || !cardEls.length) return;
+      const slotEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card-slot");
+      if (!slotEls || !slotEls.length) return;
 
       const mm = gsap.matchMedia();
 
-      // Desktop / Laptop (min-width: 992px): MindMarket Deck Stacking Choreography
+      // Desktop / Laptop (min-width: 992px): MindMarket Stacked Deck Choreography
       mm.add("(min-width: 992px)", () => {
-        cardEls.forEach((card, i) => {
-          if (i > 0) {
-            const rotStart = i % 2 === 1 ? -3.5 : 3.5;
-            // Entering card straightens from alternating tilt, scale 0.95 -> 1, y: 45 -> 0
-            gsap.fromTo(
-              card,
-              {
-                rotate: rotStart,
-                scale: 0.95,
-                y: 45,
-                transformOrigin: "center center",
-              },
-              {
-                rotate: 0,
-                scale: 1,
-                y: 0,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top 95%",
-                  end: "top 120px",
-                  scrub: 0.5,
-                },
-              }
-            );
+        const slotsArr = Array.from(slotEls);
+        const total = slotsArr.length;
+        const arriveProgress: number[] = slotsArr.map((_, idx) => (idx === 0 ? 1 : 0));
+        const stackProgress: number[] = slotsArr.map(() => 0);
 
-            // Preceding card underneath recedes smoothly into stack (scale 0.97, brightness 0.9)
-            const prevCard = cardEls[i - 1];
-            if (prevCard) {
-              gsap.to(prevCard, {
-                scale: 0.97,
-                filter: "brightness(0.9)",
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top 75%",
-                  end: "top 120px",
-                  scrub: 0.5,
-                },
-              });
+        const getDockViewportTop = (slot: HTMLElement) => {
+          const cs = window.getComputedStyle(slot);
+          const topPx = Number.parseFloat(cs.top);
+          const translateY =
+            cs.transform && cs.transform !== "none"
+              ? new DOMMatrix(cs.transform).m42
+              : 0;
+          return (Number.isFinite(topPx) ? topPx : 72) + translateY;
+        };
+
+        const syncDeck = () => {
+          slotsArr.forEach((slot, k) => {
+            const card = slot.querySelector<HTMLElement>(".build-for__card");
+            if (!card) return;
+            const arrive = k === 0 ? 1 : arriveProgress[k];
+            const rotStart = k === 0 ? 0 : k % 2 === 1 ? -3.5 : 3.5;
+            let depth = 0;
+            for (let j = k + 1; j < total; j++) {
+              depth += stackProgress[j];
             }
+            const entryScale = 0.96 + 0.04 * arrive;
+            const deckScale = Math.max(0.88, 1 - depth * 0.026);
+            const brightness = Math.max(0.62, 1 - depth * 0.12);
+
+            gsap.set(card, {
+              rotate: rotStart * (1 - arrive),
+              y: 30 * (1 - arrive),
+              scale: entryScale * deckScale,
+              filter: `brightness(${brightness.toFixed(3)})`,
+              transformOrigin: "top center",
+            });
+          });
+        };
+
+        slotsArr.forEach((slot, i) => {
+          if (i > 0) {
+            // Entering card straightens cleanly from alternating tilt down to its stacked dock top
+            ScrollTrigger.create({
+              trigger: slot,
+              start: "top 92%",
+              end: () => `top ${Math.round(getDockViewportTop(slot))}px`,
+              scrub: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                arriveProgress[i] = self.progress;
+                syncDeck();
+              },
+            });
+
+            // As this card glides over the stacked cards beneath it, recede underlying cards progressively
+            ScrollTrigger.create({
+              trigger: slot,
+              start: "top 72%",
+              end: () => `top ${Math.round(getDockViewportTop(slot))}px`,
+              scrub: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                stackProgress[i] = self.progress;
+                syncDeck();
+              },
+            });
           }
 
           // Active audience kinetic text sync (Agencies -> SMEs -> Startups -> Enterprise)
           ScrollTrigger.create({
-            trigger: card,
-            start: i === 0 ? "top 80%" : "top 220px",
+            trigger: slot,
+            start: () =>
+              i === 0
+                ? "top 80%"
+                : `top ${Math.round(getDockViewportTop(slot) + 120)}px`,
+            invalidateOnRefresh: true,
             onEnter: () => setActiveAudienceIndex(i),
             onLeaveBack: () => setActiveAudienceIndex(Math.max(0, i - 1)),
           });
         });
+
+        syncDeck();
       });
 
       // Tablet / Mobile (max-width: 991px): Clean Sequential Stack
       mm.add("(max-width: 991px)", () => {
-        cardEls.forEach((card, i) => {
+        slotEls.forEach((slot, i) => {
           ScrollTrigger.create({
-            trigger: card,
+            trigger: slot,
             start: "top 60%",
             end: "bottom 40%",
             onEnter: () => setActiveAudienceIndex(i),
@@ -178,42 +209,47 @@ export default function WhoWeBuildFor({
             {cards.map((card, idx) => (
               <div
                 key={card.title}
-                className={cx("build-for__card", activeAudienceIndex === idx && "is-active-docked")}
+                className="build-for__card-slot"
                 data-card-index={idx}
+                style={{ "--card-index": idx, zIndex: idx + 1 } as React.CSSProperties}
               >
-                <div className="build-for__card-head">
-                  <div className="build-for__card-head-left">
-                    <Image
-                      loading="eager"
-                      src={card.icon}
-                      alt={card.title}
-                      width={28}
-                      height={28}
-                      className="build-for__card-icon"
-                    />
-                    <h4 className="build-for__card-title">{card.title}</h4>
-                  </div>
-                  <div className="build-for__card-head-right">
-                    <div className="cms-tag is-bigger">{card.tag}</div>
-                  </div>
-                </div>
-                <Image
-                  loading="eager"
-                  src={card.image}
-                  alt={card.title}
-                  width={1114}
-                  height={627}
-                  className="build-for__card-image"
-                />
-                <div className="build-for__card-content">
-                  <div className="build-for__card-text">
-                    <div className="build_rich-text w-richtext">
-                      <p>{card.text}</p>
+                <div
+                  className={cx("build-for__card", activeAudienceIndex === idx && "is-active-docked")}
+                >
+                  <div className="build-for__card-head">
+                    <div className="build-for__card-head-left">
+                      <Image
+                        loading="eager"
+                        src={card.icon}
+                        alt={card.title}
+                        width={28}
+                        height={28}
+                        className="build-for__card-icon"
+                      />
+                      <h4 className="build-for__card-title">{card.title}</h4>
+                    </div>
+                    <div className="build-for__card-head-right">
+                      <div className="cms-tag is-bigger">{card.tag}</div>
                     </div>
                   </div>
-                  <div className="build-for__card-highlight">{card.highlight}</div>
+                  <Image
+                    loading="eager"
+                    src={card.image}
+                    alt={card.title}
+                    width={1114}
+                    height={627}
+                    className="build-for__card-image"
+                  />
+                  <div className="build-for__card-content">
+                    <div className="build-for__card-text">
+                      <div className="build_rich-text w-richtext">
+                        <p>{card.text}</p>
+                      </div>
+                    </div>
+                    <div className="build-for__card-highlight">{card.highlight}</div>
+                  </div>
+                  <div className="build-for__card-overlay"></div>
                 </div>
-                <div className="build-for__card-overlay"></div>
               </div>
             ))}
           </div>
