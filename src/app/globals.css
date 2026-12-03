@@ -316,20 +316,23 @@ body {
 
 /* ==========================================================================
    CHANGE 05: PORTFOLIO CAROUSEL — AUTHENTIC CHE IT REFERENCE CARD DIMENSIONS
-   Matching Image 3 & CHE IT Reference Proportions (height: ~520px-560px)
+   Matching Image 3 & CHE IT Reference Proportions (aspect-ratio: 745 / 618)
    ========================================================================== */
 .case-item.is-no-link {
   display: flex !important;
   flex-direction: column !important;
-  height: 100% !important;
+  height: auto !important;
   width: 100% !important;
-  min-height: clamp(560px, 50vw, 680px) !important;
+  min-height: 0 !important;
   box-sizing: border-box !important;
 }
 
 .case-item.is-no-link .case-item-image {
   width: 100% !important;
-  height: clamp(480px, 44vw, 560px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 745 / 618 !important;
+  margin-bottom: 1.125rem !important;
   position: relative !important;
   overflow: hidden !important;
   display: flex !important;
@@ -337,29 +340,48 @@ body {
   justify-content: center !important;
   border-top-left-radius: 0px !important;
   border-top-right-radius: 2.25rem !important;
-  border-bottom-left-radius: 0.5rem !important;
-  border-bottom-right-radius: 0.5rem !important;
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
   flex-shrink: 0 !important;
 }
 
-.case-item.is-no-link .case-item-thumb {
+.case-item.is-no-link .case-item-image.is-full-bleed {
+  padding-top: 0 !important;
+}
+
+.case-item.is-no-link .case-item-thumb,
+.case-item.is-no-link .case-item-thumb.min-height {
   width: 100% !important;
   height: 100% !important;
+  min-height: 0 !important;
   object-fit: cover !important;
   object-position: center !important;
   border-top-left-radius: 0px !important;
   border-top-right-radius: 2.25rem !important;
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
   display: block !important;
 }
 
 .case-item.is-no-link .case-item-title {
-  min-height: 2.75rem !important;
-  font-size: 1.125rem !important;
-  line-height: 1.35 !important;
-  margin-top: 1.25rem !important;
+  color: #fafafa !important;
+  font-size: 1.25rem !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  margin-top: 0 !important;
   margin-bottom: 0.5rem !important;
-  display: flex !important;
-  align-items: center !important;
+}
+
+.case-item.is-no-link .case-item_tags {
+  margin-top: 0.35rem !important;
+}
+
+.case-item.is-no-link .case-item_tags .cms-tag {
+  color: rgba(250, 250, 250, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  font-size: 0.65rem !important;
+  font-weight: 600 !important;
+  padding: 0.28rem 0.75rem !important;
 }
 
 .case-item.is-no-link .case-item-description {

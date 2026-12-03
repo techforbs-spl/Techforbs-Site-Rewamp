@@ -797,6 +797,10 @@ body {
 /* ==========================================================================
    04. OUR CUSTOMERS CARDS (RICH VISIBLE BACKGROUND + DARK GRADIENT OVERLAY)
    ========================================================================== */
+.customers__title-line {
+  background-color: var(--tf-blue-vibrant, #0088ff) !important;
+}
+
 .customers__item {
   aspect-ratio: 546/465 !important;
   border-radius: 1.5rem 0.25rem !important;
@@ -904,8 +908,8 @@ body {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
-    padding-top: clamp(80px, 10vh, 100px) !important;
-    padding-bottom: clamp(30px, 4.5vh, 48px) !important;
+    padding-top: clamp(72px, 8.5vh, 96px) !important;
+    padding-bottom: clamp(28px, 4vh, 48px) !important;
     box-sizing: border-box !important;
     scroll-margin-top: 80px !important;
   }
@@ -917,16 +921,36 @@ body {
     justify-content: center !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
-    row-gap: clamp(16px, 2.5vh, 28px) !important;
-    gap: clamp(16px, 2.5vh, 28px) !important;
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+    row-gap: clamp(2.75rem, 5.5vh, 4.75rem) !important;
+    gap: clamp(2.75rem, 5.5vh, 4.75rem) !important;
     box-sizing: border-box !important;
   }
 
-  /* Vertically center the left 6-service list with the right-side active card */
+  .solutions__inner-head .heading_combined {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    column-gap: 2.5rem !important;
+  }
+
+  .solutions__inner-head .heading_label {
+    width: 8rem !important;
+    min-width: 8rem !important;
+    flex-shrink: 0 !important;
+    padding-top: 0.55rem !important;
+  }
+
+  .solutions__inner-content {
+    padding-left: 10.5rem !important;
+  }
+
+  /* Align left service list top-to-top with the right-side active info card */
   .solutions__tabs {
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
-    gap: clamp(2rem, 3.5vw, 4rem) !important;
+    gap: clamp(3rem, 5vw, 5.5rem) !important;
   }
 }
 
@@ -957,7 +981,7 @@ body {
   background: var(--tf-black) !important;
   color: rgba(255, 255, 255, 0.55) !important;
   text-align: left !important;
-  padding: clamp(0.68rem, 1.2vh, 0.92rem) 0.5rem clamp(0.68rem, 1.2vh, 0.92rem) 1.25rem !important;
+  padding: clamp(0.95rem, 1.5vh, 1.2rem) 0.5rem clamp(0.95rem, 1.5vh, 1.2rem) 0 !important;
   font-weight: 500 !important;
   line-height: 1.2 !important;
   border: none !important;
@@ -985,7 +1009,7 @@ body {
   font-weight: 600 !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  transform: translateX(6px) !important;
+  transform: translateX(0) !important;
 }
 
 .solutions__tabs-nav-item.w--current::before,
@@ -993,13 +1017,27 @@ body {
 .solutions__tab-link.w--current::before {
   content: "" !important;
   position: absolute !important;
-  left: 0 !important;
+  left: -0.875rem !important;
   top: 25% !important;
   height: 50% !important;
   width: 3px !important;
   background: #00d2ff !important;
   border-radius: 2px !important;
   box-shadow: 0 0 10px rgba(0, 210, 255, 0.8) !important;
+}
+
+@media screen and (max-width: 991px) {
+  .solutions__tabs-nav-item,
+  .solutions__tab-link,
+  .solutions__tabs-nav-item.w-tab-link {
+    padding-left: 1rem !important;
+  }
+
+  .solutions__tabs-nav-item.w--current::before,
+  .solutions__tabs-nav-item.is-active::before,
+  .solutions__tab-link.w--current::before {
+    left: 0 !important;
+  }
 }
 
 /* 05-A: Right-Side 6-Card Sequencer Stage */
@@ -1057,20 +1095,51 @@ body {
 
 /* Card Detail Content Container */
 .solutions__tabs-pane-content {
-  background-image: url("/images/ui/solution-card-bg-blue.webp") !important;
+  position: relative !important;
+  background-image:
+    linear-gradient(to bottom right, rgba(16, 16, 16, 0.88) 0%, rgba(16, 16, 16, 0.25) 35%, rgba(16, 16, 16, 0) 65%),
+    url("/images/ui/solution-card-bg-blue.webp") !important;
   background-position: 50% !important;
   background-repeat: no-repeat !important;
   background-size: cover !important;
-  border: 1px solid rgba(0, 163, 255, 0.25) !important;
-  box-shadow: 0 0 45px rgba(0, 119, 255, 0.12) !important;
+  border: none !important;
+  box-shadow: none !important;
   border-radius: 1.5rem !important;
+  overflow: hidden !important;
   width: 100% !important;
   height: 100% !important;
   box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  padding: clamp(1.2rem, 2vh, 1.6rem) clamp(1.5rem, 2.5vw, 2.25rem) !important;
+  padding: clamp(1.1rem, 1.8vh, 1.5rem) clamp(1.5rem, 2.5vw, 2.25rem) !important;
+}
+
+/* Fading Sky-Blue Curved Bottom-Right Border (Invisible on Top & Left) */
+.solutions__tabs-pane-content::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  padding: 1px !important;
+  background: linear-gradient(
+    to bottom right,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, 0) 53%,
+    rgba(56, 189, 248, 0.14) 68%,
+    rgba(56, 189, 248, 0.34) 85%,
+    rgba(125, 211, 252, 0.45) 100%
+  ) !important;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
 }
 
 .solutions__tabs-head {

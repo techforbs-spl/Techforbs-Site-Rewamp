@@ -24,9 +24,10 @@ export default function PortfolioCard({ item, href }: PortfolioCardProps) {
         <span className="sr-only">{item.title}</span>
       </Link>
       <div
-        className="case-item-image"
+        className="case-item-image is-full-bleed"
         style={{
           backgroundColor: item.bgColor,
+          paddingTop: "0px",
           borderTopLeftRadius: "0px",
           borderTopRightRadius: "2.25rem",
           borderBottomLeftRadius: "0px",

@@ -225,9 +225,6 @@ export default function CustomersSection({
               </div>
             )}
           </div>
-
-          <div className="customers__slider-gradient left pointer-events-none"></div>
-          <div className="customers__slider-gradient right pointer-events-none"></div>
         </div>
       </div>
     </section>
