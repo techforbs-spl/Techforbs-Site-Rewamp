@@ -478,17 +478,20 @@ body {
 
 /* Digital Marketing Clean Layout - Exact 1-to-1 Spacing Matching All Other Solution Cards */
 .solutions__tabs-list.is-digital-marketing-list {
-  columns: 2 !important;
-  gap: 2.5rem !important;
-  margin-bottom: -1rem !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  column-gap: 2.5rem !important;
+  row-gap: 0.85rem !important;
+  columns: unset !important;
+  margin-bottom: 0 !important;
   padding-left: 0 !important;
   list-style-type: none !important;
 }
 
 @media (max-width: 991px) {
   .solutions__tabs-list.is-digital-marketing-list {
-    columns: unset !important;
-    gap: 1rem !important;
+    grid-template-columns: 1fr !important;
+    row-gap: 0.75rem !important;
   }
 }
 
@@ -498,9 +501,9 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  font-size: 1rem !important;
-  line-height: 1.2 !important;
-  margin-bottom: 1rem !important;
+  font-size: clamp(0.875rem, 1.05vw, 0.9375rem) !important;
+  line-height: 1.35 !important;
+  margin-bottom: 0 !important;
   min-height: unset !important;
   color: #ffffff !important;
 }

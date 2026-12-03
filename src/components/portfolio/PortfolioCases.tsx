@@ -44,11 +44,17 @@ export default function PortfolioCases({
   className,
   title = "Winning with us: our clients' success",
   items = PORTFOLIO_DATA,
-  portfolioHref = "/#portfolio-section",
+  portfolioHref = "/",
   viewAllLabel = "View all",
 }: PortfolioCasesProps = {}) {
   const swiperRef = useRef<SwiperType | null>(null);
   const mounted = useIsClient();
+
+  const handlePortfolioNavigate = () => {
+    if (portfolioHref === "/" && typeof window !== "undefined") {
+      window.sessionStorage.setItem("scrollTarget", "portfolio-section");
+    }
+  };
 
   return (
     <section id={id} className={cx("tech-benefits", className)}>
@@ -84,7 +90,7 @@ export default function PortfolioCases({
             >
               {items.map((item) => (
                 <SwiperSlide key={item.id} className="swiper-slide w-dyn-item">
-                  <PortfolioCard item={item} href={portfolioHref} />
+                  <PortfolioCard item={item} href={portfolioHref} onClick={handlePortfolioNavigate} />
                 </SwiperSlide>
               ))}
             </Swiper>
@@ -126,7 +132,7 @@ export default function PortfolioCases({
       {viewAllLabel && (
         <div className="fade-up-alt">
           <div className="tech-benefits-buttons">
-            <Link href={portfolioHref} className="button">
+            <Link href={portfolioHref} onClick={handlePortfolioNavigate} className="button">
               {viewAllLabel}
             </Link>
           </div>

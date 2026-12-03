@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { TECHNOLOGIES_DATA } from "@/data/siteData";
 import { cx } from "@/components/types";
+import { navigateToSection } from "@/components/smooth-scroll/SmoothScroll";
 
 export interface NavbarProps {
   /** Extra class names appended to the <header> element. */
@@ -18,6 +20,7 @@ export interface NavbarProps {
  * so dropdowns do not disappear when moving the cursor across elements.
  */
 export default function Navbar({ className }: NavbarProps = {}) {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -383,49 +386,49 @@ export default function Navbar({ className }: NavbarProps = {}) {
                               </div>
                               <ul role="list" className="menu">
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Custom web portals
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Client portals
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Job portals
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Custom CRM
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Ecommerce portals
-                                  </Link>
+                                  </a>
                                 </li>
                               </ul>
                             </div>
@@ -434,40 +437,40 @@ export default function Navbar({ className }: NavbarProps = {}) {
                               <div className="sub-menu__title">INDUSTRIES</div>
                               <ul role="list" className="menu">
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Automotive software
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     HR software
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Media software
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Edtech software
-                                  </Link>
+                                  </a>
                                 </li>
                               </ul>
                             </div>
@@ -478,49 +481,49 @@ export default function Navbar({ className }: NavbarProps = {}) {
                               </div>
                               <ul role="list" className="menu">
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     AI-first development
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     White label development
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     MVP development
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Low code development
-                                  </Link>
+                                  </a>
                                 </li>
                                 <li className="menu__item">
-                                  <Link
+                                  <a
                                     href="#solutions-section"
-                                    onClick={closeAll}
+                                    onClick={(e) => navigateToSection(e, "#solutions-section", router.push, closeAll)}
                                     className="menu__link"
                                   >
                                     Vibe coding
-                                  </Link>
+                                  </a>
                                 </li>
                               </ul>
                             </div>
@@ -531,13 +534,13 @@ export default function Navbar({ className }: NavbarProps = {}) {
                             <div className="sub-menu__bottom-text">
                               Need guidance to get started?
                             </div>
-                            <Link
+                            <a
                               href="#contact-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#contact-section", router.push, closeAll)}
                               className="sub-menu__bottom-link services-book-call-btn"
                             >
                               Book a call
-                            </Link>
+                            </a>
                           </div>
                         </div>
                       </div>
@@ -613,20 +616,20 @@ export default function Navbar({ className }: NavbarProps = {}) {
                         </div>
                         <div className="header__nav-sub-group-wrap">
                           <div className="header__nav-sub-group one-column">
-                            <Link
+                            <a
                               href="#portfolio-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#portfolio-section", router.push, closeAll)}
                               className="header__nav-sub-link"
                             >
                               Case studies
-                            </Link>
-                            <Link
+                            </a>
+                            <a
                               href="#customers-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#customers-section", router.push, closeAll)}
                               className="header__nav-sub-link"
                             >
                               Global Brands
-                            </Link>
+                            </a>
                           </div>
                         </div>
                       </div>
@@ -702,34 +705,34 @@ export default function Navbar({ className }: NavbarProps = {}) {
                         </div>
                         <div className="header__nav-sub-group-wrap">
                           <div className="header__nav-sub-group one-column">
-                            <Link
+                            <a
                               href="#contact-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#contact-section", router.push, closeAll)}
                               className="header__nav-sub-link"
                             >
                               Podcast
-                            </Link>
-                            <Link
+                            </a>
+                            <a
                               href="#portfolio-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#portfolio-section", router.push, closeAll)}
                               className="header__nav-sub-link"
                             >
                               Blog
-                            </Link>
-                            <Link
+                            </a>
+                            <a
                               href="#team-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#team-section", router.push, closeAll)}
                               className="header__nav-sub-link"
                             >
                               Our team
-                            </Link>
-                            <Link
+                            </a>
+                            <a
                               href="#contact-section"
-                              onClick={closeAll}
+                              onClick={(e) => navigateToSection(e, "#contact-section", router.push, closeAll)}
                               className="header__nav-sub-link"
                             >
                               Career
-                            </Link>
+                            </a>
                           </div>
                         </div>
                       </div>
@@ -742,13 +745,13 @@ export default function Navbar({ className }: NavbarProps = {}) {
             {/* Navbar CTA Button - Change 06: Renamed to "Let's Talk" */}
             <div className="header__cta">
               <div className="button-wrapper">
-                <Link
+                <a
                   href="#contact-section"
-                  onClick={closeAll}
+                  onClick={(e) => navigateToSection(e, "#contact-section", router.push, closeAll)}
                   className="button button_smaller w-inline-block"
                 >
                   <div>Let&apos;s Talk</div>
-                </Link>
+                </a>
               </div>
             </div>
           </div>

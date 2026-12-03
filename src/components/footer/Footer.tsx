@@ -2,7 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cx } from "@/components/types";
+import { navigateToSection } from "@/components/smooth-scroll/SmoothScroll";
 
 export interface FooterProps {
   /** Extra class names appended to the <footer> element. */
@@ -11,6 +13,7 @@ export interface FooterProps {
 
 /** Site footer: logo, navigation, social links and legal row. */
 export default function Footer({ className }: FooterProps = {}) {
+  const router = useRouter();
   return (
     <footer className={cx("footer", className)}>
       <div className="container">
@@ -48,31 +51,51 @@ export default function Footer({ className }: FooterProps = {}) {
                 <div className="footer__nav">
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
-                      <Link href="#portfolio-section" className="footer__nav-link">
+                      <a
+                        href="#portfolio-section"
+                        onClick={(e) => navigateToSection(e, "#portfolio-section", router.push)}
+                        className="footer__nav-link"
+                      >
                         Portfolio
-                      </Link>
+                      </a>
                     </li>
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
+                      <a
+                        href="#solutions-section"
+                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
+                        className="footer__nav-link"
+                      >
                         Dedicated teams
-                      </Link>
+                      </a>
                     </li>
                   </ul>
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
+                      <a
+                        href="#solutions-section"
+                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
+                        className="footer__nav-link"
+                      >
                         Web design
-                      </Link>
+                      </a>
                     </li>
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
+                      <a
+                        href="#solutions-section"
+                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
+                        className="footer__nav-link"
+                      >
                         Web development
-                      </Link>
+                      </a>
                     </li>
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
+                      <a
+                        href="#solutions-section"
+                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
+                        className="footer__nav-link"
+                      >
                         AI &amp; automation
-                      </Link>
+                      </a>
                     </li>
                   </ul>
                 </div>
@@ -139,12 +162,20 @@ export default function Footer({ className }: FooterProps = {}) {
                   </div>
                 </div>
                 <div className="footer__bottom-links">
-                  <Link href="#contact-section" className="footer__bottom-link">
+                  <a
+                    href="#contact-section"
+                    onClick={(e) => navigateToSection(e, "#contact-section", router.push)}
+                    className="footer__bottom-link"
+                  >
                     Privacy
-                  </Link>
-                  <Link href="#contact-section" className="footer__bottom-link">
+                  </a>
+                  <a
+                    href="#contact-section"
+                    onClick={(e) => navigateToSection(e, "#contact-section", router.push)}
+                    className="footer__bottom-link"
+                  >
                     Terms of use
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>

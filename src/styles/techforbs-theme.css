@@ -904,12 +904,13 @@ body {
 
 @media screen and (min-width: 992px) {
   .section--solutions {
-    min-height: 100vh !important;
+    min-height: 0 !important;
+    height: auto !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
-    padding-top: clamp(3.75rem, 5.5vh, 4.75rem) !important;
-    padding-bottom: clamp(2rem, 3.5vh, 3rem) !important;
+    padding-top: clamp(6.75rem, 11vh, 8.25rem) !important;
+    padding-bottom: clamp(3.5rem, 5.5vh, 4.5rem) !important;
     box-sizing: border-box !important;
     scroll-margin-top: 80px !important;
   }
@@ -954,7 +955,7 @@ body {
   }
 
   .solutions__tabs-nav {
-    margin-top: 1.45rem !important;
+    margin-top: 1rem !important;
   }
 }
 
@@ -1048,8 +1049,8 @@ body {
 .solutions__tabs-content {
   position: relative !important;
   width: 100% !important;
-  min-height: 440px !important;
-  height: 440px !important;
+  min-height: 390px !important;
+  height: 390px !important;
   overflow: visible !important;
   box-sizing: border-box !important;
 }
@@ -1115,8 +1116,8 @@ body {
   box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: flex-start !important;
-  padding: clamp(2.15rem, 3.2vh, 2.5rem) clamp(1.75rem, 2.75vw, 2.5rem) !important;
+  justify-content: space-between !important;
+  padding: 2rem clamp(1.75rem, 2.75vw, 2.5rem) !important;
 }
 
 /* Fading Sky-Blue Curved Bottom-Right Border (Invisible on Top & Left) */
@@ -1147,25 +1148,36 @@ body {
 }
 
 .solutions__tabs-head {
-  gap: 0.9rem !important;
-  margin-bottom: 1.5rem !important;
+  gap: 0.75rem !important;
+  margin-bottom: 1rem !important;
 }
 
 .solutions__tabs-head p {
-  margin-top: 0.35rem !important;
+  margin-top: 0.2rem !important;
   margin-bottom: 0 !important;
-  font-size: clamp(0.875rem, 1.1vw, 0.95rem) !important;
-  line-height: 1.5 !important;
+  font-size: clamp(0.875rem, 1.05vw, 0.9375rem) !important;
+  line-height: 1.48 !important;
 }
 
 .solutions__tabs-list {
-  gap: 2.5rem !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  column-gap: 2.5rem !important;
+  row-gap: 0.85rem !important;
+  columns: unset !important;
   margin-bottom: 0 !important;
 }
 
+@media screen and (max-width: 991px) {
+  .solutions__tabs-list {
+    grid-template-columns: 1fr !important;
+    row-gap: 0.75rem !important;
+  }
+}
+
 .solutions__tabs-item {
-  margin-bottom: 1rem !important;
-  font-size: clamp(0.875rem, 1.1vw, 0.95rem) !important;
+  margin-bottom: 0 !important;
+  font-size: clamp(0.875rem, 1.05vw, 0.9375rem) !important;
   line-height: 1.35 !important;
 }
 
@@ -1201,7 +1213,7 @@ body {
 .portfolio__bottom-container,
 .portfolio__bottom-container.v2 {
   overflow: visible !important; /* Allow GSAP 150% rise animation without clipping */
-  padding-bottom: 2.5rem !important;
+  padding-bottom: 4rem !important;
 }
 
 .case-item {
@@ -1301,8 +1313,8 @@ body {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    padding-top: 3.5rem !important;
-    padding-bottom: 4.5rem !important;
+    padding-top: 5.25rem !important;
+    padding-bottom: 5rem !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
@@ -1313,7 +1325,7 @@ body {
 
 @media (max-width: 1023px) {
   .section--testimonials {
-    padding: 3rem 0 4rem !important;
+    padding: 4rem 0 4.5rem !important;
     min-height: auto !important;
     height: auto !important;
   }
@@ -1327,15 +1339,16 @@ body {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   margin-top: 0 !important;
-  margin-bottom: clamp(28px, 3.5vh, 42px) !important;
+  margin-bottom: clamp(36px, 4.5vh, 52px) !important;
   position: relative !important;
   z-index: 5 !important;
 }
 
 .testimonials-heading__badge {
-  position: absolute;
-  left: 24px;
-  top: 6px;
+  position: absolute !important;
+  left: 3rem !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
   z-index: 6;
 }
 
@@ -1363,7 +1376,10 @@ body {
 
 @media (max-width: 767px) {
   .testimonials-heading__badge {
-    position: static;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
     display: block;
     text-align: center;
     margin-bottom: 10px;
