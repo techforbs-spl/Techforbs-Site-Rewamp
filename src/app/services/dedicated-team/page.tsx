@@ -3,6 +3,7 @@ import {
   Navbar,
   BrandLogos,
   ContactSection,
+  CtaBanner,
   Footer,
   SmoothScroll,
   ServiceClientInteractions,
@@ -627,42 +628,11 @@ export default function DedicatedTeamPage() {
             <div className="tech-main-inner-wider v2">
               <div className="w100">
                 <div className="fade-up-alt">
-                  <div className="cta-banner">
-                    <div className="cta-banner-caption">
-                      <h3
-                        color-word="#00e5ff"
-                        text-split=""
-                        lines-slide-up=""
-                        color-words-index="5,6,7,8"
-                        className="cta-banner-title"
-                      >
-                        Choose a tech partner that challenges, guides, and delivers
-                      </h3>
-                    </div>
-                    <div className="cta-banner-right">
-                      <div className="fade-up-alt">
-                        <div className="cta-bn__ceo">
-                          <div className="cta-bn__img">
-                            <img
-                              src="/images/technologies/sunil-panchani-director.jpg"
-                              loading="lazy"
-                              alt="Sunil Panchani photo, Founder & Director of TechForbs"
-                              className="img_cover"
-                            />
-                          </div>
-                          <div className="cta-bn__content">
-                            <h4 className="cta-bn__name">Sunil Panchani</h4>
-                            <p className="cta-bn__position">Founder &amp; Director, TechForbs</p>
-                          </div>
-                          <div className="cta-banner-person-buttons">
-                            <a href="#contact-section" className="button button_smaller button_red">
-                              Contact
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <CtaBanner
+                    titlePrefix="Ready to scale your"
+                    titleAccent="dedicated team"
+                    title="fast?"
+                  />
                 </div>
               </div>
             </div>

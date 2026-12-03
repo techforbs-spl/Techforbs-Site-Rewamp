@@ -58,6 +58,12 @@ export type { FaqSectionProps, FaqItem } from "./faq/FaqSection";
 export { default as ContactSection } from "./contact/ContactSection";
 export type { ContactSectionProps } from "./contact/ContactSection";
 
+export { default as ContactMarquee } from "./contact/ContactMarquee";
+export type { ContactMarqueeProps } from "./contact/ContactMarquee";
+
+export { default as CtaBanner } from "./cta/CtaBanner";
+export type { CtaBannerProps } from "./cta/CtaBanner";
+
 // --- Inner-page sections ---------------------------------------------------
 // Blocks used by the technology and service pages rather than the home page.
 export { default as TechEcosystem } from "./technologies/TechEcosystem";
@@ -70,6 +76,17 @@ export type { TechEcosystemProps } from "./technologies/TechEcosystem";
 export { default as TechClientInteractions } from "./technologies/TechClientInteractions";
 export { default as AIAutomationClientInteractions } from "./services/AIAutomationClientInteractions";
 export { default as ServiceClientInteractions } from "./services/ServiceClientInteractions";
+export { default as WordPressPortalInteractions } from "./services/WordPressPortalInteractions";
+export { default as ServicePortalPage } from "./services/ServicePortalPage";
+export { default as HireDeveloperPage } from "./hire/HireDeveloperPage";
+export { default as AboutPageView } from "./about/AboutPageView";
+export { default as WordPressServicesShowcase } from "./services/WordPressServicesShowcase";
+export { default as WordPressCustomTabs } from "./services/WordPressCustomTabs";
+export { default as InnerServicesStackSection } from "./services/InnerServicesStackSection";
+export type {
+  InnerServicesStackSectionProps,
+  StackServiceItem,
+} from "./services/InnerServicesStackSection";
 
 // --- Shared contracts ------------------------------------------------------
 export { cx } from "./types";
