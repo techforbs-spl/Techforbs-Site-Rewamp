@@ -1,0 +1,97 @@
+import type { MetadataRoute } from "next";
+import { TECHFORBS_BLOG_POSTS } from "@/data/blogPosts";
+import { SITE_URL } from "@/lib/seo";
+
+const CORE_ROUTES: Array<{
+  path: string;
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+  priority: number;
+}> = [
+  { path: "/", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/blog", changeFrequency: "weekly", priority: 0.8 },
+];
+
+const HIRE_ROUTES = [
+  "/hire-shopify-developers",
+  "/hire-woocommerce-developers",
+  "/hire-wordpress-developers",
+  "/hire-php-developers",
+  "/hire-ui-ux-designers",
+];
+
+const SERVICE_ROUTES = [
+  "/services/ai-automation",
+  "/services/api-integrations",
+  "/services/custom-software",
+  "/services/dedicated-team",
+  "/services/digital-marketing",
+  "/services/ecommerce-development",
+  "/services/email-marketing",
+  "/services/it-consultation",
+  "/services/mobile-development",
+  "/services/shopify-services",
+  "/services/ui-ux-design",
+  "/services/web-design",
+  "/services/web-development",
+  "/services/website-optimization",
+  "/services/wordpress-services",
+];
+
+const TECHNOLOGY_ROUTES = [
+  "/technologies/drupal",
+  "/technologies/laravel",
+  "/technologies/node-js",
+  "/technologies/php",
+  "/technologies/react",
+  "/technologies/shopify",
+  "/technologies/woocommerce",
+  "/technologies/wordpress-development-agency",
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+
+  const coreEntries: MetadataRoute.Sitemap = CORE_ROUTES.map((route) => ({
+    url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,
+    lastModified: now,
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
+  }));
+
+  const serviceEntries: MetadataRoute.Sitemap = SERVICE_ROUTES.map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.9,
+  }));
+
+  const technologyEntries: MetadataRoute.Sitemap = TECHNOLOGY_ROUTES.map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  const hireEntries: MetadataRoute.Sitemap = HIRE_ROUTES.map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  const blogEntries: MetadataRoute.Sitemap = TECHFORBS_BLOG_POSTS.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [
+    ...coreEntries,
+    ...serviceEntries,
+    ...technologyEntries,
+    ...hireEntries,
+    ...blogEntries,
+  ];
+}

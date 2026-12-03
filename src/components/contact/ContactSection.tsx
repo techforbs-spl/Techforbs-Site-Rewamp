@@ -91,6 +91,7 @@ export default function ContactSection({
           src="/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"
           loading="lazy"
           alt=""
+          aria-hidden="true"
           className="contact__inner-bg"
         />
 

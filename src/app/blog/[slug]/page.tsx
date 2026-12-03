@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Navbar, CtaBanner, ContactSection, Footer, SmoothScroll } from "@/components";
 import { TECHFORBS_BLOG_POSTS, getBlogPostBySlug } from "@/data/blogPosts";
+import { buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return TECHFORBS_BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -18,10 +19,13 @@ export async function generateMetadata({
   if (!post) {
     return { title: "Article Not Found | TechForbs Blog" };
   }
-  return {
-    title: `${post.title} | TechForbs Blog`,
-    description: post.excerpt,
-  };
+  return buildPageMetadata({
+    title: post.metaTitle,
+    description: post.metaDescription,
+    path: `/blog/${post.slug}`,
+    type: "article",
+    image: post.coverImage,
+  });
 }
 
 export default async function BlogPostPage({

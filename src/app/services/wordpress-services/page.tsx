@@ -7,11 +7,13 @@ import {
   SmoothScroll,
   WordPressPortalInteractions,
 } from "@/components";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "WordPress Services | Themes, Plugins, Optimization & Maintenance - TechForbs",
+export const metadata: Metadata = buildPageMetadata({
+  title: "WordPress Services | Themes, Plugins & Speed | TechForbs",
   description:
-    "Full-spectrum WordPress engineering by TechForbs: theme development & customization, custom plugin development, plugin installation & integration, custom builds, speed optimization, and proactive maintenance.",
+    "Full-spectrum WordPress engineering by TechForbs: custom theme & plugin development, integrations, speed optimization, security, and ongoing maintenance.",
+  path: "/services/wordpress-services",
   keywords: [
     "WordPress theme development and customization",
     "WordPress plugin development",
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
     "WordPress maintenance",
     "TechForbs WordPress",
   ],
-};
+});
 
 /* ============================================================================
    SECTION 01 DATA — WordPress theme development and customization

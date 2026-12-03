@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { AboutPageView } from "@/components";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About TechForbs | Web, eCommerce & Custom IT Solutions",
   description:
-    "TechForbs specializes in web and E-commerce solutions, web optimization, Shopify, WordPress, WooCommerce, PHP, React JS, and UI/UX design for startups and established businesses.",
+    "Learn how TechForbs delivers scalable web, Shopify, WordPress, WooCommerce, React, PHP, and UI/UX solutions for startups and global enterprises.",
+  path: "/about",
   keywords: [
     "About TechForbs",
     "IT Solutions Company",
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
     "WordPress Development Agency",
     "TechForbs Philosophy",
   ],
-};
+});
 
 export default function AboutPage() {
   return <AboutPageView />;

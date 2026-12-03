@@ -8,11 +8,14 @@ import {
   SmoothScroll,
   TechClientInteractions,
 } from "@/components";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Laravel Development Services | Enterprise SaaS & Web Apps - TechForbs",
-  description: "Scale your business with enterprise Laravel development, high-throughput REST/GraphQL APIs, microservices, and robust cloud applications by TechForbs.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Laravel Development Services | SaaS & APIs | TechForbs",
+  description:
+    "Scale your business with enterprise Laravel development, high-throughput REST/GraphQL APIs, microservices, and robust cloud applications by TechForbs.",
+  path: "/technologies/laravel",
+});
 
 export default function TechPage() {
   return (
@@ -94,9 +97,6 @@ export default function TechPage() {
                             <div itemType="https://schema.org/ItemList" itemScope={true} role="list" className="swiper-wrapper w-dyn-items">
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/harley-davidson" className="case-item_link w-inline-block">
-                                            <div className="hidden">custom CRM development for Harley Davidson</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f96601" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ebaf9e43a6b4badaf09631_6.jpg" width="745" height="618" alt="Bütikofer Harley-Davidson Zürich personalized landing page screenshot, portfolio project of TechForbs" itemProp="image" loading="lazy"
                                             /></div>
@@ -137,9 +137,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/brotherfilm" className="case-item_link w-inline-block">
-                                            <div className="hidden">Brother Film Co: where creativity meets code</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f3221c" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf21e1791d368d24bcbe49_brothers-case.jpg" width="745" height="618" alt="Brother Film homepage screenshot, portfolio project for a creative production company" itemProp="image" loading="lazy"
                                             /></div>
@@ -180,9 +177,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/warehouse" className="case-item_link w-inline-block">
-                                            <div className="hidden">global shopify order management: from chaos to seamless control</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#70859e" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ea410abecd965d4c17e515_12.webp" width="745" height="618" alt="Order and warehouse management system for a Shopify business screenshot, portfolio project" itemProp="image" loading="lazy"
                                             /></div>
@@ -223,9 +217,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/nettavisen" className="case-item_link w-inline-block">
-                                            <div className="hidden">Nettavisen &amp; TechForbs: 8 years of digital innovation</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#7d5ce9" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf2a9ba3044b5d1612851b_brothers-case.jpg" width="745" height="618" alt="Online newspaper, portfolio project with financial comparison tools on custom WordPress" itemProp="image" loading="lazy"
                                             /></div>
@@ -266,9 +257,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/marketing-agency" className="case-item_link w-inline-block">
-                                            <div className="hidden">innovative web development for a marketing agency: creative and technical masterpiece</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f8c3d9" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ea422dbdd9a4cda0fb7ee5_7.jpg" width="745" height="618" alt="Creative agency homepage screenshot with a fried egg visual and design, content, digital service tags" itemProp="image" loading="lazy"
                                             /></div>
@@ -309,9 +297,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/automotive" className="case-item_link w-inline-block">
-                                            <div className="hidden">automotive CRM development services: keep deals moving</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#da0023" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ebaff7e0cc7f1da43be19d_8.webp" width="745" height="618" alt="Automotive CRM homepage screenshot, portfolio project of TechForbs"
                                                 itemProp="image" loading="lazy"
@@ -467,7 +452,7 @@ export default function TechPage() {
                                     </div>
                                     <div role="listitem" className="swiper-slide w-dyn-item">
                                         <a href="/technologies/wordpress-development-agency" className="tech-ecosystem-item w-inline-block">
-                                            <div className="tech-ecosystem-item-image-wrap"><img src="/images/technologies/6630d5a5b62a8455439f1318_WP.svg" loading="lazy" alt="" className="tech-ecosystem-item-image" /></div>
+                                            <div className="tech-ecosystem-item-image-wrap"><img src="/images/technologies/6630d5a5b62a8455439f1318_WP.svg" loading="lazy" alt="WordPress logo" className="tech-ecosystem-item-image" /></div>
                                             <div className="tech-ecosystem-item-divider"></div>
                                             <div className="tech-ecosystem-item-title">Wordpress</div>
                                         </a>
