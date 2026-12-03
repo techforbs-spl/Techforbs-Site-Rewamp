@@ -907,9 +907,9 @@ body {
     min-height: 100vh !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important;
-    padding-top: clamp(72px, 8.5vh, 96px) !important;
-    padding-bottom: clamp(28px, 4vh, 48px) !important;
+    justify-content: flex-start !important;
+    padding-top: clamp(3.75rem, 5.5vh, 4.75rem) !important;
+    padding-bottom: clamp(2rem, 3.5vh, 3rem) !important;
     box-sizing: border-box !important;
     scroll-margin-top: 80px !important;
   }
@@ -918,13 +918,13 @@ body {
     width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
     padding-left: 3rem !important;
     padding-right: 3rem !important;
-    row-gap: clamp(2.75rem, 5.5vh, 4.75rem) !important;
-    gap: clamp(2.75rem, 5.5vh, 4.75rem) !important;
+    row-gap: clamp(3.5rem, 6.5vh, 5rem) !important;
+    gap: clamp(3.5rem, 6.5vh, 5rem) !important;
     box-sizing: border-box !important;
   }
 
@@ -946,11 +946,15 @@ body {
     padding-left: 10.5rem !important;
   }
 
-  /* Align left service list top-to-top with the right-side active info card */
+  /* Align left first domain text horizontally with the right card h3 title */
   .solutions__tabs {
     align-items: flex-start !important;
     justify-content: space-between !important;
     gap: clamp(3rem, 5vw, 5.5rem) !important;
+  }
+
+  .solutions__tabs-nav {
+    margin-top: 1.45rem !important;
   }
 }
 
@@ -1044,8 +1048,8 @@ body {
 .solutions__tabs-content {
   position: relative !important;
   width: 100% !important;
-  min-height: 410px !important;
-  height: 410px !important;
+  min-height: 440px !important;
+  height: 440px !important;
   overflow: visible !important;
   box-sizing: border-box !important;
 }
@@ -1112,7 +1116,7 @@ body {
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  padding: clamp(1.1rem, 1.8vh, 1.5rem) clamp(1.5rem, 2.5vw, 2.25rem) !important;
+  padding: clamp(2.15rem, 3.2vh, 2.5rem) clamp(1.75rem, 2.75vw, 2.5rem) !important;
 }
 
 /* Fading Sky-Blue Curved Bottom-Right Border (Invisible on Top & Left) */
@@ -1143,23 +1147,26 @@ body {
 }
 
 .solutions__tabs-head {
-  margin-bottom: clamp(0.5rem, 1vh, 0.85rem) !important;
+  gap: 0.9rem !important;
+  margin-bottom: 1.5rem !important;
 }
 
 .solutions__tabs-head p {
   margin-top: 0.35rem !important;
   margin-bottom: 0 !important;
-  font-size: clamp(0.85rem, 1.1vw, 0.92rem) !important;
-  line-height: 1.4 !important;
+  font-size: clamp(0.875rem, 1.1vw, 0.95rem) !important;
+  line-height: 1.5 !important;
 }
 
 .solutions__tabs-list {
+  gap: 2.5rem !important;
   margin-bottom: 0 !important;
 }
 
 .solutions__tabs-item {
-  margin-bottom: clamp(6px, 0.9vh, 9px) !important;
-  font-size: clamp(0.85rem, 1.1vw, 0.92rem) !important;
+  margin-bottom: 1rem !important;
+  font-size: clamp(0.875rem, 1.1vw, 0.95rem) !important;
+  line-height: 1.35 !important;
 }
 
 .solutions__tabs-item:before {
@@ -1191,9 +1198,10 @@ body {
   overflow: visible !important; /* Allow GSAP vertical motion without slide clipping */
 }
 
-.portfolio__bottom-container {
+.portfolio__bottom-container,
+.portfolio__bottom-container.v2 {
   overflow: visible !important; /* Allow GSAP 150% rise animation without clipping */
-  padding-bottom: 2rem;
+  padding-bottom: 2.5rem !important;
 }
 
 .case-item {
@@ -1290,22 +1298,22 @@ body {
 
 @media (min-width: 1024px) {
   .section--testimonials {
-    height: 100vh !important;
-    min-height: 100vh !important;
-    max-height: 100vh !important;
-    padding-top: 84px !important;
-    padding-bottom: 24px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding-top: 3.5rem !important;
+    padding-bottom: 4.5rem !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
     align-items: center !important;
   }
 }
 
 @media (max-width: 1023px) {
   .section--testimonials {
-    padding: 4.5rem 0 5rem !important;
+    padding: 3rem 0 4rem !important;
     min-height: auto !important;
     height: auto !important;
   }
@@ -1319,7 +1327,7 @@ body {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   margin-top: 0 !important;
-  margin-bottom: clamp(32px, 4vh, 48px) !important;
+  margin-bottom: clamp(28px, 3.5vh, 42px) !important;
   position: relative !important;
   z-index: 5 !important;
 }
