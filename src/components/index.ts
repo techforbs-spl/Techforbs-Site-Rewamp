@@ -52,6 +52,9 @@ export type { TestimonialsSectionProps } from "./testimonials/TestimonialsSectio
 export { default as TeamSection } from "./team/TeamSection";
 export type { TeamSectionProps } from "./team/TeamSection";
 
+export { default as FaqSection } from "./faq/FaqSection";
+export type { FaqSectionProps, FaqItem } from "./faq/FaqSection";
+
 export { default as ContactSection } from "./contact/ContactSection";
 export type { ContactSectionProps } from "./contact/ContactSection";
 

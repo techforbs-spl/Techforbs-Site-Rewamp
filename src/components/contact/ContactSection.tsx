@@ -151,24 +151,19 @@ export default function ContactSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="contact__partner-link"
-                      title="Visit Digicio - Canada Enterprise Digital & Transformation"
+                      title="Visit Digicio - Enterprise Digital & Transformation"
                     >
                       <img
-                        src="/images/customers/logos/digicio-logo-white.png"
+                        src="/images/ui/flag-ca.svg"
                         loading="lazy"
                         alt="Canada - DIGICIO Enterprise Digital & Transformation"
                         className="contact__info-item-icon contact__info-item-icon--partner"
-                        style={{
-                          width: "28px",
-                          height: "28px",
-                          objectFit: "contain",
-                        }}
                       />
-                      <div className="contact__info-item-text" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                      <div className="contact__info-item-text" style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                         <div>
-                          <span className="contact__partner-badge" style={{ display: "inline-block" }}>Partner</span>
+                          <span className="contact__partner-badge">Partner</span>
                         </div>
-                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO - CANADA</strong>
+                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO</strong>
                         <span style={{ fontWeight: 400, textTransform: "none", opacity: 0.85, fontSize: "0.85rem" }}>Enterprise Digital &amp; Transformation</span>
                       </div>
                     </a>
@@ -325,25 +320,20 @@ export default function ContactSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="contact__partner-link"
-                      title="Visit Digicio - Canada Enterprise Digital & Transformation"
+                      title="Visit Digicio - Enterprise Digital & Transformation"
                       style={{ display: "flex", alignItems: "center", gap: "0.75rem", textDecoration: "none", color: "inherit" }}
                     >
                       <img
-                        src="/images/customers/logos/digicio-logo-white.png"
+                        src="/images/ui/flag-ca.svg"
                         loading="lazy"
                         alt="Canada - DIGICIO Enterprise Digital & Transformation"
                         className="contact__info-item-icon contact__info-item-icon--partner"
-                        style={{
-                          width: "28px",
-                          height: "28px",
-                          objectFit: "contain",
-                        }}
                       />
-                      <div className="contact__info-item-text text-uppercase body-smaller weight-600" style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                      <div className="contact__info-item-text text-uppercase body-smaller weight-600" style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                         <div>
-                          <span className="contact__partner-badge" style={{ display: "inline-block" }}>Partner</span>
+                          <span className="contact__partner-badge">Partner</span>
                         </div>
-                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO - CANADA</strong>
+                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO</strong>
                         <span style={{ fontWeight: 400, textTransform: "none", opacity: 0.85, fontSize: "0.85rem" }}>Enterprise Digital &amp; Transformation</span>
                       </div>
                     </a>

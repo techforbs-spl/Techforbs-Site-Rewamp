@@ -1958,18 +1958,19 @@ body {
 }
 
 .contact__info-item {
-  grid-column-gap: 0.5rem !important;
-  align-items: flex-start !important;
+  grid-column-gap: 0.75rem !important;
+  align-items: center !important;
   display: flex !important;
 }
 
 .contact__info-item-icon {
   border-radius: 50% !important;
   flex: none !important;
-  width: 1rem !important;
-  min-width: 1rem !important;
-  height: 1rem !important;
-  margin-top: 0.15rem !important;
+  width: 1.5rem !important;
+  min-width: 1.5rem !important;
+  height: 1.5rem !important;
+  margin-top: 0 !important;
+  object-fit: cover !important;
 }
 
 .contact__info-item-text {
@@ -2765,9 +2766,27 @@ body {
 
 
 /* ==========================================================================
-   TECHNOLOGY PAGES: FAQ ACCORDION & ASIDE STICKY ENHANCEMENTS
+   TECHNOLOGY PAGES & HOME PAGE: FAQ ACCORDION & ASIDE STICKY ENHANCEMENTS
    ========================================================================== */
+@media screen and (min-width: 992px) {
+  .section--team {
+    padding-bottom: 4.5rem !important;
+  }
+}
+
+.section--faq.is-home-faq {
+  padding-top: 2rem !important;
+  padding-bottom: 6.5rem !important;
+  background-color: var(--tf-black);
+}
+
+.section--faq.is-home-faq .tech-main-inner.is-faq-centered {
+  margin-bottom: 0 !important;
+}
+
 .faq-item-header {
+  position: relative !important;
+  align-items: center !important;
   cursor: pointer !important;
   user-select: none;
 }
@@ -3076,8 +3095,8 @@ body {
 
 .contact__partner-link {
   display: flex !important;
-  align-items: flex-start !important;
-  gap: 1rem !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
   text-decoration: none !important;
   color: inherit !important;
   transition: opacity 0.2s ease, transform 0.2s ease !important;
@@ -3093,7 +3112,7 @@ body {
 }
 
 .contact__info-item-icon--partner {
-  filter: drop-shadow(0 0 10px rgba(0, 163, 255, 0.4)) !important;
+  filter: drop-shadow(0 0 8px rgba(0, 163, 255, 0.35)) !important;
   transition: transform 0.25s ease !important;
 }
 
@@ -3103,7 +3122,7 @@ body {
 
 .contact__partner-badge {
   display: inline-block !important;
-  margin-left: 0.4rem !important;
+  margin-left: 0 !important;
   font-size: 0.58rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;

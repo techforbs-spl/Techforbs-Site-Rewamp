@@ -8,6 +8,7 @@ import {
   PortfolioSection,
   TestimonialsSection,
   TeamSection,
+  FaqSection,
   ContactSection,
   Footer,
   SmoothScroll,
@@ -46,7 +47,10 @@ export default function HomePage() {
           {/* 8. Our Team */}
           <TeamSection />
 
-          {/* 9. Contact Section */}
+          {/* 9. Frequently Asked Questions (FAQ) */}
+          <FaqSection />
+
+          {/* 10. Contact Section */}
           <ContactSection />
         </main>
 
