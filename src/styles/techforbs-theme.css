@@ -2146,6 +2146,48 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
+}
+
+.tf-team-img-layer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.tf-team-img-layer.is-base {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.tf-team-img-layer.is-entering {
+  opacity: 0;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tf-team-img-layer.is-entering-active {
+  opacity: 1;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media only screen and (max-width: 991px) {
+  .team__grid_item:nth-child(7n + 2) .team__grid_pic_wrap,
+  .team__grid_item:nth-child(7n + 3) .team__grid_pic_wrap,
+  .team__grid_item:nth-child(7n + 4) .team__grid_pic_wrap {
+    aspect-ratio: 4 / 3;
+  }
+
+  .team__grid_item:nth-child(7n + 5) .team__grid_pic_wrap {
+    aspect-ratio: 4 / 3;
+  }
+
+  .team__grid_pic:first-child {
+    height: 100%;
+  }
 }
 
 .team__grid_item:nth-child(1) .team__grid_pic_wrap:after,
@@ -3287,7 +3329,7 @@ body {
 .team__grid_pic_wrap img,
 .team__grid_img {
   object-fit: cover !important;
-  object-position: center !important;
+  object-position: center 22% !important;
   width: 100% !important;
   height: 100% !important;
   border-radius: inherit !important;

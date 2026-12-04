@@ -605,18 +605,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
                   </div>
                 </li>
 
-                {/* PORTFOLIO - Opens Company Profile PDF in a new tab */}
-                <li className="header__nav-item">
-                  <a
-                    href="/Portfolio-Doc/TECHFORBS%20Company%20Profile.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={closeAll}
-                    className="header__nav-link header__nav-link--inner"
-                  >
-                    Portfolio
-                  </a>
-                </li>
+                {/* PORTFOLIO hidden per current release requirements */}
 
                 {/* COMPANY (Podcast & Career hidden for future release) */}
                 <li

@@ -52,16 +52,6 @@ export default function Footer({ className }: FooterProps = {}) {
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
                       <a
-                        href="/Portfolio-Doc/TECHFORBS%20Company%20Profile.pdf"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="footer__nav-link"
-                      >
-                        Portfolio
-                      </a>
-                    </li>
-                    <li className="footer__nav-item">
-                      <a
                         href="#solutions-section"
                         onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
                         className="footer__nav-link"
@@ -69,8 +59,6 @@ export default function Footer({ className }: FooterProps = {}) {
                         Dedicated teams
                       </a>
                     </li>
-                  </ul>
-                  <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
                       <a
                         href="#solutions-section"
@@ -80,6 +68,8 @@ export default function Footer({ className }: FooterProps = {}) {
                         Web design
                       </a>
                     </li>
+                  </ul>
+                  <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
                       <a
                         href="#solutions-section"
