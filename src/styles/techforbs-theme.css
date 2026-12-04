@@ -7937,6 +7937,212 @@ main {
   }
 }
 
+/* ==========================================================================
+   CONTACT FORM RECAPTCHA ATTRIBUTION & THANK-YOU MODAL POPUP
+   ========================================================================== */
+.grecaptcha-badge {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.contact__form-error {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.55rem;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.contact__recaptcha-note {
+  margin-top: 0.85rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.contact__recaptcha-note a {
+  color: rgba(0, 210, 255, 0.85);
+  text-decoration: underline;
+}
+
+.tf-contact-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(6, 8, 15, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: tfModalFadeIn 0.22s ease-out;
+}
+
+.tf-contact-modal {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  padding: 2.25rem 2rem 2rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(155deg, #121626 0%, #0b0e18 100%);
+  border: 1px solid rgba(0, 210, 255, 0.35);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(0, 119, 255, 0.22);
+  text-align: center;
+  animation: tfModalScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tf-contact-modal__close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.tf-contact-modal__close:hover {
+  background: rgba(0, 163, 255, 0.18);
+  border-color: rgba(0, 210, 255, 0.55);
+  color: #ffffff;
+}
+
+.tf-contact-modal__icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 1.15rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(0, 102, 255, 0.25) 0%, rgba(0, 210, 255, 0.2) 100%);
+  border: 1px solid rgba(0, 210, 255, 0.5);
+  color: #00e5ff;
+  box-shadow: 0 0 24px rgba(0, 163, 255, 0.35);
+}
+
+.tf-contact-modal__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.tf-contact-modal__text {
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.tf-contact-modal__actions {
+  display: flex;
+  justify-content: center;
+}
+
+@keyframes tfModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tfModalScaleIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==========================================================================
+   UNIFIED SITE-WIDE BUTTON THEME & HOVER SYSTEM (All Pages & Sections)
+   Resting: Vibrant Blue->Cyan Gradient (Image 2)
+   Hover:   Dark Translucent Navy Glass with Bright Blue Outline (Image 3)
+   ========================================================================== */
+.button:not(.button_slider):not(.button_socials):not(.button_pagination):not(.disabled),
+.button.button_smaller:not(.button_slider):not(.button_socials),
+.button.button_red,
+.button_red,
+.button.is-contact,
+.button.is-primary,
+.button.is-secondary,
+.button.is-bordered,
+.header__cta .button,
+.contact__form-buttons .button,
+.tech-hero .button-wrap.is-left .button,
+.tech-hero .button.button_smaller,
+.tech-benefits-buttons .button,
+.cta-bn__ceo .cta-btn-contact,
+.tf-inner-btn-primary,
+.tf-inner-btn-secondary,
+.tf-hero-outline-btn,
+.tf-hire-outline-btn,
+.tf-cta-banner-btn,
+.tf-services-mega-cta,
+.tf-contact-modal__btn {
+  background: linear-gradient(135deg, #0066ff 0%, #00d2ff 100%) !important;
+  border: 1px solid rgba(0, 210, 255, 0.6) !important;
+  border-radius: 0.55rem !important;
+  box-shadow: 0 4px 20px rgba(0, 119, 255, 0.45) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.button:not(.button_slider):not(.button_socials):not(.button_pagination):not(.disabled):hover,
+.button:not(.button_slider):not(.button_socials):not(.button_pagination):not(.disabled):focus-visible,
+.button.button_smaller:not(.button_slider):not(.button_socials):hover,
+.button.button_red:hover,
+.button_red:hover,
+.button.is-contact:hover,
+.button.is-primary:hover,
+.button.is-secondary:hover,
+.button.is-bordered:hover,
+.header__cta .button:hover,
+.header__cta .button:focus-visible,
+.contact__form-buttons .button:hover,
+.contact__form-buttons .button:focus-visible,
+.tech-hero .button-wrap.is-left .button:hover,
+.tech-hero .button.button_smaller:hover,
+.tech-benefits-buttons .button:hover,
+.cta-bn__ceo .cta-btn-contact:hover,
+.tf-inner-btn-primary:hover,
+.tf-inner-btn-secondary:hover,
+.tf-hero-outline-btn:hover,
+.tf-hire-outline-btn:hover,
+.tf-cta-banner-btn:hover,
+.tf-services-mega-cta:hover,
+.tf-contact-modal__btn:hover {
+  background: rgba(8, 22, 46, 0.78) !important;
+  backdrop-filter: blur(8px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(160%) !important;
+  border-color: rgba(0, 149, 255, 0.72) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 26px rgba(0, 119, 255, 0.28) !important;
+  transform: translateY(-1px) !important;
+}
+
+.contact__form-buttons .button:disabled {
+  opacity: 0.72 !important;
+  cursor: wait !important;
+  transform: none !important;
+}
+
+
 
 
 
