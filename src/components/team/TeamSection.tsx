@@ -64,7 +64,8 @@ function CrossfadeTeamPic({
     if (src === activeSrc) return;
     let cancelled = false;
     let clearTimer: number | null = null;
-    let rafId: number | null = null;
+    let raf1: number | null = null;
+    let raf2: number | null = null;
 
     prefetchImage(src).then(() => {
       if (cancelled) return;
@@ -72,21 +73,26 @@ function CrossfadeTeamPic({
       setActiveSrc(src);
       setFadingIn(false);
 
-      rafId = window.requestAnimationFrame(() => {
+      // Double-rAF guarantees the browser paints opacity: 0 before transitioning to 1
+      raf1 = window.requestAnimationFrame(() => {
         if (cancelled) return;
-        setFadingIn(true);
+        raf2 = window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          setFadingIn(true);
+        });
       });
 
       clearTimer = window.setTimeout(() => {
         if (cancelled) return;
         setPrevSrc(null);
         setFadingIn(false);
-      }, 780);
+      }, 540);
     });
 
     return () => {
       cancelled = true;
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
       if (clearTimer !== null) window.clearTimeout(clearTimer);
     };
   }, [src, activeSrc]);
@@ -174,17 +180,17 @@ export default function TeamSection({
     setSlots(updated);
 
     // Warm browser cache for upcoming unseen photos
-    const upcoming = queueRef.current.slice(0, 2);
+    const upcoming = queueRef.current.slice(0, 4);
     for (const idx of upcoming) {
       void prefetchImage(TEAM_CAROUSEL_IMAGES[idx]);
     }
   }, []);
 
   useEffect(() => {
-    // Preload initial hidden buffers ("2b", "5b") and the first queued photo
-    void prefetchImage(TEAM_CAROUSEL_IMAGES[4]);
-    void prefetchImage(TEAM_CAROUSEL_IMAGES[5]);
-    void prefetchImage(TEAM_CAROUSEL_IMAGES[6]);
+    // Preload initial hidden buffers ("2b", "5b") and the first batch of queued photos
+    for (let i = 4; i < 12; i += 1) {
+      void prefetchImage(TEAM_CAROUSEL_IMAGES[i]);
+    }
   }, []);
 
   useEffect(() => {
@@ -238,7 +244,7 @@ export default function TeamSection({
         "state_v4_mod",
         "state_v5_mod",
       ];
-      const delayTime = [2.2, 2.5, 2.0, 2.5, 2.0, 1.8];
+      const delayTime = [0.95, 0.95, 0.95, 0.95, 0.95, 0.95];
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 992px)", () => {
@@ -275,16 +281,16 @@ export default function TeamSection({
           curClassIndex = nextIdx;
 
           if (nextIdx === 1) {
-            scheduleTimeout(() => advanceSlot("2a"), 1650);
+            scheduleTimeout(() => advanceSlot("2a"), 680);
           } else if (nextIdx === 2) {
             advanceSlot("3");
-            scheduleTimeout(() => advanceSlot("2b"), 1050);
+            scheduleTimeout(() => advanceSlot("2b"), 680);
           } else if (nextIdx === 3) {
             advanceSlot("4");
-            scheduleTimeout(() => advanceSlot("5a"), 1650);
+            scheduleTimeout(() => advanceSlot("5a"), 680);
           } else if (nextIdx === 4) {
             advanceSlot("3");
-            scheduleTimeout(() => advanceSlot("5b"), 1050);
+            scheduleTimeout(() => advanceSlot("5b"), 680);
           } else if (nextIdx === 5) {
             advanceSlot("4");
           } else if (nextIdx === 0) {
@@ -323,7 +329,7 @@ export default function TeamSection({
         const intervalId = window.setInterval(() => {
           advanceSlot(mobileOrder[step % mobileOrder.length]);
           step += 1;
-        }, 2200);
+        }, 950);
 
         return () => {
           window.clearInterval(intervalId);

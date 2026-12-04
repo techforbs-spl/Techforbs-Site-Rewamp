@@ -2149,6 +2149,19 @@ body {
   object-position: center 22%;
 }
 
+.section--team .team__grid_pic_wrap {
+  transition: width 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+              margin 0.58s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: 0s !important;
+}
+
+.section--team .team__grid_pic {
+  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-delay: 0s !important;
+}
+
 .tf-team-img-layer {
   position: relative;
   z-index: 2;
@@ -2156,6 +2169,7 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
+  will-change: opacity, transform;
 }
 
 .tf-team-img-layer.is-base {
@@ -2166,12 +2180,16 @@ body {
 
 .tf-team-img-layer.is-entering {
   opacity: 0;
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.045);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tf-team-img-layer.is-entering-active {
   opacity: 1;
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media only screen and (max-width: 991px) {
