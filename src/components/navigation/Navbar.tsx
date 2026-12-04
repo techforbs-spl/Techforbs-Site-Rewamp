@@ -605,11 +605,13 @@ export default function Navbar({ className }: NavbarProps = {}) {
                   </div>
                 </li>
 
-                {/* PORTFOLIO (Dropdown items hidden for future release) */}
+                {/* PORTFOLIO - Opens Company Profile PDF in a new tab */}
                 <li className="header__nav-item">
                   <a
-                    href="#portfolio-section"
-                    onClick={(e) => navigateToSection(e, "#portfolio-section", router.push, closeAll)}
+                    href="/Portfolio-Doc/TECHFORBS%20Company%20Profile.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeAll}
                     className="header__nav-link header__nav-link--inner"
                   >
                     Portfolio

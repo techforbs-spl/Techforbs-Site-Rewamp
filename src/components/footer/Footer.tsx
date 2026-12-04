@@ -52,8 +52,9 @@ export default function Footer({ className }: FooterProps = {}) {
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
                       <a
-                        href="#portfolio-section"
-                        onClick={(e) => navigateToSection(e, "#portfolio-section", router.push)}
+                        href="/Portfolio-Doc/TECHFORBS%20Company%20Profile.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="footer__nav-link"
                       >
                         Portfolio
