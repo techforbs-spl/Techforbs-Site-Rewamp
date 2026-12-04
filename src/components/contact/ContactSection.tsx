@@ -11,8 +11,10 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const RECAPTCHA_SITE_KEY =
-  process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
+const FALLBACK_RECAPTCHA_SITE_KEY = "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
+const BUILD_TIME_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "").trim();
+const CONTACT_API_URL =
+  (process.env.NEXT_PUBLIC_CONTACT_API_URL ?? "").trim().replace(/\/+$/, "") || "/api/contact";
 
 declare global {
   interface Window {
@@ -136,6 +138,7 @@ export default function ContactSection({
   onSubmit,
 }: ContactSectionProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const siteKeyRef = useRef<string>(BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showThankYouModal, setShowThankYouModal] = useState(false);
@@ -146,9 +149,37 @@ export default function ContactSection({
   });
 
   useEffect(() => {
-    loadRecaptchaScript(RECAPTCHA_SITE_KEY).catch(() => {
-      // Handled gracefully on submit if user submits before script settles
-    });
+    let cancelled = false;
+
+    const initRecaptcha = async () => {
+      let activeKey = BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY;
+
+      // When posting cross-origin (e.g., Hostinger -> Vercel API), sync public siteKey from API if unset at build time
+      if (!BUILD_TIME_SITE_KEY && CONTACT_API_URL.startsWith("http")) {
+        try {
+          const cfgRes = await fetch(CONTACT_API_URL, { method: "GET", cache: "no-store" });
+          if (cfgRes.ok) {
+            const cfg = (await cfgRes.json()) as { siteKey?: string };
+            if (cfg.siteKey && !cancelled) {
+              activeKey = cfg.siteKey.trim();
+            }
+          }
+        } catch {
+          // Keep fallback site key cleanly
+        }
+      }
+
+      if (cancelled) return;
+      siteKeyRef.current = activeKey;
+      loadRecaptchaScript(activeKey).catch(() => {
+        // Handled gracefully on submit if user submits before script settles
+      });
+    };
+
+    void initRecaptcha();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -193,8 +224,8 @@ export default function ContactSection({
     setSubmitting(true);
 
     try {
-      const recaptchaToken = await getRecaptchaToken(RECAPTCHA_SITE_KEY);
-      const res = await fetch("/api/contact", {
+      const recaptchaToken = await getRecaptchaToken(siteKeyRef.current);
+      const res = await fetch(CONTACT_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

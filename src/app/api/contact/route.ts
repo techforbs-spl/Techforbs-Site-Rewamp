@@ -3,6 +3,41 @@ import nodemailer from "nodemailer";
 
 export const runtime = "nodejs";
 
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Accept",
+  "Access-Control-Max-Age": "86400",
+};
+
+function jsonCors(body: unknown, init?: ResponseInit) {
+  return NextResponse.json(body, {
+    ...init,
+    headers: {
+      ...CORS_HEADERS,
+      ...(init?.headers ?? {}),
+    },
+  });
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: CORS_HEADERS,
+  });
+}
+
+export async function GET() {
+  const siteKey = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "").trim();
+  return jsonCors(
+    { ok: true, siteKey },
+    {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    }
+  );
+}
+
 interface ContactPayload {
   name?: string;
   email?: string;
@@ -266,7 +301,7 @@ export async function POST(request: NextRequest) {
   try {
     payload = (await request.json()) as ContactPayload;
   } catch {
-    return NextResponse.json(
+    return jsonCors(
       { ok: false, error: "Invalid request payload." },
       { status: 400 }
     );
@@ -278,19 +313,19 @@ export async function POST(request: NextRequest) {
   const recaptchaToken = (payload.recaptchaToken ?? "").trim();
 
   if (!name || name.length > 256) {
-    return NextResponse.json(
+    return jsonCors(
       { ok: false, error: "Please enter your name." },
       { status: 400 }
     );
   }
   if (!email || email.length > 256 || !EMAIL_PATTERN.test(email)) {
-    return NextResponse.json(
+    return jsonCors(
       { ok: false, error: "Please enter a valid email address." },
       { status: 400 }
     );
   }
   if (!message || message.length > 5000) {
-    return NextResponse.json(
+    return jsonCors(
       { ok: false, error: "Please enter your project details or message." },
       { status: 400 }
     );
@@ -299,14 +334,14 @@ export async function POST(request: NextRequest) {
   const recaptchaSecret = (process.env.RECAPTCHA_SECRET_KEY || "").trim();
   if (!recaptchaSecret) {
     console.error("[contact] Missing RECAPTCHA_SECRET_KEY environment variable.");
-    return NextResponse.json(
+    return jsonCors(
       { ok: false, error: "Server security configuration is incomplete." },
       { status: 500 }
     );
   }
 
   if (!recaptchaToken) {
-    return NextResponse.json(
+    return jsonCors(
       { ok: false, error: "Security verification token is missing. Please try again." },
       { status: 400 }
     );
@@ -318,7 +353,7 @@ export async function POST(request: NextRequest) {
   try {
     const captchaCheck = await verifyRecaptchaToken(recaptchaToken, recaptchaSecret, remoteIp);
     if (!captchaCheck.ok) {
-      return NextResponse.json(
+      return jsonCors(
         { ok: false, error: captchaCheck.error || "Security verification failed." },
         { status: 403 }
       );
@@ -326,7 +361,7 @@ export async function POST(request: NextRequest) {
 
     await sendViaBrevo({ name, email, message });
 
-    return NextResponse.json({
+    return jsonCors({
       ok: true,
       message: "Thank you so much for contacting us!",
     });
@@ -335,7 +370,7 @@ export async function POST(request: NextRequest) {
     const safeDetail = rawMsg.replace(/x(?:key|smtp)sib-[A-Za-z0-9-]+/gi, "[redacted]").slice(0, 240);
     console.error("[contact] Failed to deliver contact inquiry:", safeDetail);
 
-    return NextResponse.json(
+    return jsonCors(
       {
         ok: false,
         error: "Unable to send your request right now. Please try again or email info@techforbs.com directly.",
