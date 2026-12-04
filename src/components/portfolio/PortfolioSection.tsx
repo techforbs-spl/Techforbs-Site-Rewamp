@@ -88,12 +88,12 @@ export default function PortfolioSection({
           } else {
             gsap.fromTo(
               cards,
-              { yPercent: 30, opacity: 0 },
+              { yPercent: 12, opacity: 0 },
               {
                 yPercent: 0,
                 opacity: 1,
-                stagger: 0.12,
-                duration: 1.1,
+                stagger: 0.1,
+                duration: 0.75,
                 ease: "power3.out",
                 scrollTrigger: {
                   trigger: ".portfolio__bottom-container",
@@ -192,13 +192,15 @@ export default function PortfolioSection({
                 onBeforeInit={(swiper) => {
                   swiperRef.current = swiper;
                   if (typeof window !== "undefined") {
-                    (window as any).__portfolioSwiper = swiper;
+                    (window as unknown as { __portfolioSwiper?: SwiperType }).__portfolioSwiper =
+                      swiper;
                   }
                 }}
                 onSwiper={(swiper) => {
                   swiperRef.current = swiper;
                   if (typeof window !== "undefined") {
-                    (window as any).__portfolioSwiper = swiper;
+                    (window as unknown as { __portfolioSwiper?: SwiperType }).__portfolioSwiper =
+                      swiper;
                   }
                 }}
                 loop={true}

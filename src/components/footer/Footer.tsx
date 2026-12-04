@@ -51,42 +51,26 @@ export default function Footer({ className }: FooterProps = {}) {
                 <div className="footer__nav">
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
-                      <a
-                        href="#solutions-section"
-                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
-                        className="footer__nav-link"
-                      >
+                      <Link href="/services/dedicated-team" className="footer__nav-link">
                         Dedicated teams
-                      </a>
+                      </Link>
                     </li>
                     <li className="footer__nav-item">
-                      <a
-                        href="#solutions-section"
-                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
-                        className="footer__nav-link"
-                      >
+                      <Link href="/services/web-design" className="footer__nav-link">
                         Web design
-                      </a>
+                      </Link>
                     </li>
                   </ul>
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
-                      <a
-                        href="#solutions-section"
-                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
-                        className="footer__nav-link"
-                      >
+                      <Link href="/services/web-development" className="footer__nav-link">
                         Web development
-                      </a>
+                      </Link>
                     </li>
                     <li className="footer__nav-item">
-                      <a
-                        href="#solutions-section"
-                        onClick={(e) => navigateToSection(e, "#solutions-section", router.push)}
-                        className="footer__nav-link"
-                      >
+                      <Link href="/services/ai-automation" className="footer__nav-link">
                         AI &amp; automation
-                      </a>
+                      </Link>
                     </li>
                   </ul>
                 </div>

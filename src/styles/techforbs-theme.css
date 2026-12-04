@@ -1332,36 +1332,6 @@ body {
   box-shadow: 0 0 10px rgba(0, 210, 255, 0.8) !important;
 }
 
-@media screen and (max-width: 991px) {
-  .solutions__tabs-nav-item,
-  .solutions__tab-link,
-  .solutions__tabs-nav-item.w-tab-link {
-    padding-left: 1rem !important;
-  }
-
-  .solutions__tabs-nav-item.w--current::before,
-  .solutions__tabs-nav-item.is-active::before,
-  .solutions__tab-link.w--current::before {
-    left: 0 !important;
-  }
-
-  .solutions__tabs-content {
-    min-height: 0 !important;
-    height: auto !important;
-  }
-
-  .solutions__tabs-pane {
-    position: relative !important;
-    inset: auto !important;
-    height: auto !important;
-    display: none !important;
-  }
-
-  .solutions__tabs-pane.is-active {
-    display: block !important;
-  }
-}
-
 /* 05-A: Right-Side 6-Card Sequencer Stage */
 .solutions__tabs-content {
   position: relative !important;
@@ -1386,6 +1356,79 @@ body {
               filter 0.55s ease !important;
   will-change: transform, opacity, filter;
   box-sizing: border-box !important;
+}
+
+@media screen and (max-width: 991px) {
+  .solutions__tabs {
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+  }
+
+  .solutions__tabs-nav {
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .solutions__tabs-nav-item,
+  .solutions__tab-link,
+  .solutions__tabs-nav-item.w-tab-link {
+    padding-left: 1rem !important;
+  }
+
+  .solutions__tabs-nav-item.w--current::before,
+  .solutions__tabs-nav-item.is-active::before,
+  .solutions__tab-link.w--current::before {
+    left: 0 !important;
+  }
+
+  .solutions__tabs-content {
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .solutions__tabs-pane {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    display: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    pointer-events: auto !important;
+  }
+
+  .solutions__tabs-pane.is-active {
+    display: block !important;
+  }
+
+  .solutions__tabs-pane-content {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 1.5rem 1.25rem 1.65rem !important;
+  }
+
+  .solutions__tabs-head {
+    margin-bottom: 1.1rem !important;
+  }
+
+  .solutions__tabs-list,
+  .solutions__tabs-list.is-detailed-list,
+  .solutions__tabs-list.is-digital-marketing-list {
+    grid-template-columns: 1fr !important;
+    row-gap: 0.75rem !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .solutions__tabs-item {
+    align-items: flex-start !important;
+  }
+
+  .solutions__tabs-item:before {
+    top: 0.45rem !important;
+    transform: none !important;
+  }
 }
 
 /* Active Card (Cleanly in Viewport) */
@@ -1537,6 +1580,23 @@ body {
   padding-bottom: 4rem !important;
 }
 
+@media screen and (max-width: 991px) {
+  .wrapper-gray.is-home-portfolio {
+    padding-top: 2.25rem !important;
+  }
+
+  .portfolio__heading.is-homepage {
+    padding-bottom: 1.75rem !important;
+  }
+
+  .portfolio__bottom-container,
+  .portfolio__bottom-container.v2 {
+    padding-bottom: 2.25rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}
+
 .case-item {
   flex-flow: column;
   width: 100%;
@@ -1646,7 +1706,7 @@ body {
 
 @media (max-width: 1023px) {
   .section--testimonials {
-    padding: 4rem 0 4.5rem !important;
+    padding: 1.75rem 0 2.75rem !important;
     min-height: auto !important;
     height: auto !important;
   }
@@ -2150,15 +2210,18 @@ body {
 }
 
 .section--team .team__grid_pic_wrap {
-  transition: width 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-              height 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-              margin 0.58s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              margin 0.85s cubic-bezier(0.22, 1, 0.36, 1) !important;
   transition-delay: 0s !important;
 }
 
-.section--team .team__grid_pic {
-  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+.section--team .team__grid_pic,
+.section--team .team__grid_pic:first-child {
+  clip-path: none !important;
+  opacity: 1 !important;
+  z-index: 2 !important;
+  transition: none !important;
   transition-delay: 0s !important;
 }
 
@@ -2180,16 +2243,16 @@ body {
 
 .tf-team-img-layer.is-entering {
   opacity: 0;
-  transform: scale(1.045);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.035);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tf-team-img-layer.is-entering-active {
   opacity: 1;
   transform: scale(1);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media only screen and (max-width: 991px) {

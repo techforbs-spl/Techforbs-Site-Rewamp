@@ -42,10 +42,12 @@ export default function SolutionsSection({
     gsap.registerPlugin(ScrollTrigger);
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isDesktop = window.innerWidth >= 992;
 
     const ctx = gsap.context(() => {
-      if (isDesktop && !prefersReducedMotion && sectionRef.current) {
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 992px)", () => {
+        if (prefersReducedMotion || !sectionRef.current) return;
         const total = solutions.length;
         const stageEl = sectionRef.current.closest<HTMLElement>("#solutions-portfolio-stage");
         const pinTarget = stageEl ?? sectionRef.current;
@@ -67,7 +69,14 @@ export default function SolutionsSection({
           },
         });
         scrollTriggerRef.current = st;
-      }
+
+        return () => {
+          st.kill();
+          if (scrollTriggerRef.current === st) {
+            scrollTriggerRef.current = null;
+          }
+        };
+      });
     }, sectionRef);
 
     // Refresh ScrollTrigger so all downstream measurements adjust with pin spacer
@@ -83,7 +92,7 @@ export default function SolutionsSection({
 
   const handleTabClick = (index: number) => {
     setActiveTab(index);
-    if (scrollTriggerRef.current) {
+    if (typeof window !== "undefined" && window.innerWidth >= 992 && scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
       const targetProgress = (index + 0.5) / solutions.length;
       const targetScroll = st.start + targetProgress * (st.end - st.start);
