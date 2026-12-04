@@ -462,7 +462,7 @@ export default function ContactSection({
                   </li>
                 </ul>
               </div>
-              <div className="contact__info-col" style={{ marginTop: "1.5rem" }}>
+              <div className="contact__info-col">
                 <div className="contact__info-title">
                   <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
                 </div>
