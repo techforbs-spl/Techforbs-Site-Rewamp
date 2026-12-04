@@ -12,7 +12,7 @@ if (typeof window !== "undefined") {
 }
 
 const RECAPTCHA_SITE_KEY =
-  process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "6LdhCz0uAAAAAF9BW7DXFiiRUtiGof1BT4c6UvL4";
+  process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
 
 declare global {
   interface Window {
