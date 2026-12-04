@@ -331,11 +331,19 @@ export async function POST(request: NextRequest) {
       message: "Thank you so much for contacting us!",
     });
   } catch (error) {
-    console.error("[contact] Failed to deliver contact inquiry:", error);
+    const rawMsg = error instanceof Error ? error.message : String(error);
+    const safeDetail = rawMsg.replace(/x(?:key|smtp)sib-[A-Za-z0-9-]+/gi, "[redacted]").slice(0, 240);
+    console.error("[contact] Failed to deliver contact inquiry:", safeDetail);
+
+    const isIpRestricted = /unrecognised ip|unrecognized ip|authorized ip|525 5\.7\.1/i.test(rawMsg);
     return NextResponse.json(
       {
         ok: false,
-        error: "Unable to send your request right now. Please try again or email info@techforbs.com directly.",
+        code: isIpRestricted ? "BREVO_IP_RESTRICTED" : "DELIVERY_FAILED",
+        detail: safeDetail,
+        error: isIpRestricted
+          ? "Email service rejected this server IP. Disable IP restriction in Brevo Security -> Authorized IPs and try again."
+          : "Unable to send your request right now. Please try again or email info@techforbs.com directly.",
       },
       { status: 500 }
     );
