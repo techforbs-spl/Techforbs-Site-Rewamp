@@ -78,6 +78,15 @@ export default function Navbar({ className }: NavbarProps = {}) {
   }, [activeDropdown, mobileOpen, scrollReady]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setActiveDropdown(null);
@@ -126,7 +135,15 @@ export default function Navbar({ className }: NavbarProps = {}) {
               loading="eager"
               width={200}
               height={30}
-              className="header__logo-image"
+              className="header__logo-image header__logo-image--desktop"
+              alt="TechForbs"
+            />
+            <img
+              src="/images/brand/techforbs-emblem.png"
+              loading="eager"
+              width={36}
+              height={28}
+              className="header__logo-image header__logo-image--mobile"
               alt="TechForbs"
             />
           </Link>
@@ -709,9 +726,16 @@ export default function Navbar({ className }: NavbarProps = {}) {
             <div
               className={`header__mobile-trigger ${mobileOpen ? "is-active" : ""}`}
               onClick={() => setMobileOpen(!mobileOpen)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setMobileOpen((prev) => !prev);
+                }
+              }}
               role="button"
               tabIndex={0}
-              aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? "Close navigation menu" : "Toggle navigation menu"}
             >
               <div className="header__mobile-trigger-inner">
                 <div className="header__mobile-trigger-line" />

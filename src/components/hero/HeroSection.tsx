@@ -294,8 +294,8 @@ export default function HeroSection({
               style={{
                 pointerEvents: "none",
                 objectPosition: "78% 40%",
-                ["--hero-bg-scale" as any]: "1.25",
-              }}
+                "--hero-bg-scale": "1.25",
+              } as React.CSSProperties}
             />
           </picture>
 
@@ -331,23 +331,13 @@ export default function HeroSection({
                   </div>
                 </h1>
 
-                {/* Supporting paragraph (visible on mobile only) */}
-                <div className="hero__content-text md:hidden" style={{ textAlign: "center", marginTop: "1.5rem", position: "relative", zIndex: 12 }}>
-                  <p
-                    style={{
-                      maxWidth: "520px",
-                      margin: "0 auto",
-                      color: "rgba(255, 255, 255, 0.72)",
-                      fontSize: "1.05rem",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {supportingText}
-                  </p>
+                {/* Supporting paragraph (visible on tablet/mobile only) */}
+                <div className="hero__content-text">
+                  <p>{supportingText}</p>
                 </div>
 
                 {/* Floating / Mobile Contact Icon */}
-                <div className="hero__content-buttons md:hidden" style={{ display: "flex", justifyContent: "center", marginTop: "1.25rem", position: "relative", zIndex: 12 }}>
+                <div className="hero__content-buttons">
                   <a href={ctaHref} title="Contact us" className="w-inline-block">
                     <div
                       className="hero__heading-icon-inner hover mobile-icon"
