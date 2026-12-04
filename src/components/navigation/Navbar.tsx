@@ -24,6 +24,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+  const [scrollReady, setScrollReady] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollY = useRef(0);
 
@@ -46,9 +47,13 @@ export default function Navbar({ className }: NavbarProps = {}) {
 
   useEffect(() => {
     lastScrollY.current = window.scrollY || 0;
+    const readyTimer = window.setTimeout(() => setScrollReady(true), 2400);
 
     function handleScroll() {
       const currentY = window.scrollY || 0;
+      if (currentY > 80 && !scrollReady) {
+        setScrollReady(true);
+      }
       // Keep navbar visible while menu/dropdown is open or near top of page
       if (activeDropdown || mobileOpen || currentY <= 80) {
         setHiddenOnScroll(false);
@@ -66,8 +71,11 @@ export default function Navbar({ className }: NavbarProps = {}) {
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [activeDropdown, mobileOpen]);
+    return () => {
+      window.clearTimeout(readyTimer);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [activeDropdown, mobileOpen, scrollReady]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -96,7 +104,12 @@ export default function Navbar({ className }: NavbarProps = {}) {
   return (
     <header
       data-w-id="0034b592-6b66-56b4-a574-da42086397f0"
-      className={cx("header", hiddenOnScroll && "is-nav-hidden", className)}
+      className={cx(
+        "header",
+        scrollReady && "is-scroll-ready",
+        hiddenOnScroll && "is-nav-hidden",
+        className
+      )}
     >
       <div className="container header__container">
         <div data-w-id="0034b592-6b66-56b4-a574-da42086397f2" className="header__inner">
@@ -111,15 +124,9 @@ export default function Navbar({ className }: NavbarProps = {}) {
             <img
               src="/images/brand/techforbs-logo-white.png"
               loading="eager"
-              width={260}
-              height={38}
+              width={200}
+              height={30}
               className="header__logo-image"
-              style={{
-                height: "38px",
-                width: "auto",
-                maxWidth: "250px",
-                objectFit: "contain",
-              }}
               alt="TechForbs"
             />
           </Link>
