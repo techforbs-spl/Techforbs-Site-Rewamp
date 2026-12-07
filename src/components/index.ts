@@ -48,6 +48,8 @@ export type { PortfolioCasesProps } from "./portfolio/PortfolioCases";
 
 export { default as PortfolioPageView } from "./portfolio/PortfolioPageView";
 
+export { default as AdminPortfolioView } from "./admin/AdminPortfolioView";
+
 export { default as TestimonialsSection } from "./testimonials/TestimonialsSection";
 export type { TestimonialsSectionProps } from "./testimonials/TestimonialsSection";
 

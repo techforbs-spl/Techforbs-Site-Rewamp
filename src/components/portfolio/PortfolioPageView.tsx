@@ -25,32 +25,14 @@ import "swiper/css/autoplay";
 type FilterValue = "all" | PortfolioShowcaseCategory;
 type ViewMode = "carousel" | "grid";
 
-const FILTER_OPTIONS: ReadonlyArray<{
-  value: FilterValue;
+const CATEGORY_LABELS: ReadonlyArray<{
+  value: PortfolioShowcaseCategory;
   label: string;
-  count: number;
 }> = [
-  { value: "all", label: "All Brands", count: PORTFOLIO_SHOWCASE_DATA.length },
-  {
-    value: "ecommerce",
-    label: "E-Commerce",
-    count: PORTFOLIO_SHOWCASE_DATA.filter((i) => i.category === "ecommerce").length,
-  },
-  {
-    value: "healthcare",
-    label: "HealthTech",
-    count: PORTFOLIO_SHOWCASE_DATA.filter((i) => i.category === "healthcare").length,
-  },
-  {
-    value: "enterprise",
-    label: "Fintech & SaaS",
-    count: PORTFOLIO_SHOWCASE_DATA.filter((i) => i.category === "enterprise").length,
-  },
-  {
-    value: "experience",
-    label: "Architecture & Mobility",
-    count: PORTFOLIO_SHOWCASE_DATA.filter((i) => i.category === "experience").length,
-  },
+  { value: "ecommerce", label: "E-Commerce" },
+  { value: "healthcare", label: "HealthTech" },
+  { value: "enterprise", label: "Fintech & SaaS" },
+  { value: "experience", label: "Architecture & Mobility" },
 ];
 
 function ShowcaseCard({
@@ -89,7 +71,10 @@ function ShowcaseCard({
               src={item.logoSrc}
               alt={item.logoAlt}
               loading="eager"
-              className="tf-pf-card__logo-img"
+              className={cx(
+                "tf-pf-card__logo-img",
+                item.logoMode === "original" && "is-original"
+              )}
             />
           </div>
           <span className="tf-pf-card__index-badge">
@@ -120,11 +105,17 @@ function ShowcaseCard({
   );
 }
 
+export interface PortfolioPageViewProps {
+  items?: PortfolioShowcaseItem[];
+}
+
 /**
- * Unlisted `/portfolio` page view featuring an interactive 10-brand logo selector
+ * Unlisted `/portfolio` page view featuring an interactive brand logo selector
  * synchronized with a flagship project card carousel and filterable showcase grid.
  */
-export default function PortfolioPageView() {
+export default function PortfolioPageView({
+  items = PORTFOLIO_SHOWCASE_DATA,
+}: PortfolioPageViewProps = {}) {
   const mounted = useIsClient();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const ovalPathRef = useRef<SVGPathElement | null>(null);
@@ -134,10 +125,22 @@ export default function PortfolioPageView() {
   const [viewMode, setViewMode] = useState<ViewMode>("carousel");
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
+  const filterOptions = useMemo(
+    () => [
+      { value: "all" as const, label: "All Brands", count: items.length },
+      ...CATEGORY_LABELS.map((cat) => ({
+        value: cat.value,
+        label: cat.label,
+        count: items.filter((entry) => entry.category === cat.value).length,
+      })),
+    ],
+    [items]
+  );
+
   const filteredItems = useMemo(() => {
-    if (filter === "all") return PORTFOLIO_SHOWCASE_DATA;
-    return PORTFOLIO_SHOWCASE_DATA.filter((item) => item.category === filter);
-  }, [filter]);
+    if (filter === "all") return items;
+    return items.filter((item) => item.category === filter);
+  }, [filter, items]);
 
   const activeItem = filteredItems[activeSlideIndex] ?? filteredItems[0];
 
@@ -195,7 +198,7 @@ export default function PortfolioPageView() {
       return;
     }
 
-    const globalIdx = PORTFOLIO_SHOWCASE_DATA.findIndex((entry) => entry.id === itemId);
+    const globalIdx = items.findIndex((entry) => entry.id === itemId);
     if (globalIdx !== -1) {
       setFilter("all");
       setActiveSlideIndex(globalIdx);
@@ -224,7 +227,7 @@ export default function PortfolioPageView() {
               <div className="tf-pf-hero__inner">
                 <div className="tf-pf-hero-reveal tf-pf-eyebrow-pill">
                   <span className="tf-pf-eyebrow-dot" aria-hidden="true" />
-                  <span>CURATED WORK • 10 GLOBAL BRANDS</span>
+                  <span>CURATED WORK • {items.length} GLOBAL BRANDS</span>
                 </div>
 
                 <h1 className="tf-pf-hero-reveal tf-pf-hero__title">
@@ -261,7 +264,7 @@ export default function PortfolioPageView() {
 
                 <div className="tf-pf-hero-reveal tf-pf-stats-strip">
                   <div className="tf-pf-stat">
-                    <span className="tf-pf-stat__num">10</span>
+                    <span className="tf-pf-stat__num">{items.length}</span>
                     <span className="tf-pf-stat__label">Featured Brand Partners</span>
                   </div>
                   <div className="tf-pf-stat">
@@ -282,7 +285,9 @@ export default function PortfolioPageView() {
             <div className="container tf-pf-container">
               <div className="tf-pf-section-head">
                 <div>
-                  <div className="section-label text-uppercase">ALL 10 BRAND PARTNERS</div>
+                  <div className="section-label text-uppercase">
+                    ALL {items.length} BRAND PARTNERS
+                  </div>
                   <h2 className="tf-pf-section-title">Select a brand to inspect the showcase</h2>
                 </div>
 
@@ -300,19 +305,19 @@ export default function PortfolioPageView() {
                       className={cx("tf-pf-toggle-btn", viewMode === "grid" && "is-active")}
                       onClick={() => setViewMode("grid")}
                     >
-                      Grid (10)
+                      Grid ({items.length})
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* 10 Brand Logo Cards Selector Grid */}
+              {/* Brand Logo Cards Selector Grid */}
               <div
                 className="tf-pf-logos-grid"
                 role="tablist"
                 aria-label="Brand partners selector"
               >
-                {PORTFOLIO_SHOWCASE_DATA.map((item, globalIdx) => {
+                {items.map((item, globalIdx) => {
                   const isSelected = activeItem?.id === item.id;
                   return (
                     <button
@@ -332,7 +337,10 @@ export default function PortfolioPageView() {
                           src={item.logoSrc}
                           alt={item.logoAlt}
                           loading="eager"
-                          className="tf-pf-logo-card__img"
+                          className={cx(
+                            "tf-pf-logo-card__img",
+                            item.logoMode === "original" && "is-original"
+                          )}
                         />
                       </div>
                       <span className="tf-pf-logo-card__industry">{item.industry}</span>
@@ -344,7 +352,7 @@ export default function PortfolioPageView() {
               {/* Filter Chips & Carousel Transport Controls */}
               <div className="tf-pf-toolbar">
                 <div className="tf-pf-filters" role="group" aria-label="Filter by industry">
-                  {FILTER_OPTIONS.map((opt) => (
+                  {filterOptions.map((opt) => (
                     <button
                       key={opt.value}
                       type="button"
@@ -401,8 +409,19 @@ export default function PortfolioPageView() {
                 )}
               </div>
 
-              {/* Main Card Carousel or Full 10-Card Grid */}
-              {viewMode === "carousel" ? (
+              {/* Main Card Carousel or Full Card Grid */}
+              {filteredItems.length === 0 ? (
+                <div className="tf-pf-empty">
+                  <p>No projects currently in this category.</p>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => handleFilterChange("all")}
+                  >
+                    Show All Brands
+                  </button>
+                </div>
+              ) : viewMode === "carousel" ? (
                 <div className="tf-pf-carousel-shell">
                   {mounted ? (
                     <Swiper
@@ -436,7 +455,7 @@ export default function PortfolioPageView() {
                         <SwiperSlide key={item.id} className="tf-pf-slide">
                           <ShowcaseCard
                             item={item}
-                            index={PORTFOLIO_SHOWCASE_DATA.findIndex((p) => p.id === item.id)}
+                            index={items.findIndex((p) => p.id === item.id)}
                             isActive={idx === activeSlideIndex}
                             onSelect={() => {
                               setActiveSlideIndex(idx);
@@ -484,7 +503,7 @@ export default function PortfolioPageView() {
                     <ShowcaseCard
                       key={item.id}
                       item={item}
-                      index={PORTFOLIO_SHOWCASE_DATA.findIndex((p) => p.id === item.id)}
+                      index={items.findIndex((p) => p.id === item.id)}
                       isActive={activeItem?.id === item.id}
                       onSelect={() => setActiveSlideIndex(idx)}
                     />

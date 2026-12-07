@@ -369,6 +369,7 @@ export interface PortfolioShowcaseItem extends PortfolioItem {
   logoAlt: string;
   category: PortfolioShowcaseCategory;
   deliverable: string;
+  logoMode?: "white-filter" | "original";
 }
 
 const PORTFOLIO_BASE_MAP = new Map(PORTFOLIO_DATA.map((item) => [item.id, item]));
