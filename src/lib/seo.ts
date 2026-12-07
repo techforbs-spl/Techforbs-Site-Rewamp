@@ -17,6 +17,7 @@ interface PageMetadataInput {
   keywords?: string[];
   type?: "website" | "article";
   image?: string;
+  noIndex?: boolean;
 }
 
 /**
@@ -29,6 +30,7 @@ export function buildPageMetadata({
   keywords,
   type = "website",
   image = "/images/hero/hero-section-image-extended.webp",
+  noIndex = false,
 }: PageMetadataInput): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonicalUrl = normalizedPath === "/" ? SITE_URL : `${SITE_URL}${normalizedPath}`;
@@ -37,6 +39,15 @@ export function buildPageMetadata({
     title,
     description,
     ...(keywords?.length ? { keywords } : {}),
+    ...(noIndex
+      ? {
+          robots: {
+            index: false,
+            follow: false,
+            nocache: true,
+          },
+        }
+      : {}),
     alternates: {
       canonical: normalizedPath,
     },

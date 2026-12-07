@@ -46,6 +46,8 @@ export type { PortfolioCardProps } from "./portfolio/PortfolioCard";
 export { default as PortfolioCases } from "./portfolio/PortfolioCases";
 export type { PortfolioCasesProps } from "./portfolio/PortfolioCases";
 
+export { default as PortfolioPageView } from "./portfolio/PortfolioPageView";
+
 export { default as TestimonialsSection } from "./testimonials/TestimonialsSection";
 export type { TestimonialsSectionProps } from "./testimonials/TestimonialsSection";
 
