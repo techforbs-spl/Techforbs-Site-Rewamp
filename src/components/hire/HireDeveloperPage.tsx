@@ -9,8 +9,64 @@ import SmoothScroll from "../smooth-scroll/SmoothScroll";
 import HireFaqAccordion from "./HireFaqAccordion";
 import HireMonumentEmblem from "./HireMonumentEmblem";
 import HireClientInteractions from "./HireClientInteractions";
+import PortalBgDecor from "../services/PortalBgDecor";
+import { StatIcon, renderStatValue } from "./StatMetricHelpers";
 import type { HeroIconKind } from "@/data/servicePortalTypes";
 import type { HireDeveloperConfig } from "@/data/hireDevelopers";
+
+const ENGAGEMENT_TIER_META = [
+  {
+    cadence: "On-Demand / Hourly",
+    highlights: [
+      "Pay-as-you-go weekly billing",
+      "Zero long-term commitment",
+      "Full source & asset ownership",
+    ],
+  },
+  {
+    cadence: "Full-Time · Recommended",
+    highlights: [
+      "Dedicated single-project focus",
+      "Direct workflow & time-zone sync",
+      "Daily updates & sprint velocity",
+    ],
+  },
+  {
+    cadence: "Managed Multi-Role Pod",
+    highlights: [
+      "Builders, QA & design leads",
+      "Elastic capacity as scope grows",
+      "End-to-end delivery management",
+    ],
+  },
+] as const;
+
+function TierIcon({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="12 7 12 12 15.5 14" />
+      </svg>
+    );
+  }
+  if (index === 1) {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <polyline points="16 11 18 13 22 9" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 12 12 17 22 12" />
+      <polyline points="2 17 12 22 22 17" />
+    </svg>
+  );
+}
 
 function CyanCheckIcon() {
   return (
@@ -105,7 +161,8 @@ export default function HireDeveloperPage({
           {/* =================================================================
               02. OUR CLIENTS LOGO GRID
               ================================================================= */}
-          <section id="hire-overview" className="tf-hire-clients-band">
+          <section id="hire-overview" className="tf-hire-clients-band tf-portal-section-rel">
+            <PortalBgDecor mirror />
             <div className="container-1116">
               <div className="tf-hire-clients-head">
                 <div className="body-smaller text-uppercase section-label">TRUSTED WORLDWIDE</div>
@@ -120,7 +177,8 @@ export default function HireDeveloperPage({
           {/* =================================================================
               03. OVERVIEW & CAPABILITIES + STICKY FOUNDER CARD
               ================================================================= */}
-          <section className="tf-hire-section">
+          <section className="tf-hire-section tf-portal-section-rel tf-hire-sticky-safe">
+            <PortalBgDecor />
             <div className="container-1116">
               <div className="tf-hire-overview-split">
                 <div className="tf-hire-overview-main">
@@ -209,7 +267,8 @@ export default function HireDeveloperPage({
               04. TECHFORBS IN NUMBERS (ALTERNATING GRAY BAND)
               ================================================================= */}
           <section className="section-gray">
-            <div className="wrapper-gray">
+            <div className="wrapper-gray tf-portal-section-rel">
+              <PortalBgDecor mirror />
               <div className="spacer-120" />
               <div className="container-1116">
                 <div className="tf-hire-center-head">
@@ -225,8 +284,11 @@ export default function HireDeveloperPage({
                   }`}
                 >
                   {config.numbers.stats.map((stat) => (
-                    <div key={stat.label} className="tf-hire-stat-card">
-                      <div className="tf-hire-stat-val">{stat.value}</div>
+                    <div key={stat.label} className="benefits_item tf-hire-stat-card">
+                      <div className="tf-hire-stat-icon">
+                        <StatIcon label={stat.label} />
+                      </div>
+                      <div className="tf-hire-stat-val">{renderStatValue(stat.value)}</div>
                       <div className="tf-hire-stat-label">{stat.label}</div>
                     </div>
                   ))}
@@ -239,7 +301,8 @@ export default function HireDeveloperPage({
           {/* =================================================================
               05. THE TECHFORBS ADVANTAGE / WHY CHOOSE TECHFORBS
               ================================================================= */}
-          <section className="tf-hire-section">
+          <section className="tf-hire-section tf-portal-section-rel">
+            <PortalBgDecor />
             <div className="spacer-120" />
             <div className="container-1116">
               <div className="tf-hire-why-header">
@@ -302,7 +365,8 @@ export default function HireDeveloperPage({
               06. HIRING MODELS (ALTERNATING GRAY BAND)
               ================================================================= */}
           <section id="hiring-models" className="section-gray">
-            <div className="wrapper-gray">
+            <div className="wrapper-gray tf-portal-section-rel">
+              <PortalBgDecor mirror />
               <div className="spacer-120" />
               <div className="container-1116">
                 <div className="tf-hire-center-head">
@@ -316,33 +380,54 @@ export default function HireDeveloperPage({
                 </div>
 
                 <div className="tf-hire-models-grid">
-                  {config.hiringModels.models.map((model, idx) => (
-                    <article
-                      key={model.name}
-                      className={`tf-hire-model-card${model.featured ? " is-featured" : ""}`}
-                    >
-                      <div className="tf-hire-model-top">
-                        <span className="tf-hire-model-index">0{idx + 1}</span>
-                        {model.featured && (
-                          <span className="tf-hire-model-badge">Most Popular</span>
-                        )}
-                      </div>
-                      <h3 className="tf-hire-model-title">{model.name}</h3>
-                      <p className="tf-hire-model-desc">{model.description}</p>
-                      <div className="tf-hire-model-action">
-                        <a
-                          href="#contact-section"
-                          className={
-                            model.featured
-                              ? "button button_smaller w-inline-block"
-                              : "tf-hero-outline-btn tf-hire-model-btn"
-                          }
-                        >
-                          {model.ctaLabel}
-                        </a>
-                      </div>
-                    </article>
-                  ))}
+                  {config.hiringModels.models.map((model, idx) => {
+                    const meta = ENGAGEMENT_TIER_META[idx % ENGAGEMENT_TIER_META.length];
+                    return (
+                      <article
+                        key={model.name}
+                        className={`tf-hire-model-card${model.featured ? " is-featured" : ""}`}
+                      >
+                        <div className="tf-hire-model-top">
+                          <span className="tf-hire-model-cadence">{meta.cadence}</span>
+                          <span className="tf-hire-model-icon">
+                            <TierIcon index={idx} />
+                          </span>
+                        </div>
+                        <h3 className="tf-hire-model-title">{model.name}</h3>
+                        <p className="tf-hire-model-desc">{model.description}</p>
+                        <ul className="tf-hire-model-specs">
+                          {meta.highlights.map((item) => (
+                            <li key={item} className="tf-hire-model-spec-item">
+                              <span className="tf-hire-model-spec-dot" aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="tf-hire-model-action">
+                          <a
+                            href="#contact-section"
+                            className={`tf-hire-model-btn${model.featured ? " is-primary" : ""}`}
+                          >
+                            <span>{model.ctaLabel}</span>
+                            <svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 12h14" />
+                              <path d="m12 5 7 7-7 7" />
+                            </svg>
+                          </a>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
 
                 {/* Inline Mid CTA strip from live Hire page */}
@@ -386,7 +471,8 @@ export default function HireDeveloperPage({
           {/* =================================================================
               09. FREQUENTLY ASKED QUESTIONS (FAQ)
               ================================================================= */}
-          <section id="faq" className="tf-hire-faq-section">
+          <section id="faq" className="tf-hire-faq-section tf-portal-section-rel">
+            <PortalBgDecor />
             <div className="container-1116">
               <div className="tf-hire-faq-inner">
                 <div className="tf-hire-center-head" style={{ marginBottom: "2.75rem" }}>

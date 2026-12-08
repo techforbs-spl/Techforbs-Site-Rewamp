@@ -9,6 +9,8 @@ import Footer from "../footer/Footer";
 import SmoothScroll from "../smooth-scroll/SmoothScroll";
 import HireFaqAccordion from "../hire/HireFaqAccordion";
 import AboutClientInteractions from "./AboutClientInteractions";
+import PortalBgDecor from "../services/PortalBgDecor";
+import { StatIcon, renderStatValue } from "../hire/StatMetricHelpers";
 import {
   ABOUT_HERO,
   ABOUT_PHILOSOPHY,
@@ -140,7 +142,8 @@ export default function AboutPageView() {
               03. TOP REASONS — WHY CHOOSE TECHFORBS (3-COLUMN CARDS IN GRAY BAND)
               ================================================================= */}
           <section className="section-gray">
-            <div className="wrapper-gray">
+            <div className="wrapper-gray tf-portal-section-rel">
+              <PortalBgDecor mirror />
               <div className="spacer-120" />
               <div className="container-1116">
                 <div className="tf-hire-center-head">
@@ -155,7 +158,7 @@ export default function AboutPageView() {
                 <div className="tf-about-reasons-grid">
                   {ABOUT_TOP_REASONS.items.map((reason) => (
                     <article key={reason.num} className="benefits_item tf-about-reason-card">
-                      <div className="tf-portal-card-icon">
+                      <div className="tf-about-reason-badge">
                         <span className="tf-about-reason-num">{reason.num}</span>
                       </div>
                       <h3 className="tf-portal-card-title">{reason.title}</h3>
@@ -165,10 +168,13 @@ export default function AboutPageView() {
                 </div>
 
                 {/* TechForbs Experience & Numbers Strip */}
-                <div className="tf-hire-stats-grid is-four" style={{ marginTop: "3rem" }}>
+                <div className="tf-hire-stats-grid is-four" style={{ marginTop: "2.25rem" }}>
                   {ABOUT_STATS.map((stat) => (
-                    <div key={stat.label} className="tf-hire-stat-card">
-                      <div className="tf-hire-stat-val">{stat.value}</div>
+                    <div key={stat.label} className="benefits_item tf-hire-stat-card">
+                      <div className="tf-hire-stat-icon">
+                        <StatIcon label={stat.label} />
+                      </div>
+                      <div className="tf-hire-stat-val">{renderStatValue(stat.value)}</div>
                       <div className="tf-hire-stat-label">{stat.label}</div>
                     </div>
                   ))}
@@ -181,7 +187,8 @@ export default function AboutPageView() {
           {/* =================================================================
               04. OUR SERVICES — CHE IT SPLIT SECTION + INTERACTIVE LINKS
               ================================================================= */}
-          <section className="tf-hire-section">
+          <section className="tf-hire-section tf-portal-section-rel tf-hire-sticky-safe">
+            <PortalBgDecor />
             <div className="spacer-120" />
             <div className="container-1116">
               <div className="tf-about-services-split">
@@ -223,7 +230,8 @@ export default function AboutPageView() {
               05. LEADERSHIP & TEAM CULTURE (CHE IT TEAM/VALUES INSPIRED)
               ================================================================= */}
           <section className="section-gray">
-            <div className="wrapper-gray">
+            <div className="wrapper-gray tf-portal-section-rel">
+              <PortalBgDecor mirror />
               <div className="spacer-120" />
               <div className="container-1116">
                 <div className="tf-about-culture-split">
@@ -324,7 +332,8 @@ export default function AboutPageView() {
           {/* =================================================================
               09. ABOUT US FAQS (9 VERBATIM Q&AS FROM TECHFORBS.COM)
               ================================================================= */}
-          <section id="faq" className="tf-hire-faq-section">
+          <section id="faq" className="tf-hire-faq-section tf-portal-section-rel">
+            <PortalBgDecor />
             <div className="container-1116">
               <div className="tf-hire-faq-inner">
                 <div className="tf-hire-center-head" style={{ marginBottom: "2.75rem" }}>

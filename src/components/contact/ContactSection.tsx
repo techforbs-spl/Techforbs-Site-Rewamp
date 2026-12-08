@@ -278,35 +278,29 @@ export default function ContactSection({
         />
 
         {/* Left Column: Direct Office Details & Global Presence */}
-        <div className="contact__inner-left desktop">
-          <div className="contact__heading">
+        <div className={cx("contact__inner-left desktop", subtitle && "contact__inner-left--stacked")}>
+          <div className={cx("contact__heading", subtitle && "contact__heading--has-subtitle")}>
             <div className="contact__heading-label">
               <div className="body-smaller text-uppercase section-label">{label}</div>
             </div>
-            <h3 className="contact-section__title title_regular">
-              {title ? (
-                title
-              ) : (
-                <>
-                  Let’s build your <br />
-                  next digital <br />
-                  flagship together
-                </>
+            <div className="contact__heading-main">
+              <h3 className="contact-section__title title_regular">
+                {title ? (
+                  title
+                ) : (
+                  <>
+                    Let’s build your <br />
+                    next digital <br />
+                    flagship together
+                  </>
+                )}
+              </h3>
+              {subtitle && (
+                <p className="contact-section__subtitle">
+                  {subtitle}
+                </p>
               )}
-            </h3>
-            {subtitle && (
-              <p
-                style={{
-                  marginTop: "0.75rem",
-                  color: "rgba(255, 255, 255, 0.72)",
-                  fontSize: "0.95rem",
-                  lineHeight: 1.6,
-                  maxWidth: "38ch",
-                }}
-              >
-                {subtitle}
-              </p>
-            )}
+            </div>
           </div>
 
           <div
