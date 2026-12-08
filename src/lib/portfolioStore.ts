@@ -1,16 +1,30 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import {
-  destroyCloudinaryAsset,
-  isCloudinaryConfigured,
-  readJsonStoreFromCloudinary,
-  uploadJsonStoreToCloudinary,
-} from "@/lib/cloudinary";
-import {
   PORTFOLIO_SHOWCASE_DATA,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
+import {
+  buildDefaultCaseStudyForCard,
+  DEFAULT_DIRECTOR_AVATAR,
+  PORTFOLIO_CASE_STUDIES,
+  type PortfolioCaseMetric,
+  type PortfolioCaseStudy,
+} from "@/data/portfolioCaseStudies";
+import {
+  deleteCaseStudyFromMysql,
+  deleteMediaFromMysql,
+  isMysqlConfigured,
+  readAllCaseStudiesFromMysql,
+  readCaseStudyFromMysql,
+  readMediaFromMysql,
+  readPortfolioFromMysql,
+  resetCaseStudiesInMysql,
+  saveMediaToMysql,
+  writeCaseStudyToMysql,
+  writePortfolioToMysql,
+} from "@/lib/mysql";
 
 const VALID_CATEGORIES = new Set<PortfolioShowcaseCategory>([
   "ecommerce",
@@ -27,6 +41,10 @@ export function getPortfolioDataDir(): string {
 
 export function getPortfolioJsonPath(): string {
   return path.join(getPortfolioDataDir(), "portfolio-projects.json");
+}
+
+export function getPortfolioCaseStudiesJsonPath(): string {
+  return path.join(getPortfolioDataDir(), "portfolio-case-studies.json");
 }
 
 export function getPortfolioUploadsDir(): string {
@@ -79,14 +97,6 @@ export function validatePortfolioItemInput(
   const categoryRaw =
     typeof input.category === "string" ? input.category.trim() : "ecommerce";
   const logoModeRaw = input.logoMode === "original" ? "original" : "white-filter";
-  const sanitizePublicId = (val: unknown): string | undefined => {
-    if (typeof val !== "string") return undefined;
-    const trimmed = val.trim();
-    if (!trimmed || trimmed.length > 240) return undefined;
-    return /^[a-zA-Z0-9._/-]+$/.test(trimmed) ? trimmed : undefined;
-  };
-  const imagePublicId = sanitizePublicId(input.imagePublicId);
-  const logoPublicId = sanitizePublicId(input.logoPublicId);
 
   if (!brand || brand.length > 120) {
     return { ok: false, error: "Brand name is required (max 120 characters)." };
@@ -160,13 +170,124 @@ export function validatePortfolioItemInput(
       category,
       deliverable,
       logoMode: logoModeRaw,
-      ...(imagePublicId ? { imagePublicId } : {}),
-      ...(logoPublicId ? { logoPublicId } : {}),
     },
   };
 }
 
-export type PortfolioStoreSource = "cloudinary" | "file" | "default";
+function cleanStringList(raw: unknown, fallback: string[], maxLen = 180, maxItems = 12): string[] {
+  if (!Array.isArray(raw)) return fallback;
+  const cleaned = raw
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter((v) => v.length > 0 && v.length <= maxLen)
+    .slice(0, maxItems);
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+function cleanParagraphList(raw: unknown, fallback: string[], maxLen = 2000): string[] {
+  if (!Array.isArray(raw)) return fallback;
+  const cleaned = raw
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter((v) => v.length > 0 && v.length <= maxLen)
+    .slice(0, 6);
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+function cleanMetrics(raw: unknown, fallback: PortfolioCaseMetric[]): PortfolioCaseMetric[] {
+  if (!Array.isArray(raw)) return fallback;
+  const cleaned = raw
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
+    .map((entry) => ({
+      value: typeof entry.value === "string" ? entry.value.trim().slice(0, 32) : "",
+      label: typeof entry.label === "string" ? entry.label.trim().slice(0, 200) : "",
+    }))
+    .filter((entry) => entry.value.length > 0 && entry.label.length > 0)
+    .slice(0, 6);
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+export function validateCaseStudyInput(
+  raw: unknown,
+  linkedCard: PortfolioShowcaseItem
+): PortfolioCaseStudy {
+  const defaults = buildDefaultCaseStudyForCard(linkedCard);
+  if (!raw || typeof raw !== "object") {
+    return defaults;
+  }
+  const input = raw as Record<string, unknown>;
+  const str = (val: unknown, fb: string, maxLen = 400): string =>
+    typeof val === "string" && val.trim() ? val.trim().slice(0, maxLen) : fb;
+  const asset = (val: unknown, fb: string): string =>
+    typeof val === "string" && isAllowedAssetUrl(val) ? val.trim() : fb;
+
+  const chParas = cleanParagraphList(input.challengeParagraphs, defaults.challengeParagraphs);
+  const challengeParagraphs: [string, string] = [
+    chParas[0] || defaults.challengeParagraphs[0],
+    chParas[1] || defaults.challengeParagraphs[1],
+  ];
+
+  const galleryRaw = Array.isArray(input.galleryImages) ? input.galleryImages : [];
+  const galleryImages: [string, string] = [
+    asset(galleryRaw[0], defaults.galleryImages[0]),
+    asset(galleryRaw[1], defaults.galleryImages[1]),
+  ];
+
+  const websiteUrlRaw = typeof input.websiteUrl === "string" ? input.websiteUrl.trim() : "";
+  const websiteUrl =
+    websiteUrlRaw && isAllowedAssetUrl(websiteUrlRaw) ? websiteUrlRaw : defaults.websiteUrl;
+
+  return {
+    id: linkedCard.id,
+    brand: linkedCard.brand,
+    headline: str(input.headline, defaults.headline, 240),
+    heroImage: asset(input.heroImage, defaults.heroImage),
+    aboutHeading: str(input.aboutHeading, defaults.aboutHeading, 1200),
+    websiteUrl,
+    challengeHeading: str(input.challengeHeading, defaults.challengeHeading, 240),
+    challengeParagraphs,
+    country: str(input.country, defaults.country, 120),
+    industry: linkedCard.industry,
+    services: cleanStringList(input.services, defaults.services, 100, 10),
+    challengeImage: asset(input.challengeImage, defaults.challengeImage),
+    quoteText: str(input.quoteText, defaults.quoteText, 800),
+    quoteAuthorName: str(input.quoteAuthorName, defaults.quoteAuthorName, 120),
+    quoteAuthorRole: str(input.quoteAuthorRole, defaults.quoteAuthorRole, 140),
+    quoteAuthorAvatar: asset(
+      input.quoteAuthorAvatar,
+      defaults.quoteAuthorAvatar || DEFAULT_DIRECTOR_AVATAR
+    ),
+    insightsHeading: str(input.insightsHeading, defaults.insightsHeading, 240),
+    insightsParagraphs: cleanParagraphList(input.insightsParagraphs, defaults.insightsParagraphs),
+    solutions: cleanStringList(input.solutions, defaults.solutions, 120, 10),
+    techStack: cleanStringList(input.techStack, defaults.techStack, 64, 16),
+    implementationHeading: str(
+      input.implementationHeading,
+      defaults.implementationHeading,
+      240
+    ),
+    implementationParagraphs: cleanParagraphList(
+      input.implementationParagraphs,
+      defaults.implementationParagraphs
+    ),
+    implementationImage: asset(input.implementationImage, defaults.implementationImage),
+    outcomeHeading: str(input.outcomeHeading, defaults.outcomeHeading, 240),
+    outcomeParagraphs: cleanParagraphList(input.outcomeParagraphs, defaults.outcomeParagraphs),
+    metrics: cleanMetrics(input.metrics, defaults.metrics),
+    lastWordsHeading: str(input.lastWordsHeading, defaults.lastWordsHeading, 240),
+    lastWordsIntro: str(input.lastWordsIntro, defaults.lastWordsIntro, 400),
+    lastWordsChecklist: cleanStringList(
+      input.lastWordsChecklist,
+      defaults.lastWordsChecklist,
+      140,
+      12
+    ),
+    lastWordsClosing: cleanParagraphList(input.lastWordsClosing, defaults.lastWordsClosing),
+    galleryImages,
+    bgColor: linkedCard.bgColor,
+    tags: linkedCard.tags,
+  };
+}
+
+export type PortfolioStoreSource = "mysql" | "file" | "default";
 
 function normalizePortfolioList(raw: unknown): PortfolioShowcaseItem[] | null {
   if (!Array.isArray(raw)) return null;
@@ -178,17 +299,19 @@ function normalizePortfolioList(raw: unknown): PortfolioShowcaseItem[] | null {
   return normalized.length > 0 || raw.length === 0 ? normalized : null;
 }
 
-export async function readPortfolioShowcase(
-  options: { fresh?: boolean } = {}
-): Promise<{
+export async function readPortfolioShowcase(): Promise<{
   items: PortfolioShowcaseItem[];
   source: PortfolioStoreSource;
 }> {
-  if (isCloudinaryConfigured()) {
-    const remoteRaw = await readJsonStoreFromCloudinary({ fresh: options.fresh });
-    const remoteItems = normalizePortfolioList(remoteRaw);
-    if (remoteItems) {
-      return { items: remoteItems, source: "cloudinary" };
+  if (isMysqlConfigured()) {
+    try {
+      const mysqlItems = await readPortfolioFromMysql();
+      if (mysqlItems) {
+        return { items: mysqlItems, source: "mysql" };
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn("[portfolioStore] MySQL read failed, falling back:", msg);
     }
   }
 
@@ -213,12 +336,8 @@ export async function readPortfolioShowcase(
 export async function writePortfolioShowcase(
   items: PortfolioShowcaseItem[]
 ): Promise<PortfolioStoreSource> {
-  const cloudinaryActive = isCloudinaryConfigured();
-  let cloudinarySaved = false;
-
-  if (cloudinaryActive) {
-    await uploadJsonStoreToCloudinary(items);
-    cloudinarySaved = true;
+  if (isMysqlConfigured()) {
+    await writePortfolioToMysql(items);
   }
 
   const dataDir = getPortfolioDataDir();
@@ -230,13 +349,163 @@ export async function writePortfolioShowcase(
     await fs.writeFile(tmpPath, JSON.stringify(items, null, 2) + "\n", "utf8");
     await fs.rename(tmpPath, jsonPath);
   } catch (error) {
-    if (!cloudinarySaved) {
+    if (!isMysqlConfigured()) {
       throw error;
     }
-    // On read-only serverless runtimes (such as Vercel), Cloudinary raw storage already persisted the update.
   }
 
-  return cloudinarySaved ? "cloudinary" : "file";
+  return isMysqlConfigured() ? "mysql" : "file";
+}
+
+async function readLocalCaseStudiesFile(): Promise<Record<string, PortfolioCaseStudy>> {
+  try {
+    const raw = await fs.readFile(getPortfolioCaseStudiesJsonPath(), "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, PortfolioCaseStudy>;
+    }
+  } catch {
+    // Ignore missing local file
+  }
+  return { ...PORTFOLIO_CASE_STUDIES };
+}
+
+async function writeLocalCaseStudiesFile(
+  map: Record<string, PortfolioCaseStudy>
+): Promise<void> {
+  const dataDir = getPortfolioDataDir();
+  const jsonPath = getPortfolioCaseStudiesJsonPath();
+  const tmpPath = `${jsonPath}.tmp-${process.pid}-${Date.now()}`;
+  await fs.mkdir(dataDir, { recursive: true });
+  await fs.writeFile(tmpPath, JSON.stringify(map, null, 2) + "\n", "utf8");
+  await fs.rename(tmpPath, jsonPath);
+}
+
+export async function readAllPortfolioCaseStudies(
+  items?: PortfolioShowcaseItem[]
+): Promise<Record<string, PortfolioCaseStudy>> {
+  let storedMap: Record<string, PortfolioCaseStudy> = {};
+
+  if (isMysqlConfigured()) {
+    try {
+      const fromMysql = await readAllCaseStudiesFromMysql();
+      if (fromMysql) storedMap = fromMysql;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn("[portfolioStore] MySQL case study read failed, falling back:", msg);
+      storedMap = await readLocalCaseStudiesFile();
+    }
+  } else {
+    storedMap = await readLocalCaseStudiesFile();
+  }
+
+  if (!items) return storedMap;
+
+  const filled: Record<string, PortfolioCaseStudy> = { ...storedMap };
+  for (const card of items) {
+    filled[card.id] = validateCaseStudyInput(storedMap[card.id], card);
+  }
+  return filled;
+}
+
+export async function readPortfolioCaseStudyById(
+  id: string
+): Promise<PortfolioCaseStudy | null> {
+  if (isMysqlConfigured()) {
+    try {
+      return await readCaseStudyFromMysql(id);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn("[portfolioStore] MySQL single case study read failed:", msg);
+    }
+  }
+  const localMap = await readLocalCaseStudiesFile();
+  return localMap[id] ?? null;
+}
+
+export async function writePortfolioCaseStudy(
+  study: PortfolioCaseStudy
+): Promise<void> {
+  if (isMysqlConfigured()) {
+    await writeCaseStudyToMysql(study);
+  }
+
+  try {
+    const localMap = await readLocalCaseStudiesFile();
+    localMap[study.id] = study;
+    await writeLocalCaseStudiesFile(localMap);
+  } catch (err) {
+    if (!isMysqlConfigured()) throw err;
+  }
+}
+
+export async function deletePortfolioCaseStudy(id: string): Promise<void> {
+  if (isMysqlConfigured()) {
+    await deleteCaseStudyFromMysql(id);
+  }
+
+  try {
+    const localMap = await readLocalCaseStudiesFile();
+    if (id in localMap) {
+      delete localMap[id];
+      await writeLocalCaseStudiesFile(localMap);
+    }
+  } catch (err) {
+    if (!isMysqlConfigured()) throw err;
+  }
+}
+
+export async function resetAllPortfolioCaseStudies(): Promise<
+  Record<string, PortfolioCaseStudy>
+> {
+  const defaults = Object.values(PORTFOLIO_CASE_STUDIES);
+  if (isMysqlConfigured()) {
+    await resetCaseStudiesInMysql(defaults);
+  }
+
+  try {
+    await writeLocalCaseStudiesFile({ ...PORTFOLIO_CASE_STUDIES });
+  } catch (err) {
+    if (!isMysqlConfigured()) throw err;
+  }
+
+  return { ...PORTFOLIO_CASE_STUDIES };
+}
+
+export async function saveUploadedMedia(
+  filename: string,
+  mimeType: string,
+  buf: Buffer
+): Promise<"mysql" | "file"> {
+  if (isMysqlConfigured()) {
+    await saveMediaToMysql(filename, mimeType, buf);
+    return "mysql";
+  }
+
+  const uploadsDir = getPortfolioUploadsDir();
+  await fs.mkdir(uploadsDir, { recursive: true });
+  await fs.writeFile(path.join(uploadsDir, filename), buf);
+  return "file";
+}
+
+export async function readUploadedMedia(
+  filename: string
+): Promise<{ mimeType?: string; bytes: Buffer } | null> {
+  if (isMysqlConfigured()) {
+    try {
+      const row = await readMediaFromMysql(filename);
+      if (row) return row;
+    } catch {
+      // Fallback to disk below if present
+    }
+  }
+
+  try {
+    const bytes = await fs.readFile(path.join(getPortfolioUploadsDir(), filename));
+    return { bytes };
+  } catch {
+    return null;
+  }
 }
 
 const UPLOAD_MEDIA_PREFIX = "/api/portfolio/media/";
@@ -250,18 +519,32 @@ export function extractUploadedFilename(url: string): string | null {
   return name;
 }
 
+export function collectCaseStudyAssetUrls(study?: PortfolioCaseStudy | null): string[] {
+  if (!study) return [];
+  return [
+    study.heroImage,
+    study.challengeImage,
+    study.implementationImage,
+    study.quoteAuthorAvatar,
+    study.galleryImages[0],
+    study.galleryImages[1],
+  ].filter((u): u is string => typeof u === "string" && u.length > 0);
+}
+
 export async function removeOrphanedUploadIfUnused(
   candidateUrls: string[],
   remainingItems: PortfolioShowcaseItem[],
-  candidatePublicIds: Array<string | undefined> = []
+  remainingCaseStudies: Record<string, PortfolioCaseStudy> = {}
 ): Promise<void> {
   const stillUsed = new Set<string>();
-  const stillUsedPublicIds = new Set<string>();
   for (const item of remainingItems) {
     stillUsed.add(item.image);
     stillUsed.add(item.logoSrc);
-    if (item.imagePublicId) stillUsedPublicIds.add(item.imagePublicId);
-    if (item.logoPublicId) stillUsedPublicIds.add(item.logoPublicId);
+  }
+  for (const study of Object.values(remainingCaseStudies)) {
+    for (const url of collectCaseStudyAssetUrls(study)) {
+      stillUsed.add(url);
+    }
   }
 
   const uploadsDir = getPortfolioUploadsDir();
@@ -269,15 +552,13 @@ export async function removeOrphanedUploadIfUnused(
     if (stillUsed.has(url)) continue;
     const filename = extractUploadedFilename(url);
     if (!filename) continue;
+    if (isMysqlConfigured()) {
+      await deleteMediaFromMysql(filename).catch(() => undefined);
+    }
     try {
       await fs.unlink(path.join(uploadsDir, filename));
     } catch {
-      // Ignore if file already missing
+      // Ignore if file already missing on disk
     }
-  }
-
-  for (const publicId of candidatePublicIds) {
-    if (!publicId || stillUsedPublicIds.has(publicId)) continue;
-    await destroyCloudinaryAsset(publicId);
   }
 }

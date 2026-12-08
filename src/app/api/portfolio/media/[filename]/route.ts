@@ -1,7 +1,6 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { getPortfolioUploadsDir } from "@/lib/portfolioStore";
+import { readUploadedMedia } from "@/lib/portfolioStore";
 
 export const runtime = "nodejs";
 
@@ -26,21 +25,20 @@ export async function GET(
   }
 
   const ext = path.extname(filename).replace(/^\./, "").toLowerCase();
-  const contentType = EXT_TO_MIME[ext] || "application/octet-stream";
-  const filePath = path.join(getPortfolioUploadsDir(), filename);
-
-  try {
-    const data = await fs.readFile(filePath);
-    return new NextResponse(data, {
-      status: 200,
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Content-Type-Options": "nosniff",
-        ...(ext === "svg" ? { "Content-Security-Policy": "sandbox" } : {}),
-      },
-    });
-  } catch {
+  const found = await readUploadedMedia(filename);
+  if (!found) {
     return NextResponse.json({ ok: false, error: "Image not found." }, { status: 404 });
   }
+
+  const contentType = found.mimeType || EXT_TO_MIME[ext] || "application/octet-stream";
+
+  return new NextResponse(new Uint8Array(found.bytes), {
+    status: 200,
+    headers: {
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+      ...(ext === "svg" ? { "Content-Security-Policy": "sandbox" } : {}),
+    },
+  });
 }

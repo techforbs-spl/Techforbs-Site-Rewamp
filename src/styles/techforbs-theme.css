@@ -10426,7 +10426,7 @@ main {
   }
 }
 
-/* Portfolio Cloudinary fallback & Admin CDN status pill */
+/* Portfolio fallback & Admin database status pill */
 .tf-pf-card__fallback {
   width: 100%;
   height: 100%;
@@ -11541,6 +11541,124 @@ main {
   .tf-portfolio-page .cases-hero-window.is-right {
     right: -1rem !important;
     bottom: -3.2rem !important;
+  }
+}
+
+/* ==========================================================================
+   ADMIN STUDIO — CASE STUDY DETAILS TABS & SECTIONED EDITOR
+   ========================================================================== */
+.tf-admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tf-admin-tab-btn {
+  padding: 0.55rem 1.05rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 20, 34, 0.72);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.tf-admin-tab-btn:hover {
+  border-color: rgba(0, 229, 255, 0.45);
+  color: #ffffff;
+}
+
+.tf-admin-tab-btn.is-active {
+  background: rgba(0, 119, 255, 0.2);
+  border-color: rgba(0, 229, 255, 0.75);
+  color: #8ce9ff;
+}
+
+.tf-admin-modal__details-form {
+  display: block;
+}
+
+.tf-admin-details-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.tf-admin-details-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.tf-admin-section-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(13, 17, 29, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tf-admin-section-card__title {
+  margin: 0;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #00e5ff;
+  letter-spacing: 0.01em;
+}
+
+.tf-admin-inline-media {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tf-admin-inline-thumb {
+  width: 3.5rem;
+  height: 2.5rem;
+  border-radius: 0.45rem;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex: none;
+}
+
+.tf-admin-metrics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tf-admin-metrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tf-admin-metric-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.tf-admin-details-footer {
+  position: sticky;
+  bottom: -1.65rem;
+  padding: 1rem 0 0.25rem;
+  background: linear-gradient(180deg, rgba(11, 14, 24, 0) 0%, #0b0e18 28%);
+}
+
+@media screen and (max-width: 640px) {
+  .tf-admin-metric-row {
+    grid-template-columns: 1fr;
   }
 }
 

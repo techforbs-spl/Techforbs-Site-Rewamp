@@ -7,15 +7,20 @@ import {
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
-import { buildOptimizedImageUrl } from "@/lib/cloudinaryUrl";
+import {
+  buildDefaultCaseStudyForCard,
+  type PortfolioCaseStudy,
+} from "@/data/portfolioCaseStudies";
+import CaseStudyDetailsEditor from "@/components/admin/CaseStudyDetailsEditor";
 import { cx } from "@/components/types";
 
 export interface AdminPortfolioViewProps {
   initialConfigured: boolean;
-  initialCloudinaryConfigured?: boolean;
+  initialDatabaseConfigured?: boolean;
   initialAuthenticated: boolean;
   initialItems: PortfolioShowcaseItem[];
-  initialSource: "cloudinary" | "file" | "default";
+  initialCaseStudies?: Record<string, PortfolioCaseStudy>;
+  initialSource: "mysql" | "file" | "default";
 }
 
 interface DraftCard {
@@ -24,10 +29,8 @@ interface DraftCard {
   title: string;
   description: string;
   image: string;
-  imagePublicId?: string;
   bgColor: string;
   logoSrc: string;
-  logoPublicId?: string;
   logoAlt: string;
   logoMode: "white-filter" | "original";
   category: PortfolioShowcaseCategory;
@@ -68,10 +71,8 @@ function itemToDraft(item: PortfolioShowcaseItem): DraftCard {
     title: item.title,
     description: item.description,
     image: item.image,
-    imagePublicId: item.imagePublicId,
     bgColor: item.bgColor || "#13141f",
     logoSrc: item.logoSrc,
-    logoPublicId: item.logoPublicId,
     logoAlt: item.logoAlt || item.brand,
     logoMode: item.logoMode === "original" ? "original" : "white-filter",
     category: item.category,
@@ -83,16 +84,20 @@ function itemToDraft(item: PortfolioShowcaseItem): DraftCard {
 
 export default function AdminPortfolioView({
   initialConfigured,
-  initialCloudinaryConfigured = false,
+  initialDatabaseConfigured = false,
   initialAuthenticated,
   initialItems,
+  initialCaseStudies = {},
   initialSource,
 }: AdminPortfolioViewProps) {
   const [configured] = useState(initialConfigured);
-  const [cloudinaryConfigured] = useState(initialCloudinaryConfigured);
+  const [databaseConfigured] = useState(initialDatabaseConfigured);
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [items, setItems] = useState<PortfolioShowcaseItem[]>(initialItems);
-  const [dataSource, setDataSource] = useState<"cloudinary" | "file" | "default">(initialSource);
+  const [caseStudies, setCaseStudies] = useState<Record<string, PortfolioCaseStudy>>(
+    initialCaseStudies
+  );
+  const [dataSource, setDataSource] = useState<"mysql" | "file" | "default">(initialSource);
 
   // Login state
   const [password, setPassword] = useState("");
@@ -110,10 +115,17 @@ export default function AdminPortfolioView({
 
   // Editor modal state
   const [editorMode, setEditorMode] = useState<"create" | "edit" | null>(null);
+  const [editorTab, setEditorTab] = useState<"card" | "details">("card");
   const [draft, setDraft] = useState<DraftCard>(EMPTY_DRAFT);
+  const [caseStudyDraft, setCaseStudyDraft] = useState<PortfolioCaseStudy>(() =>
+    buildDefaultCaseStudyForCard({
+      id: "new-project",
+      ...EMPTY_DRAFT,
+    })
+  );
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploadingField, setUploadingField] = useState<"image" | "logoSrc" | null>(null);
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
 
   // Delete confirmation & reset state
@@ -146,13 +158,15 @@ export default function AdminPortfolioView({
   };
 
   const refreshItemsFromServer = async () => {
-    const res = await fetch("/api/portfolio", { cache: "no-store" });
+    const res = await fetch("/api/portfolio?includeDetails=1", { cache: "no-store" });
     if (res.ok) {
       const data = (await res.json()) as {
         items?: PortfolioShowcaseItem[];
-        source?: "cloudinary" | "file" | "default";
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
       };
       if (Array.isArray(data.items)) setItems(data.items);
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
       if (data.source) setDataSource(data.source);
     }
   };
@@ -178,8 +192,8 @@ export default function AdminPortfolioView({
       }
 
       setPassword("");
-      setAuthenticated(true);
       await refreshItemsFromServer();
+      setAuthenticated(true);
       showToast("success", "Signed in to Portfolio Admin Studio.");
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Unable to verify password.");
@@ -195,34 +209,59 @@ export default function AdminPortfolioView({
   };
 
   const openCreateModal = () => {
-    setEditorMode("create");
-    setDraft({
+    const seedDraft: DraftCard = {
       ...EMPTY_DRAFT,
       tags: ["Shopify Plus", "Custom UX"],
-    });
+    };
+    setEditorMode("create");
+    setEditorTab("card");
+    setDraft(seedDraft);
+    setCaseStudyDraft(
+      buildDefaultCaseStudyForCard({
+        id: "new-project",
+        brand: "New Client Brand",
+        title: "Scalable Flagship Platform",
+        description:
+          "Custom engineered web architecture delivering measurable speed, reliability, and conversion lift.",
+        image: seedDraft.image,
+        bgColor: seedDraft.bgColor,
+        logoSrc: seedDraft.logoSrc,
+        logoAlt: "New Client Brand",
+        logoMode: seedDraft.logoMode,
+        category: seedDraft.category,
+        industry: "E-Commerce",
+        deliverable: "Custom Engineering",
+        tags: seedDraft.tags,
+      })
+    );
     setTagInput("");
     setEditorError(null);
   };
 
-  const openEditModal = (item: PortfolioShowcaseItem) => {
+  const openEditModal = (
+    item: PortfolioShowcaseItem,
+    initialTab: "card" | "details" = "card"
+  ) => {
     setEditorMode("edit");
+    setEditorTab(initialTab);
     setDraft(itemToDraft(item));
+    setCaseStudyDraft(caseStudies[item.id] ?? buildDefaultCaseStudyForCard(item));
     setTagInput("");
     setEditorError(null);
   };
 
-  const handleUploadFile = async (
+  const uploadMediaAsset = async (
     file: File | undefined,
-    targetField: "image" | "logoSrc"
+    uploadKey: string,
+    applyUrl: (url: string) => void
   ) => {
     if (!file) return;
     setEditorError(null);
-    setUploadingField(targetField);
+    setUploadingField(uploadKey);
 
     try {
       const fd = new FormData();
       fd.append("file", file);
-      fd.append("kind", targetField === "logoSrc" ? "logo" : "showcase");
       const res = await fetch("/api/portfolio/upload", {
         method: "POST",
         body: fd,
@@ -230,25 +269,40 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         url?: string;
-        publicId?: string;
         error?: string;
       };
       if (!res.ok || !data.ok || !data.url) {
         throw new Error(data.error || "Upload failed.");
       }
 
-      setDraft((prev) => ({
-        ...prev,
-        [targetField]: data.url!,
-        ...(targetField === "image"
-          ? { imagePublicId: data.publicId }
-          : { logoPublicId: data.publicId, logoMode: "original" }),
-      }));
+      applyUrl(data.url);
     } catch (err) {
       setEditorError(err instanceof Error ? err.message : "Image upload failed.");
     } finally {
       setUploadingField(null);
     }
+  };
+
+  const handleUploadFile = async (
+    file: File | undefined,
+    targetField: "image" | "logoSrc"
+  ) => {
+    await uploadMediaAsset(file, targetField, (url) => {
+      setDraft((prev) => ({
+        ...prev,
+        [targetField]: url,
+        ...(targetField === "logoSrc" ? { logoMode: "original" } : {}),
+      }));
+      if (targetField === "image" && editorMode === "create") {
+        setCaseStudyDraft((prev) => ({
+          ...prev,
+          heroImage: url,
+          challengeImage: url,
+          implementationImage: url,
+          galleryImages: [url, url],
+        }));
+      }
+    });
   };
 
   const handleAddTag = () => {
@@ -276,6 +330,21 @@ export default function AdminPortfolioView({
     e.preventDefault();
     if (saving || !editorMode) return;
 
+    if (
+      !draft.brand.trim() ||
+      !draft.title.trim() ||
+      !draft.description.trim() ||
+      !draft.industry.trim() ||
+      !draft.deliverable.trim() ||
+      !draft.image.trim() ||
+      !draft.logoSrc.trim() ||
+      draft.tags.length === 0
+    ) {
+      setEditorTab("card");
+      setEditorError("Please complete all required fields on the Card Summary tab.");
+      return;
+    }
+
     setEditorError(null);
     setSaving(true);
 
@@ -283,6 +352,13 @@ export default function AdminPortfolioView({
       const payload = {
         ...draft,
         logoAlt: draft.logoAlt.trim() || draft.brand.trim(),
+        caseStudy: {
+          ...caseStudyDraft,
+          brand: draft.brand.trim(),
+          industry: draft.industry.trim(),
+          bgColor: draft.bgColor,
+          tags: draft.tags,
+        },
       };
 
       const isEdit = editorMode === "edit" && draft.id;
@@ -299,25 +375,27 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
-        source?: "cloudinary" | "file" | "default";
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
         error?: string;
       };
 
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
-        throw new Error(data.error || "Unable to save card changes.");
+        throw new Error(data.error || "Unable to save project changes.");
       }
 
       setItems(data.items);
-      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
       setEditorMode(null);
       showToast(
         "success",
         isEdit
-          ? `Updated "${draft.brand}" on /portfolio.`
-          : `Added "${draft.brand}" to /portfolio.`
+          ? `Saved "${draft.brand}" card & More Details page.`
+          : `Published "${draft.brand}" card & More Details page.`
       );
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Failed to save card.");
+      setEditorError(err instanceof Error ? err.message : "Failed to save project.");
     } finally {
       setSaving(false);
     }
@@ -335,7 +413,8 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
-        source?: "cloudinary" | "file" | "default";
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
@@ -343,8 +422,9 @@ export default function AdminPortfolioView({
       }
 
       setItems(data.items);
-      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
-      showToast("success", `Removed "${deleteTarget.brand}" from /portfolio.`);
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
+      showToast("success", `Removed "${deleteTarget.brand}" and its detail page.`);
       setDeleteTarget(null);
     } catch (err) {
       showToast(
@@ -379,14 +459,16 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
-        source?: "cloudinary" | "file" | "default";
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
         throw new Error(data.error || "Failed to save new card order.");
       }
       setItems(data.items);
-      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
       showToast("success", `Moved "${moved.brand}" to position ${targetIdx + 1}.`);
     } catch (err) {
       await refreshItemsFromServer();
@@ -411,16 +493,18 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
-        source?: "cloudinary" | "file" | "default";
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
         throw new Error(data.error || "Reset failed.");
       }
       setItems(data.items);
-      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
       setConfirmReset(false);
-      showToast("success", "Restored default 10-brand showcase cards.");
+      showToast("success", "Restored default 10-brand showcase cards and detail pages.");
     } catch (err) {
       setConfirmReset(false);
       showToast("error", err instanceof Error ? err.message : "Failed to reset cards.");
@@ -461,14 +545,16 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
-        source?: "cloudinary" | "file" | "default";
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
         throw new Error(data.error || "Import validation failed.");
       }
       setItems(data.items);
-      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
       showToast("success", `Imported ${data.items.length} portfolio cards.`);
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Invalid JSON backup file.");
@@ -572,8 +658,8 @@ export default function AdminPortfolioView({
             </Link>
             <span className="tf-admin-badge">Portfolio Admin</span>
             <span className="tf-admin-source-pill">
-              {dataSource === "cloudinary"
-                ? "Cloudinary Cloud Data"
+              {dataSource === "mysql"
+                ? "MySQL Database"
                 : dataSource === "file"
                   ? "Live Saved Data"
                   : "Default Seed"}{" "}
@@ -582,10 +668,10 @@ export default function AdminPortfolioView({
             <span
               className={cx(
                 "tf-admin-cdn-pill",
-                cloudinaryConfigured ? "is-ready" : "is-missing"
+                databaseConfigured ? "is-ready" : "is-missing"
               )}
             >
-              {cloudinaryConfigured ? "Cloudinary CDN Ready" : "Cloudinary Env Needed"}
+              {databaseConfigured ? "MySQL Connected" : "MySQL Env Needed"}
             </span>
           </div>
 
@@ -726,7 +812,7 @@ export default function AdminPortfolioView({
                 <article key={item.id} className="tf-admin-card">
                   <div className="tf-admin-card__media" style={{ backgroundColor: item.bgColor }}>
                     <img
-                      src={buildOptimizedImageUrl(item.image, { width: 640 })}
+                      src={item.image}
                       alt={item.title}
                       className="tf-admin-card__img"
                     />
@@ -734,7 +820,7 @@ export default function AdminPortfolioView({
                     <div className="tf-admin-card__top">
                       <div className="tf-pf-card__logo-pill">
                         <img
-                          src={buildOptimizedImageUrl(item.logoSrc, { width: 280 })}
+                          src={item.logoSrc}
                           alt={item.logoAlt}
                           className={cx(
                             "tf-pf-card__logo-img",
@@ -789,12 +875,28 @@ export default function AdminPortfolioView({
                       </div>
 
                       <div className="tf-admin-crud-btns">
+                        <Link
+                          href={`/portfolio/${item.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tf-admin-btn-secondary is-compact"
+                          title="Preview live More Details page"
+                        >
+                          View ↗
+                        </Link>
                         <button
                           type="button"
-                          onClick={() => openEditModal(item)}
+                          onClick={() => openEditModal(item, "card")}
                           className="tf-admin-btn-secondary is-compact"
                         >
                           Edit Card
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(item, "details")}
+                          className="tf-admin-btn-secondary is-compact"
+                        >
+                          Details
                         </button>
                         <button
                           type="button"
@@ -826,11 +928,12 @@ export default function AdminPortfolioView({
               <div>
                 <h2 id="tf-admin-modal-title" className="tf-admin-modal__title">
                   {editorMode === "create"
-                    ? "Add New Portfolio Card"
-                    : `Edit Card — ${draft.brand || "Project"}`}
+                    ? "Add New Portfolio Card & Details Page"
+                    : `Edit Project — ${draft.brand || "Project"}`}
                 </h2>
                 <p className="tf-admin-modal__sub">
-                  Changes publish directly to the live unlisted <code>/portfolio</code> showcase.
+                  Changes publish directly to MySQL and update both <code>/portfolio</code> and{" "}
+                  <code>/portfolio/{draft.id || "slug"}</code>.
                 </p>
               </div>
               <button
@@ -843,13 +946,71 @@ export default function AdminPortfolioView({
               </button>
             </div>
 
+            <div className="tf-admin-tabs" role="tablist" aria-label="Editor sections">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorTab === "card"}
+                onClick={() => setEditorTab("card")}
+                className={cx("tf-admin-tab-btn", editorTab === "card" && "is-active")}
+              >
+                01 · Portfolio Card Summary
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorTab === "details"}
+                onClick={() => setEditorTab("details")}
+                className={cx("tf-admin-tab-btn", editorTab === "details" && "is-active")}
+              >
+                02 · More Details Page (/portfolio/{draft.id || "new"})
+              </button>
+            </div>
+
             {editorError && (
               <div className="tf-admin-alert is-error" role="alert">
                 {editorError}
               </div>
             )}
 
-            <form onSubmit={handleSaveCard} className="tf-admin-modal__grid">
+            <form
+              onSubmit={handleSaveCard}
+              noValidate
+              className={
+                editorTab === "card" ? "tf-admin-modal__grid" : "tf-admin-modal__details-form"
+              }
+            >
+              {editorTab === "details" ? (
+                <div className="tf-admin-details-shell">
+                  <CaseStudyDetailsEditor
+                    study={caseStudyDraft}
+                    onChange={setCaseStudyDraft}
+                    uploadingKey={uploadingField}
+                    onUploadAsset={uploadMediaAsset}
+                  />
+                  <div className="tf-admin-modal__footer tf-admin-details-footer">
+                    <button
+                      type="button"
+                      onClick={() => setEditorMode(null)}
+                      className="tf-admin-btn-secondary"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving || uploadingField !== null}
+                      className="button tf-admin-save-btn"
+                    >
+                      {saving
+                        ? "Saving..."
+                        : editorMode === "create"
+                          ? "Publish Card & Details"
+                          : "Save Card & Details"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
               {/* Left: All Editable Fields */}
               <div className="tf-admin-form-col">
                 <div className="tf-admin-field-row two-col">
@@ -1011,10 +1172,9 @@ export default function AdminPortfolioView({
                         setDraft((prev) => ({
                           ...prev,
                           image: e.target.value,
-                          imagePublicId: undefined,
                         }))
                       }
-                      placeholder="/images/portfolio/01-allmax.webp or Cloudinary URL"
+                      placeholder="/images/portfolio/01-allmax.webp or /api/portfolio/media/..."
                       className="tf-admin-input"
                     />
                     <div className="tf-admin-color-wrap" title="Backdrop fill color">
@@ -1047,7 +1207,6 @@ export default function AdminPortfolioView({
                             setDraft((prev) => ({
                               ...prev,
                               logoSrc: picked.src,
-                              logoPublicId: undefined,
                               logoAlt: picked.alt,
                               logoMode: "white-filter",
                             }));
@@ -1092,7 +1251,6 @@ export default function AdminPortfolioView({
                         setDraft((prev) => ({
                           ...prev,
                           logoSrc: e.target.value,
-                          logoPublicId: undefined,
                         }))
                       }
                       placeholder="/images/clients/allmax-white.png"
@@ -1173,7 +1331,7 @@ export default function AdminPortfolioView({
                   <div className="tf-pf-logo-card__img-wrap">
                     {draft.logoSrc && (
                       <img
-                        src={buildOptimizedImageUrl(draft.logoSrc, { width: 280 })}
+                        src={draft.logoSrc}
                         alt={draft.logoAlt || draft.brand || "Brand logo"}
                         className={cx(
                           "tf-pf-logo-card__img",
@@ -1195,7 +1353,7 @@ export default function AdminPortfolioView({
                   >
                     {draft.image && (
                       <img
-                        src={buildOptimizedImageUrl(draft.image, { width: 640 })}
+                        src={draft.image}
                         alt={draft.title || "Showcase preview"}
                         className="tf-pf-card__img"
                       />
@@ -1205,7 +1363,7 @@ export default function AdminPortfolioView({
                       <div className="tf-pf-card__logo-pill">
                         {draft.logoSrc && (
                           <img
-                            src={buildOptimizedImageUrl(draft.logoSrc, { width: 280 })}
+                            src={draft.logoSrc}
                             alt={draft.logoAlt || draft.brand || "Logo"}
                             className={cx(
                               "tf-pf-card__logo-img",
@@ -1259,11 +1417,13 @@ export default function AdminPortfolioView({
                     {saving
                       ? "Saving..."
                       : editorMode === "create"
-                        ? "Publish Project Card"
-                        : "Save Card Changes"}
+                        ? "Publish Card & Details"
+                        : "Save Card & Details"}
                   </button>
                 </div>
               </div>
+                </>
+              )}
             </form>
           </div>
         </div>

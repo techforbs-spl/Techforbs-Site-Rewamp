@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { recordContactSubmission } from "@/lib/mysql";
 
 export const runtime = "nodejs";
 
@@ -360,6 +361,13 @@ export async function POST(request: NextRequest) {
     }
 
     await sendViaBrevo({ name, email, message });
+    await recordContactSubmission({
+      name,
+      email,
+      message,
+      remoteIp,
+      deliveryStatus: "sent",
+    });
 
     return jsonCors({
       ok: true,
@@ -369,6 +377,14 @@ export async function POST(request: NextRequest) {
     const rawMsg = error instanceof Error ? error.message : String(error);
     const safeDetail = rawMsg.replace(/x(?:key|smtp)sib-[A-Za-z0-9-]+/gi, "[redacted]").slice(0, 240);
     console.error("[contact] Failed to deliver contact inquiry:", safeDetail);
+    await recordContactSubmission({
+      name,
+      email,
+      message,
+      remoteIp,
+      deliveryStatus: "failed",
+      errorDetail: safeDetail,
+    });
 
     return jsonCors(
       {

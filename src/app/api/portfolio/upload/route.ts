@@ -1,15 +1,12 @@
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import {
-  CloudinaryError,
-  getCloudinaryConfig,
-  uploadImageToCloudinary,
-} from "@/lib/cloudinary";
+import { MysqlConfigError } from "@/lib/mysql";
+import { sanitizeSlug, saveUploadedMedia } from "@/lib/portfolioStore";
 
 export const runtime = "nodejs";
 
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB (safe for MySQL LONGBLOB & serverless requests)
 
 const MIME_TO_EXT: Record<string, string> = {
   "image/png": "png",
@@ -25,18 +22,6 @@ const ALLOWED_EXTS = new Set(["png", "jpg", "jpeg", "webp", "avif", "svg"]);
 export async function POST(request: NextRequest) {
   if (!isAdminAuthenticated(request)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
-
-  const config = getCloudinaryConfig();
-  if (!config) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "Cloudinary upload is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in environment variables.",
-      },
-      { status: 503 }
-    );
   }
 
   let formData: FormData;
@@ -56,7 +41,7 @@ export async function POST(request: NextRequest) {
 
   if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json(
-      { ok: false, error: "Image must be between 1 byte and 8 MB." },
+      { ok: false, error: "Image must be between 1 byte and 5 MB." },
       { status: 400 }
     );
   }
@@ -75,39 +60,48 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const kindRaw = formData.get("kind");
-  const folder =
-    kindRaw === "logo" ? `${config.folder.replace(/\/+$/, "")}/logos` : config.folder;
+  const baseName =
+    sanitizeSlug(path.basename(file.name || "asset", path.extname(file.name || ""))) ||
+    "upload";
+  const finalName = `${Date.now()}-${baseName.slice(0, 32)}.${ext}`;
+  const mimeType =
+    file.type ||
+    (ext === "svg" ? "image/svg+xml" : ext === "jpg" ? "image/jpeg" : `image/${ext}`);
 
   try {
     const buf = Buffer.from(await file.arrayBuffer());
-    const uploaded = await uploadImageToCloudinary(buf, {
-      filename: file.name || `upload.${ext}`,
-      mimeType: file.type || `image/${ext === "jpg" ? "jpeg" : ext}`,
-      folder,
-    });
+    const provider = await saveUploadedMedia(finalName, mimeType, buf);
 
     return NextResponse.json(
       {
         ok: true,
-        url: uploaded.secureUrl,
-        publicId: uploaded.publicId,
-        width: uploaded.width,
-        height: uploaded.height,
-        provider: "cloudinary",
+        url: `/api/portfolio/media/${finalName}`,
+        filename: finalName,
+        provider,
       },
       { status: 201 }
     );
   } catch (error) {
-    if (error instanceof CloudinaryError) {
+    if (error instanceof MysqlConfigError) {
       return NextResponse.json(
         { ok: false, error: error.message },
         { status: error.statusCode }
       );
     }
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Server filesystem is read-only here. Configure Hostinger MySQL (MYSQL_*) env vars to store uploaded images in MySQL.",
+        },
+        { status: 507 }
+      );
+    }
     return NextResponse.json(
-      { ok: false, error: "Failed to upload image to Cloudinary." },
-      { status: 502 }
+      { ok: false, error: "Failed to save uploaded image." },
+      { status: 500 }
     );
   }
 }

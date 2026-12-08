@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated, isAdminConfigured } from "@/lib/adminAuth";
-import { isCloudinaryConfigured } from "@/lib/cloudinary";
+import { isMysqlConfigured } from "@/lib/mysql";
 
 export const runtime = "nodejs";
 
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
       ok: true,
       configured: isAdminConfigured(),
       authenticated: isAdminAuthenticated(request),
-      cloudinaryConfigured: isCloudinaryConfigured(),
+      databaseConfigured: isMysqlConfigured(),
     },
     { headers: { "Cache-Control": "no-store" } }
   );

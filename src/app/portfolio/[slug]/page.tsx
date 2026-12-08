@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PortfolioCaseStudyView from "@/components/portfolio/PortfolioCaseStudyView";
 import { getPortfolioCaseStudy } from "@/data/portfolioCaseStudies";
-import { readPortfolioShowcase } from "@/lib/portfolioStore";
+import {
+  readPortfolioCaseStudyById,
+  readPortfolioShowcase,
+} from "@/lib/portfolioStore";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +16,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { items } = await readPortfolioShowcase();
-  const resolved = getPortfolioCaseStudy(slug, items);
+  const [{ items }, storedStudy] = await Promise.all([
+    readPortfolioShowcase(),
+    readPortfolioCaseStudyById(slug),
+  ]);
+  const resolved = getPortfolioCaseStudy(slug, items, storedStudy);
 
   if (!resolved) {
     return buildPageMetadata({
@@ -39,8 +45,11 @@ export default async function PortfolioCaseStudyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { items } = await readPortfolioShowcase();
-  const resolved = getPortfolioCaseStudy(slug, items);
+  const [{ items }, storedStudy] = await Promise.all([
+    readPortfolioShowcase(),
+    readPortfolioCaseStudyById(slug),
+  ]);
+  const resolved = getPortfolioCaseStudy(slug, items, storedStudy);
 
   if (!resolved) {
     notFound();

@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import type { PortfolioItem } from "@/data/siteData";
-import { buildResponsiveImageProps } from "@/lib/cloudinaryUrl";
 
 export interface PortfolioCardProps {
   item: PortfolioItem;
@@ -21,12 +20,6 @@ export interface PortfolioCardProps {
  * Change it here and every page follows.
  */
 export default function PortfolioCard({ item, href, onClick }: PortfolioCardProps) {
-  const imgProps = buildResponsiveImageProps(item.image, {
-    widths: [480, 768, 960, 1280],
-    defaultWidth: 960,
-    sizes: "(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 440px",
-  });
-
   return (
     <div className="case-item is-no-link">
       {href && (
@@ -48,9 +41,7 @@ export default function PortfolioCard({ item, href, onClick }: PortfolioCardProp
       >
         <img
           className="case-item-thumb min-height"
-          src={imgProps.src}
-          srcSet={imgProps.srcSet}
-          sizes={imgProps.sizes}
+          src={item.image}
           width={745}
           height={618}
           alt={item.title}

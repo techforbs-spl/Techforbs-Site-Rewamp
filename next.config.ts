@@ -4,14 +4,9 @@ const isStaticExport = process.env.BUILD_STATIC === "1";
 const isStandalone = !isStaticExport && process.env.BUILD_STANDALONE === "1";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["mysql2"],
   images: {
     qualities: [75, 85, 95],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-    ],
     ...(isStaticExport || isStandalone ? { unoptimized: true } : {}),
   },
   ...(isStaticExport ? { trailingSlash: true } : {}),

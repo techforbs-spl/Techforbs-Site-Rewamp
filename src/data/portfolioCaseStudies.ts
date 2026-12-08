@@ -787,98 +787,130 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
  * Resolves full Case Study data for a given slug/id, dynamically synthesizing
  * structured sections for any newly added CMS items stored in `/admin`.
  */
+export const DEFAULT_DIRECTOR_AVATAR = SUNIL_AVATAR;
+
+export function buildDefaultCaseStudyForCard(
+  item: PortfolioShowcaseItem
+): PortfolioCaseStudy {
+  const preset = PORTFOLIO_CASE_STUDIES[item.id];
+  if (preset) {
+    return {
+      ...preset,
+      brand: item.brand,
+      industry: item.industry,
+      bgColor: item.bgColor,
+      tags: [...item.tags],
+    };
+  }
+
+  return {
+    id: item.id,
+    brand: item.brand,
+    headline: item.title,
+    heroImage: item.image,
+    aboutHeading: item.description,
+    websiteUrl: "",
+    challengeHeading: `Engineering a scalable platform for ${item.brand}`,
+    challengeParagraphs: [
+      `${item.brand} partnered with TechForbs to modernize its ${item.industry.toLowerCase()} digital presence with a fast, maintainable ${item.deliverable.toLowerCase()} architecture.`,
+      `Key priorities included cross-device responsiveness, streamlined navigation across core customer journeys, and scalable infrastructure built for ongoing product growth.`,
+    ],
+    country: "Global",
+    industry: item.industry,
+    services: item.tags.slice(0, 4),
+    challengeImage: item.image,
+    quoteText: `“We engineered ${item.brand}’s platform around clarity, speed, and long-term technical scalability so every customer touchpoint performs seamlessly.”`,
+    quoteAuthorName: "Sunil Panchani",
+    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorAvatar: SUNIL_AVATAR,
+    insightsHeading: "Shaping a digital experience built to convert",
+    insightsParagraphs: [
+      `To elevate ${item.brand}’s user journey, our engineering and UX leads mapped primary customer touchpoints and eliminated performance bottlenecks across mobile and desktop viewports.`,
+      `The resulting architecture pairs structured visual clarity with dependable backend workflows.`,
+    ],
+    solutions: [item.deliverable, ...item.tags.slice(0, 3)],
+    techStack: [...item.tags],
+    implementationHeading: `Built cleanly for ${item.brand}`,
+    implementationParagraphs: [
+      item.description,
+      `Modular components, clean semantic markup, and performance-tuned assets ensure effortless updates and consistent multi-device reliability.`,
+    ],
+    implementationImage: item.image,
+    outcomeHeading: `Delivering measurable performance for ${item.brand}`,
+    outcomeParagraphs: [
+      `The launched solution establishes a resilient, conversion-ready digital flagship tailored to ${item.industry.toLowerCase()} growth.`,
+    ],
+    metrics: [
+      { value: "99.9%", label: "Production platform stability across global markets" },
+      { value: "100%", label: `Aligned with ${item.deliverable}` },
+    ],
+    lastWordsHeading: `Built to scale alongside ${item.brand}`,
+    lastWordsIntro: `Designed with clean code and long-term maintainability at the core:`,
+    lastWordsChecklist: [
+      "Responsive cross-device UX",
+      "Clean modular component structure",
+      "Fast asset and page delivery",
+      "Scalable integration architecture",
+      "SEO & accessibility ready",
+      "Ongoing engineering support",
+    ],
+    lastWordsClosing: [
+      `TechForbs continues supporting ${item.brand} as its digital roadmap evolves.`,
+    ],
+    galleryImages: [item.image, item.image],
+    bgColor: item.bgColor,
+    tags: [...item.tags],
+  };
+}
+
 export function getPortfolioCaseStudy(
   slug: string,
-  allItems: PortfolioShowcaseItem[] = PORTFOLIO_SHOWCASE_DATA
+  allItems: PortfolioShowcaseItem[] = PORTFOLIO_SHOWCASE_DATA,
+  storedStudy?: PortfolioCaseStudy | null
 ): { study: PortfolioCaseStudy; moreCases: PortfolioShowcaseItem[] } | null {
   const matchedItem = allItems.find((item) => item.id === slug);
   const preset = PORTFOLIO_CASE_STUDIES[slug];
   const defaultCard = PORTFOLIO_SHOWCASE_DATA.find((i) => i.id === slug);
 
-  if (!matchedItem && !preset) {
+  if (!matchedItem && !preset && !storedStudy) {
     return null;
   }
 
   const base = matchedItem ?? defaultCard;
 
-  // Preserve curated multi-image case study details unless an admin explicitly customized them
-  const isCustomCardImage =
-    Boolean(matchedItem && defaultCard && matchedItem.image !== defaultCard.image);
-
-  const study: PortfolioCaseStudy = preset
-    ? {
-        ...preset,
-        ...(matchedItem
-          ? {
-              brand: matchedItem.brand,
-              industry: matchedItem.industry,
-              bgColor: matchedItem.bgColor,
-              tags: matchedItem.tags,
-              ...(isCustomCardImage
-                ? {
-                    heroImage: matchedItem.image,
-                  }
-                : {}),
-            }
-          : {}),
-      }
-    : {
-        id: base!.id,
-        brand: base!.brand,
-        headline: base!.title,
-        heroImage: base!.image,
-        aboutHeading: base!.description,
-        challengeHeading: `Engineering a scalable platform for ${base!.brand}`,
-        challengeParagraphs: [
-          `${base!.brand} partnered with TechForbs to modernize its ${base!.industry.toLowerCase()} digital presence with a fast, maintainable ${base!.deliverable.toLowerCase()} architecture.`,
-          `Key priorities included cross-device responsiveness, streamlined navigation across core customer journeys, and scalable infrastructure built for ongoing product growth.`,
-        ],
-        country: "Global",
-        industry: base!.industry,
-        services: base!.tags.slice(0, 4),
-        challengeImage: base!.image,
-        quoteText: `“We engineered ${base!.brand}’s platform around clarity, speed, and long-term technical scalability so every customer touchpoint performs seamlessly.”`,
-        quoteAuthorName: "Sunil Panchani",
-        quoteAuthorRole: "Founder & Director, TechForbs",
-        quoteAuthorAvatar: SUNIL_AVATAR,
-        insightsHeading: "Shaping a digital experience built to convert",
-        insightsParagraphs: [
-          `To elevate ${base!.brand}’s user journey, our engineering and UX leads mapped primary customer touchpoints and eliminated performance bottlenecks across mobile and desktop viewports.`,
-          `The resulting architecture pairs structured visual clarity with dependable backend workflows.`,
-        ],
-        solutions: [base!.deliverable, ...base!.tags.slice(0, 3)],
-        techStack: base!.tags,
-        implementationHeading: `Built cleanly for ${base!.brand}`,
-        implementationParagraphs: [
-          base!.description,
-          `Modular components, clean semantic markup, and performance-tuned assets ensure effortless updates and consistent multi-device reliability.`,
-        ],
-        implementationImage: base!.image,
-        outcomeHeading: `Delivering measurable performance for ${base!.brand}`,
-        outcomeParagraphs: [
-          `The launched solution establishes a resilient, conversion-ready digital flagship tailored to ${base!.industry.toLowerCase()} growth.`,
-        ],
-        metrics: [
-          { value: "99.9%", label: "Production platform stability across global markets" },
-          { value: "100%", label: `Aligned with ${base!.deliverable}` },
-        ],
-        lastWordsHeading: `Built to scale alongside ${base!.brand}`,
-        lastWordsIntro: `Designed with clean code and long-term maintainability at the core:`,
-        lastWordsChecklist: [
-          "Responsive cross-device UX",
-          "Clean modular component structure",
-          "Fast asset and page delivery",
-          "Scalable integration architecture",
-          "SEO & accessibility ready",
-          "Ongoing engineering support",
-        ],
-        lastWordsClosing: [
-          `TechForbs continues supporting ${base!.brand} as its digital roadmap evolves.`,
-        ],
-        galleryImages: [base!.image, base!.image],
-        bgColor: base!.bgColor,
-        tags: base!.tags,
-      };
+  let study: PortfolioCaseStudy;
+  if (storedStudy) {
+    study = {
+      ...storedStudy,
+      id: slug,
+      ...(matchedItem
+        ? {
+            brand: matchedItem.brand,
+            industry: matchedItem.industry,
+            bgColor: matchedItem.bgColor,
+            tags: matchedItem.tags,
+          }
+        : {}),
+    };
+  } else if (preset) {
+    const isCustomCardImage = Boolean(
+      matchedItem && defaultCard && matchedItem.image !== defaultCard.image
+    );
+    study = {
+      ...preset,
+      ...(matchedItem
+        ? {
+            brand: matchedItem.brand,
+            industry: matchedItem.industry,
+            bgColor: matchedItem.bgColor,
+            tags: matchedItem.tags,
+            ...(isCustomCardImage ? { heroImage: matchedItem.image } : {}),
+          }
+        : {}),
+    };
+  } else {
+    study = buildDefaultCaseStudyForCard(base!);
+  }
 
   const moreCases = allItems.filter((item) => item.id !== study.id).slice(0, 3);
   return { study, moreCases };

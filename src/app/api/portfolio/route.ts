@@ -1,12 +1,17 @@
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { PORTFOLIO_SHOWCASE_DATA, type PortfolioShowcaseItem } from "@/data/siteData";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { CloudinaryError } from "@/lib/cloudinary";
+import { MysqlConfigError } from "@/lib/mysql";
 import {
+  collectCaseStudyAssetUrls,
+  readAllPortfolioCaseStudies,
   readPortfolioShowcase,
   removeOrphanedUploadIfUnused,
+  resetAllPortfolioCaseStudies,
+  validateCaseStudyInput,
   validatePortfolioItemInput,
+  writePortfolioCaseStudy,
   writePortfolioShowcase,
 } from "@/lib/portfolioStore";
 
@@ -27,7 +32,7 @@ export async function OPTIONS() {
 }
 
 function storageErrorResponse(error: unknown) {
-  if (error instanceof CloudinaryError) {
+  if (error instanceof MysqlConfigError) {
     return NextResponse.json({ ok: false, error: error.message }, { status: error.statusCode });
   }
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
@@ -36,7 +41,7 @@ function storageErrorResponse(error: unknown) {
       {
         ok: false,
         error:
-          "Server filesystem is read-only here. Configure Cloudinary env vars (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) for cloud persistence on Vercel.",
+          "Server filesystem is read-only here. Configure MySQL (MYSQL_*) environment variables for live database persistence.",
       },
       { status: 507 }
     );
@@ -45,20 +50,33 @@ function storageErrorResponse(error: unknown) {
   return NextResponse.json({ ok: false, error: message }, { status: 500 });
 }
 
-function invalidatePortfolioCaches() {
+function revalidatePortfolioRoutes(slug?: string) {
   try {
-    revalidateTag("portfolio-showcase", "max");
+    revalidatePath("/");
     revalidatePath("/portfolio");
+    if (slug) revalidatePath(`/portfolio/${slug}`);
   } catch {
     // Ignore outside Next request lifecycle
   }
 }
 
 export async function GET(request: NextRequest) {
-  const fresh = request.nextUrl.searchParams.get("fresh") === "1" || isAdminAuthenticated(request);
-  const data = await readPortfolioShowcase({ fresh });
+  const data = await readPortfolioShowcase();
+  const includeDetails =
+    request.nextUrl.searchParams.get("includeDetails") === "1" ||
+    isAdminAuthenticated(request);
+
+  const caseStudies = includeDetails
+    ? await readAllPortfolioCaseStudies(data.items)
+    : undefined;
+
   return NextResponse.json(
-    { ok: true, items: data.items, source: data.source },
+    {
+      ok: true,
+      items: data.items,
+      source: data.source,
+      ...(caseStudies ? { caseStudies } : {}),
+    },
     {
       headers: {
         ...PUBLIC_CORS_HEADERS,
@@ -73,14 +91,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 
-  let body: unknown;
+  let body: Record<string, unknown>;
   try {
-    body = await request.json();
+    body = (await request.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const current = await readPortfolioShowcase({ fresh: true });
+  const current = await readPortfolioShowcase();
   const existingIds = new Set(current.items.map((item) => item.id));
   const validated = validatePortfolioItemInput(body, existingIds);
 
@@ -88,12 +106,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: validated.error }, { status: 400 });
   }
 
+  const caseStudy = validateCaseStudyInput(body.caseStudy, validated.item);
   const updated = [validated.item, ...current.items];
+
   try {
     const source = await writePortfolioShowcase(updated);
-    invalidatePortfolioCaches();
+    await writePortfolioCaseStudy(caseStudy);
+    const caseStudies = await readAllPortfolioCaseStudies(updated);
+    revalidatePortfolioRoutes(validated.item.id);
     return NextResponse.json(
-      { ok: true, item: validated.item, items: updated, source },
+      {
+        ok: true,
+        item: validated.item,
+        caseStudy,
+        items: updated,
+        caseStudies,
+        source,
+      },
       { status: 201 }
     );
   } catch (error) {
@@ -113,7 +142,8 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const previous = await readPortfolioShowcase({ fresh: true });
+  const previous = await readPortfolioShowcase();
+  const prevStudies = await readAllPortfolioCaseStudies(previous.items);
   let nextItems: PortfolioShowcaseItem[];
 
   if (body.action === "reset") {
@@ -142,14 +172,19 @@ export async function PUT(request: NextRequest) {
 
   try {
     const source = await writePortfolioShowcase(nextItems);
-    const prevAssets = previous.items.flatMap((it) => [it.image, it.logoSrc]);
-    const prevPublicIds = previous.items.flatMap((it) => [
-      it.imagePublicId,
-      it.logoPublicId,
-    ]);
-    await removeOrphanedUploadIfUnused(prevAssets, nextItems, prevPublicIds);
-    invalidatePortfolioCaches();
-    return NextResponse.json({ ok: true, items: nextItems, source });
+    const caseStudies =
+      body.action === "reset"
+        ? await resetAllPortfolioCaseStudies()
+        : await readAllPortfolioCaseStudies(nextItems);
+
+    const prevAssets = [
+      ...previous.items.flatMap((it) => [it.image, it.logoSrc]),
+      ...Object.values(prevStudies).flatMap((st) => collectCaseStudyAssetUrls(st)),
+    ];
+    await removeOrphanedUploadIfUnused(prevAssets, nextItems, caseStudies);
+    revalidatePortfolioRoutes();
+
+    return NextResponse.json({ ok: true, items: nextItems, caseStudies, source });
   } catch (error) {
     return storageErrorResponse(error);
   }

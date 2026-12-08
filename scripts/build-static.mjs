@@ -150,25 +150,35 @@ function main() {
   };
 
   const nextBin = path.join(ROOT, "node_modules", "next", "dist", "bin", "next");
-  const result = spawnSync(process.execPath, [nextBin, "build"], {
-    cwd: STAGE_DIR,
-    env,
-    stdio: "inherit",
-  });
+  try {
+    const result = spawnSync(process.execPath, [nextBin, "build"], {
+      cwd: STAGE_DIR,
+      env,
+      stdio: "inherit",
+    });
 
-  if (result.status !== 0) {
-    process.exitCode = result.status ?? 1;
-    return;
+    if (result.status !== 0) {
+      process.exitCode = result.status ?? 1;
+      return;
+    }
+
+    const stagedOut = path.join(STAGE_DIR, "out");
+    if (!fs.existsSync(stagedOut)) {
+      throw new Error("Static export finished without generating staged out/ directory.");
+    }
+
+    fs.rmSync(TARGET_OUT_DIR, { recursive: true, force: true });
+    fs.cpSync(stagedOut, TARGET_OUT_DIR, { recursive: true });
+    console.log(`\nStatic export created cleanly at: ${TARGET_OUT_DIR}`);
+  } finally {
+    // Keep only `.next` cache inside STAGE_DIR so TypeScript/Next never scans staged source copies.
+    for (const dir of [...DIRS_TO_COPY, "out"]) {
+      fs.rmSync(path.join(STAGE_DIR, dir), { recursive: true, force: true });
+    }
+    for (const file of FILES_TO_COPY) {
+      fs.rmSync(path.join(STAGE_DIR, file), { force: true });
+    }
   }
-
-  const stagedOut = path.join(STAGE_DIR, "out");
-  if (!fs.existsSync(stagedOut)) {
-    throw new Error("Static export finished without generating staged out/ directory.");
-  }
-
-  fs.rmSync(TARGET_OUT_DIR, { recursive: true, force: true });
-  fs.cpSync(stagedOut, TARGET_OUT_DIR, { recursive: true });
-  console.log(`\nStatic export created cleanly at: ${TARGET_OUT_DIR}`);
 }
 
 main();
