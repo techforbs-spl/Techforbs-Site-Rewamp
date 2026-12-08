@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/footer/Footer";
@@ -25,6 +25,9 @@ export interface LegalPageViewProps {
   sections: LegalSectionItem[];
 }
 
+const CONTACT_INQUIRIES_ID = "contact-legal-inquiries";
+const CONTACT_INQUIRIES_TITLE = "Contact & Legal Inquiries";
+
 /**
  * Shared dark editorial layout for TechForbs legal policy pages.
  */
@@ -36,14 +39,22 @@ export default function LegalPageView({
   otherLegalLink,
   sections,
 }: LegalPageViewProps) {
-  const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? "");
+  const tocItems = useMemo(
+    () => [
+      ...sections.map((s) => ({ id: s.id, title: s.title })),
+      { id: CONTACT_INQUIRIES_ID, title: CONTACT_INQUIRIES_TITLE },
+    ],
+    [sections]
+  );
+
+  const [activeId, setActiveId] = useState<string>(tocItems[0]?.id ?? "");
   const clickLockUntilRef = useRef<number>(0);
 
   useEffect(() => {
-    if (sections.length === 0) return;
+    if (tocItems.length === 0) return;
 
     const hashId = window.location.hash.replace(/^#/, "");
-    if (hashId && sections.some((s) => s.id === hashId)) {
+    if (hashId && tocItems.some((s) => s.id === hashId)) {
       setActiveId(hashId);
     }
 
@@ -62,8 +73,8 @@ export default function LegalPageView({
       const focusY =
         170 + bottomRamp * Math.max(0, window.innerHeight * 0.58 - 170);
 
-      let current = sections[0].id;
-      for (const sec of sections) {
+      let current = tocItems[0].id;
+      for (const sec of tocItems) {
         const el = document.getElementById(sec.id);
         if (!el) continue;
         if (el.getBoundingClientRect().top <= focusY) {
@@ -77,7 +88,7 @@ export default function LegalPageView({
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 8
       ) {
-        current = sections[sections.length - 1].id;
+        current = tocItems[tocItems.length - 1].id;
       }
       setActiveId(current);
     };
@@ -123,7 +134,7 @@ export default function LegalPageView({
       boundLenis?.off?.("scroll", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [sections]);
+  }, [tocItems]);
 
   const handleTocClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -186,17 +197,17 @@ export default function LegalPageView({
                 <nav className="tf-legal-toc" aria-label="On this page">
                   <p className="tf-legal-toc__label">Contents</p>
                   <ul className="tf-legal-toc__list">
-                    {sections.map((section) => {
-                      const isActive = activeId === section.id;
+                    {tocItems.map((item) => {
+                      const isActive = activeId === item.id;
                       return (
-                        <li key={section.id}>
+                        <li key={item.id}>
                           <a
-                            href={`#${section.id}`}
-                            onClick={(e) => handleTocClick(e, section.id)}
+                            href={`#${item.id}`}
+                            onClick={(e) => handleTocClick(e, item.id)}
                             aria-current={isActive ? "location" : undefined}
                             className={`tf-legal-toc__link${isActive ? " is-active" : ""}`}
                           >
-                            {section.title}
+                            {item.title}
                           </a>
                         </li>
                       );
@@ -229,9 +240,14 @@ export default function LegalPageView({
                     </article>
                   ))}
 
-                  <div className="tf-legal-contact-card">
+                  <div
+                    id={CONTACT_INQUIRIES_ID}
+                    className={`tf-legal-contact-card${
+                      activeId === CONTACT_INQUIRIES_ID ? " is-active" : ""
+                    }`}
+                  >
                     <h2 className="tf-legal-contact-card__title">
-                      Contact & Legal Inquiries
+                      {CONTACT_INQUIRIES_TITLE}
                     </h2>
                     <p className="tf-legal-contact-card__text">
                       If you have questions about these terms, how we handle contact inquiry data,
