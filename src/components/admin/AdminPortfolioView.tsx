@@ -7,13 +7,15 @@ import {
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
+import { buildOptimizedImageUrl } from "@/lib/cloudinaryUrl";
 import { cx } from "@/components/types";
 
 export interface AdminPortfolioViewProps {
   initialConfigured: boolean;
+  initialCloudinaryConfigured?: boolean;
   initialAuthenticated: boolean;
   initialItems: PortfolioShowcaseItem[];
-  initialSource: "file" | "default";
+  initialSource: "cloudinary" | "file" | "default";
 }
 
 interface DraftCard {
@@ -22,8 +24,10 @@ interface DraftCard {
   title: string;
   description: string;
   image: string;
+  imagePublicId?: string;
   bgColor: string;
   logoSrc: string;
+  logoPublicId?: string;
   logoAlt: string;
   logoMode: "white-filter" | "original";
   category: PortfolioShowcaseCategory;
@@ -64,8 +68,10 @@ function itemToDraft(item: PortfolioShowcaseItem): DraftCard {
     title: item.title,
     description: item.description,
     image: item.image,
+    imagePublicId: item.imagePublicId,
     bgColor: item.bgColor || "#13141f",
     logoSrc: item.logoSrc,
+    logoPublicId: item.logoPublicId,
     logoAlt: item.logoAlt || item.brand,
     logoMode: item.logoMode === "original" ? "original" : "white-filter",
     category: item.category,
@@ -77,14 +83,16 @@ function itemToDraft(item: PortfolioShowcaseItem): DraftCard {
 
 export default function AdminPortfolioView({
   initialConfigured,
+  initialCloudinaryConfigured = false,
   initialAuthenticated,
   initialItems,
   initialSource,
 }: AdminPortfolioViewProps) {
   const [configured] = useState(initialConfigured);
+  const [cloudinaryConfigured] = useState(initialCloudinaryConfigured);
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [items, setItems] = useState<PortfolioShowcaseItem[]>(initialItems);
-  const [dataSource, setDataSource] = useState<"file" | "default">(initialSource);
+  const [dataSource, setDataSource] = useState<"cloudinary" | "file" | "default">(initialSource);
 
   // Login state
   const [password, setPassword] = useState("");
@@ -142,7 +150,7 @@ export default function AdminPortfolioView({
     if (res.ok) {
       const data = (await res.json()) as {
         items?: PortfolioShowcaseItem[];
-        source?: "file" | "default";
+        source?: "cloudinary" | "file" | "default";
       };
       if (Array.isArray(data.items)) setItems(data.items);
       if (data.source) setDataSource(data.source);
@@ -214,6 +222,7 @@ export default function AdminPortfolioView({
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.append("kind", targetField === "logoSrc" ? "logo" : "showcase");
       const res = await fetch("/api/portfolio/upload", {
         method: "POST",
         body: fd,
@@ -221,6 +230,7 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         url?: string;
+        publicId?: string;
         error?: string;
       };
       if (!res.ok || !data.ok || !data.url) {
@@ -230,7 +240,9 @@ export default function AdminPortfolioView({
       setDraft((prev) => ({
         ...prev,
         [targetField]: data.url!,
-        ...(targetField === "logoSrc" ? { logoMode: "original" } : {}),
+        ...(targetField === "image"
+          ? { imagePublicId: data.publicId }
+          : { logoPublicId: data.publicId, logoMode: "original" }),
       }));
     } catch (err) {
       setEditorError(err instanceof Error ? err.message : "Image upload failed.");
@@ -287,6 +299,7 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
+        source?: "cloudinary" | "file" | "default";
         error?: string;
       };
 
@@ -295,7 +308,7 @@ export default function AdminPortfolioView({
       }
 
       setItems(data.items);
-      setDataSource("file");
+      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
       setEditorMode(null);
       showToast(
         "success",
@@ -322,6 +335,7 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
+        source?: "cloudinary" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
@@ -329,7 +343,7 @@ export default function AdminPortfolioView({
       }
 
       setItems(data.items);
-      setDataSource("file");
+      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
       showToast("success", `Removed "${deleteTarget.brand}" from /portfolio.`);
       setDeleteTarget(null);
     } catch (err) {
@@ -365,13 +379,14 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
+        source?: "cloudinary" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
         throw new Error(data.error || "Failed to save new card order.");
       }
       setItems(data.items);
-      setDataSource("file");
+      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
       showToast("success", `Moved "${moved.brand}" to position ${targetIdx + 1}.`);
     } catch (err) {
       await refreshItemsFromServer();
@@ -396,13 +411,14 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
+        source?: "cloudinary" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
         throw new Error(data.error || "Reset failed.");
       }
       setItems(data.items);
-      setDataSource("file");
+      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
       setConfirmReset(false);
       showToast("success", "Restored default 10-brand showcase cards.");
     } catch (err) {
@@ -445,13 +461,14 @@ export default function AdminPortfolioView({
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         items?: PortfolioShowcaseItem[];
+        source?: "cloudinary" | "file" | "default";
         error?: string;
       };
       if (!res.ok || !data.ok || !Array.isArray(data.items)) {
         throw new Error(data.error || "Import validation failed.");
       }
       setItems(data.items);
-      setDataSource("file");
+      setDataSource(data.source ?? (cloudinaryConfigured ? "cloudinary" : "file"));
       showToast("success", `Imported ${data.items.length} portfolio cards.`);
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Invalid JSON backup file.");
@@ -555,7 +572,20 @@ export default function AdminPortfolioView({
             </Link>
             <span className="tf-admin-badge">Portfolio Admin</span>
             <span className="tf-admin-source-pill">
-              {dataSource === "file" ? "Live Saved Data" : "Default Seed"} • {items.length} Cards
+              {dataSource === "cloudinary"
+                ? "Cloudinary Cloud Data"
+                : dataSource === "file"
+                  ? "Live Saved Data"
+                  : "Default Seed"}{" "}
+              • {items.length} Cards
+            </span>
+            <span
+              className={cx(
+                "tf-admin-cdn-pill",
+                cloudinaryConfigured ? "is-ready" : "is-missing"
+              )}
+            >
+              {cloudinaryConfigured ? "Cloudinary CDN Ready" : "Cloudinary Env Needed"}
             </span>
           </div>
 
@@ -696,7 +726,7 @@ export default function AdminPortfolioView({
                 <article key={item.id} className="tf-admin-card">
                   <div className="tf-admin-card__media" style={{ backgroundColor: item.bgColor }}>
                     <img
-                      src={item.image}
+                      src={buildOptimizedImageUrl(item.image, { width: 640 })}
                       alt={item.title}
                       className="tf-admin-card__img"
                     />
@@ -704,7 +734,7 @@ export default function AdminPortfolioView({
                     <div className="tf-admin-card__top">
                       <div className="tf-pf-card__logo-pill">
                         <img
-                          src={item.logoSrc}
+                          src={buildOptimizedImageUrl(item.logoSrc, { width: 280 })}
                           alt={item.logoAlt}
                           className={cx(
                             "tf-pf-card__logo-img",
@@ -978,9 +1008,13 @@ export default function AdminPortfolioView({
                       required
                       value={draft.image}
                       onChange={(e) =>
-                        setDraft((prev) => ({ ...prev, image: e.target.value }))
+                        setDraft((prev) => ({
+                          ...prev,
+                          image: e.target.value,
+                          imagePublicId: undefined,
+                        }))
                       }
-                      placeholder="/images/portfolio/01-allmax.webp or uploaded URL"
+                      placeholder="/images/portfolio/01-allmax.webp or Cloudinary URL"
                       className="tf-admin-input"
                     />
                     <div className="tf-admin-color-wrap" title="Backdrop fill color">
@@ -1013,6 +1047,7 @@ export default function AdminPortfolioView({
                             setDraft((prev) => ({
                               ...prev,
                               logoSrc: picked.src,
+                              logoPublicId: undefined,
                               logoAlt: picked.alt,
                               logoMode: "white-filter",
                             }));
@@ -1054,7 +1089,11 @@ export default function AdminPortfolioView({
                       required
                       value={draft.logoSrc}
                       onChange={(e) =>
-                        setDraft((prev) => ({ ...prev, logoSrc: e.target.value }))
+                        setDraft((prev) => ({
+                          ...prev,
+                          logoSrc: e.target.value,
+                          logoPublicId: undefined,
+                        }))
                       }
                       placeholder="/images/clients/allmax-white.png"
                       className="tf-admin-input"
@@ -1134,7 +1173,7 @@ export default function AdminPortfolioView({
                   <div className="tf-pf-logo-card__img-wrap">
                     {draft.logoSrc && (
                       <img
-                        src={draft.logoSrc}
+                        src={buildOptimizedImageUrl(draft.logoSrc, { width: 280 })}
                         alt={draft.logoAlt || draft.brand || "Brand logo"}
                         className={cx(
                           "tf-pf-logo-card__img",
@@ -1156,7 +1195,7 @@ export default function AdminPortfolioView({
                   >
                     {draft.image && (
                       <img
-                        src={draft.image}
+                        src={buildOptimizedImageUrl(draft.image, { width: 640 })}
                         alt={draft.title || "Showcase preview"}
                         className="tf-pf-card__img"
                       />
@@ -1166,7 +1205,7 @@ export default function AdminPortfolioView({
                       <div className="tf-pf-card__logo-pill">
                         {draft.logoSrc && (
                           <img
-                            src={draft.logoSrc}
+                            src={buildOptimizedImageUrl(draft.logoSrc, { width: 280 })}
                             alt={draft.logoAlt || draft.brand || "Logo"}
                             className={cx(
                               "tf-pf-card__logo-img",

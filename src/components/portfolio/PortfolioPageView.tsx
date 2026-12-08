@@ -10,6 +10,7 @@ import {
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
+import { buildResponsiveImageProps } from "@/lib/cloudinaryUrl";
 import { useIsClient } from "@/hooks/useIsClient";
 import { cx } from "@/components/types";
 import Navbar from "@/components/navigation/Navbar";
@@ -46,6 +47,21 @@ function ShowcaseCard({
   isActive: boolean;
   onSelect: () => void;
 }) {
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const imgFailed = failedImageUrl === item.image;
+  const logoFailed = failedLogoUrl === item.logoSrc;
+  const mainImgProps = buildResponsiveImageProps(item.image, {
+    widths: [480, 768, 960, 1280],
+    defaultWidth: 960,
+    sizes: "(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px",
+  });
+  const logoImgProps = buildResponsiveImageProps(item.logoSrc, {
+    widths: [240, 480],
+    defaultWidth: 320,
+    sizes: "180px",
+  });
+
   return (
     <article
       id={`tf-pf-card-${item.id}`}
@@ -53,29 +69,47 @@ function ShowcaseCard({
       onClick={onSelect}
     >
       <div className="tf-pf-card__media" style={{ backgroundColor: item.bgColor }}>
-        <img
-          src={item.image}
-          alt={item.title}
-          width={1080}
-          height={1080}
-          loading="eager"
-          decoding="async"
-          className="tf-pf-card__img"
-        />
+        {!imgFailed ? (
+          <img
+            src={mainImgProps.src}
+            srcSet={mainImgProps.srcSet}
+            sizes={mainImgProps.sizes}
+            alt={item.title}
+            width={1080}
+            height={1080}
+            loading={index < 3 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : undefined}
+            decoding="async"
+            onError={() => setFailedImageUrl(item.image)}
+            className="tf-pf-card__img"
+          />
+        ) : (
+          <div className="tf-pf-card__fallback" role="img" aria-label={item.title}>
+            <span>{item.brand}</span>
+          </div>
+        )}
 
         <div className="tf-pf-card__overlay" />
 
         <div className="tf-pf-card__top-bar">
           <div className="tf-pf-card__logo-pill">
-            <img
-              src={item.logoSrc}
-              alt={item.logoAlt}
-              loading="eager"
-              className={cx(
-                "tf-pf-card__logo-img",
-                item.logoMode === "original" && "is-original"
-              )}
-            />
+            {!logoFailed ? (
+              <img
+                src={logoImgProps.src}
+                srcSet={logoImgProps.srcSet}
+                sizes={logoImgProps.sizes}
+                alt={item.logoAlt}
+                loading={index < 3 ? "eager" : "lazy"}
+                decoding="async"
+                onError={() => setFailedLogoUrl(item.logoSrc)}
+                className={cx(
+                  "tf-pf-card__logo-img",
+                  item.logoMode === "original" && "is-original"
+                )}
+              />
+            ) : (
+              <span className="tf-pf-card__logo-fallback">{item.brand}</span>
+            )}
           </div>
           <span className="tf-pf-card__index-badge">
             {String(index + 1).padStart(2, "0")}
@@ -124,6 +158,7 @@ export default function PortfolioPageView({
   const [filter, setFilter] = useState<FilterValue>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("carousel");
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [failedSelectorLogos, setFailedSelectorLogos] = useState<Record<string, string>>({});
 
   const filterOptions = useMemo(
     () => [
@@ -333,15 +368,37 @@ export default function PortfolioPageView({
                         {String(globalIdx + 1).padStart(2, "0")}
                       </span>
                       <div className="tf-pf-logo-card__img-wrap">
-                        <img
-                          src={item.logoSrc}
-                          alt={item.logoAlt}
-                          loading="eager"
-                          className={cx(
-                            "tf-pf-logo-card__img",
-                            item.logoMode === "original" && "is-original"
-                          )}
-                        />
+                        {failedSelectorLogos[item.id] !== item.logoSrc ? (
+                          (() => {
+                            const thumbProps = buildResponsiveImageProps(item.logoSrc, {
+                              widths: [200, 400],
+                              defaultWidth: 280,
+                              sizes: "140px",
+                            });
+                            return (
+                              <img
+                                src={thumbProps.src}
+                                srcSet={thumbProps.srcSet}
+                                sizes={thumbProps.sizes}
+                                alt={item.logoAlt}
+                                loading={globalIdx < 5 ? "eager" : "lazy"}
+                                decoding="async"
+                                onError={() =>
+                                  setFailedSelectorLogos((prev) => ({
+                                    ...prev,
+                                    [item.id]: item.logoSrc,
+                                  }))
+                                }
+                                className={cx(
+                                  "tf-pf-logo-card__img",
+                                  item.logoMode === "original" && "is-original"
+                                )}
+                              />
+                            );
+                          })()
+                        ) : (
+                          <span className="tf-pf-card__logo-fallback">{item.brand}</span>
+                        )}
                       </div>
                       <span className="tf-pf-logo-card__industry">{item.industry}</span>
                     </button>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { AdminPortfolioView } from "@/components";
 import { ADMIN_COOKIE_NAME, isAdminConfigured, verifySessionToken } from "@/lib/adminAuth";
+import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { readPortfolioShowcase } from "@/lib/portfolioStore";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function AdminPage() {
   const configured = isAdminConfigured();
+  const cloudinaryConfigured = isCloudinaryConfigured();
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   const authenticated = verifySessionToken(token);
@@ -24,6 +26,7 @@ export default async function AdminPage() {
     return (
       <AdminPortfolioView
         initialConfigured={configured}
+        initialCloudinaryConfigured={cloudinaryConfigured}
         initialAuthenticated={false}
         initialItems={[]}
         initialSource="default"
@@ -31,10 +34,11 @@ export default async function AdminPage() {
     );
   }
 
-  const { items, source } = await readPortfolioShowcase();
+  const { items, source } = await readPortfolioShowcase({ fresh: true });
   return (
     <AdminPortfolioView
       initialConfigured={configured}
+      initialCloudinaryConfigured={cloudinaryConfigured}
       initialAuthenticated={true}
       initialItems={items}
       initialSource={source}

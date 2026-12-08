@@ -1,6 +1,12 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import {
+  destroyCloudinaryAsset,
+  isCloudinaryConfigured,
+  readJsonStoreFromCloudinary,
+  uploadJsonStoreToCloudinary,
+} from "@/lib/cloudinary";
+import {
   PORTFOLIO_SHOWCASE_DATA,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
@@ -73,6 +79,14 @@ export function validatePortfolioItemInput(
   const categoryRaw =
     typeof input.category === "string" ? input.category.trim() : "ecommerce";
   const logoModeRaw = input.logoMode === "original" ? "original" : "white-filter";
+  const sanitizePublicId = (val: unknown): string | undefined => {
+    if (typeof val !== "string") return undefined;
+    const trimmed = val.trim();
+    if (!trimmed || trimmed.length > 240) return undefined;
+    return /^[a-zA-Z0-9._/-]+$/.test(trimmed) ? trimmed : undefined;
+  };
+  const imagePublicId = sanitizePublicId(input.imagePublicId);
+  const logoPublicId = sanitizePublicId(input.logoPublicId);
 
   if (!brand || brand.length > 120) {
     return { ok: false, error: "Brand name is required (max 120 characters)." };
@@ -146,27 +160,45 @@ export function validatePortfolioItemInput(
       category,
       deliverable,
       logoMode: logoModeRaw,
+      ...(imagePublicId ? { imagePublicId } : {}),
+      ...(logoPublicId ? { logoPublicId } : {}),
     },
   };
 }
 
-export async function readPortfolioShowcase(): Promise<{
+export type PortfolioStoreSource = "cloudinary" | "file" | "default";
+
+function normalizePortfolioList(raw: unknown): PortfolioShowcaseItem[] | null {
+  if (!Array.isArray(raw)) return null;
+  const normalized: PortfolioShowcaseItem[] = [];
+  for (const entry of raw) {
+    const res = validatePortfolioItemInput(entry);
+    if (res.ok) normalized.push(res.item);
+  }
+  return normalized.length > 0 || raw.length === 0 ? normalized : null;
+}
+
+export async function readPortfolioShowcase(
+  options: { fresh?: boolean } = {}
+): Promise<{
   items: PortfolioShowcaseItem[];
-  source: "file" | "default";
+  source: PortfolioStoreSource;
 }> {
+  if (isCloudinaryConfigured()) {
+    const remoteRaw = await readJsonStoreFromCloudinary({ fresh: options.fresh });
+    const remoteItems = normalizePortfolioList(remoteRaw);
+    if (remoteItems) {
+      return { items: remoteItems, source: "cloudinary" };
+    }
+  }
+
   const jsonPath = getPortfolioJsonPath();
   try {
     const raw = await fs.readFile(jsonPath, "utf8");
     const parsed = JSON.parse(raw) as unknown;
-    if (Array.isArray(parsed)) {
-      const normalized: PortfolioShowcaseItem[] = [];
-      for (const entry of parsed) {
-        const res = validatePortfolioItemInput(entry);
-        if (res.ok) normalized.push(res.item);
-      }
-      if (normalized.length > 0 || parsed.length === 0) {
-        return { items: normalized, source: "file" };
-      }
+    const fileItems = normalizePortfolioList(parsed);
+    if (fileItems) {
+      return { items: fileItems, source: "file" };
     }
   } catch {
     // Missing or unreadable file falls back cleanly to default seeded 10 brands
@@ -180,14 +212,31 @@ export async function readPortfolioShowcase(): Promise<{
 
 export async function writePortfolioShowcase(
   items: PortfolioShowcaseItem[]
-): Promise<void> {
+): Promise<PortfolioStoreSource> {
+  const cloudinaryActive = isCloudinaryConfigured();
+  let cloudinarySaved = false;
+
+  if (cloudinaryActive) {
+    await uploadJsonStoreToCloudinary(items);
+    cloudinarySaved = true;
+  }
+
   const dataDir = getPortfolioDataDir();
   const jsonPath = getPortfolioJsonPath();
   const tmpPath = `${jsonPath}.tmp-${process.pid}-${Date.now()}`;
 
-  await fs.mkdir(dataDir, { recursive: true });
-  await fs.writeFile(tmpPath, JSON.stringify(items, null, 2) + "\n", "utf8");
-  await fs.rename(tmpPath, jsonPath);
+  try {
+    await fs.mkdir(dataDir, { recursive: true });
+    await fs.writeFile(tmpPath, JSON.stringify(items, null, 2) + "\n", "utf8");
+    await fs.rename(tmpPath, jsonPath);
+  } catch (error) {
+    if (!cloudinarySaved) {
+      throw error;
+    }
+    // On read-only serverless runtimes (such as Vercel), Cloudinary raw storage already persisted the update.
+  }
+
+  return cloudinarySaved ? "cloudinary" : "file";
 }
 
 const UPLOAD_MEDIA_PREFIX = "/api/portfolio/media/";
@@ -203,12 +252,16 @@ export function extractUploadedFilename(url: string): string | null {
 
 export async function removeOrphanedUploadIfUnused(
   candidateUrls: string[],
-  remainingItems: PortfolioShowcaseItem[]
+  remainingItems: PortfolioShowcaseItem[],
+  candidatePublicIds: Array<string | undefined> = []
 ): Promise<void> {
   const stillUsed = new Set<string>();
+  const stillUsedPublicIds = new Set<string>();
   for (const item of remainingItems) {
     stillUsed.add(item.image);
     stillUsed.add(item.logoSrc);
+    if (item.imagePublicId) stillUsedPublicIds.add(item.imagePublicId);
+    if (item.logoPublicId) stillUsedPublicIds.add(item.logoPublicId);
   }
 
   const uploadsDir = getPortfolioUploadsDir();
@@ -221,5 +274,10 @@ export async function removeOrphanedUploadIfUnused(
     } catch {
       // Ignore if file already missing
     }
+  }
+
+  for (const publicId of candidatePublicIds) {
+    if (!publicId || stillUsedPublicIds.has(publicId)) continue;
+    await destroyCloudinaryAsset(publicId);
   }
 }

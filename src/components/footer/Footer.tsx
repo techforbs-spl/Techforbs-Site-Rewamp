@@ -2,9 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { cx } from "@/components/types";
-import { navigateToSection } from "@/components/smooth-scroll/SmoothScroll";
 
 export interface FooterProps {
   /** Extra class names appended to the <footer> element. */
@@ -13,7 +11,6 @@ export interface FooterProps {
 
 /** Site footer: logo, navigation, social links and legal row. */
 export default function Footer({ className }: FooterProps = {}) {
-  const router = useRouter();
   return (
     <footer className={cx("footer", className)}>
       <div className="container">
@@ -137,20 +134,12 @@ export default function Footer({ className }: FooterProps = {}) {
                   </div>
                 </div>
                 <div className="footer__bottom-links">
-                  <a
-                    href="#contact-section"
-                    onClick={(e) => navigateToSection(e, "#contact-section", router.push)}
-                    className="footer__bottom-link"
-                  >
+                  <Link href="/privacy" className="footer__bottom-link">
                     Privacy
-                  </a>
-                  <a
-                    href="#contact-section"
-                    onClick={(e) => navigateToSection(e, "#contact-section", router.push)}
-                    className="footer__bottom-link"
-                  >
+                  </Link>
+                  <Link href="/terms" className="footer__bottom-link">
                     Terms of use
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

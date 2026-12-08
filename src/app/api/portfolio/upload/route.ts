@@ -1,8 +1,11 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { getPortfolioUploadsDir, sanitizeSlug } from "@/lib/portfolioStore";
+import {
+  CloudinaryError,
+  getCloudinaryConfig,
+  uploadImageToCloudinary,
+} from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 
@@ -22,6 +25,18 @@ const ALLOWED_EXTS = new Set(["png", "jpg", "jpeg", "webp", "avif", "svg"]);
 export async function POST(request: NextRequest) {
   if (!isAdminAuthenticated(request)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
+  }
+
+  const config = getCloudinaryConfig();
+  if (!config) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Cloudinary upload is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in environment variables.",
+      },
+      { status: 503 }
+    );
   }
 
   let formData: FormData;
@@ -60,33 +75,39 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const baseName = sanitizeSlug(path.basename(file.name || "asset", path.extname(file.name || ""))) || "upload";
-  const finalName = `${Date.now()}-${baseName.slice(0, 32)}.${ext}`;
-  const uploadsDir = getPortfolioUploadsDir();
+  const kindRaw = formData.get("kind");
+  const folder =
+    kindRaw === "logo" ? `${config.folder.replace(/\/+$/, "")}/logos` : config.folder;
 
   try {
-    await fs.mkdir(uploadsDir, { recursive: true });
     const buf = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(uploadsDir, finalName), buf);
+    const uploaded = await uploadImageToCloudinary(buf, {
+      filename: file.name || `upload.${ext}`,
+      mimeType: file.type || `image/${ext === "jpg" ? "jpeg" : ext}`,
+      folder,
+    });
+
     return NextResponse.json(
-      { ok: true, url: `/api/portfolio/media/${finalName}`, filename: finalName },
+      {
+        ok: true,
+        url: uploaded.secureUrl,
+        publicId: uploaded.publicId,
+        width: uploaded.width,
+        height: uploaded.height,
+        provider: "cloudinary",
+      },
       { status: 201 }
     );
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException | undefined)?.code;
-    if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+    if (error instanceof CloudinaryError) {
       return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Server filesystem is read-only here. Upload images on a writable Node.js host (like Hostinger) or paste an existing image URL.",
-        },
-        { status: 507 }
+        { ok: false, error: error.message },
+        { status: error.statusCode }
       );
     }
     return NextResponse.json(
-      { ok: false, error: "Failed to save uploaded image." },
-      { status: 500 }
+      { ok: false, error: "Failed to upload image to Cloudinary." },
+      { status: 502 }
     );
   }
 }

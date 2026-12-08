@@ -1,5 +1,7 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { CloudinaryError } from "@/lib/cloudinary";
 import {
   readPortfolioShowcase,
   removeOrphanedUploadIfUnused,
@@ -10,19 +12,31 @@ import {
 export const runtime = "nodejs";
 
 function storageErrorResponse(error: unknown) {
+  if (error instanceof CloudinaryError) {
+    return NextResponse.json({ ok: false, error: error.message }, { status: error.statusCode });
+  }
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
   if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
     return NextResponse.json(
       {
         ok: false,
         error:
-          "Server storage is read-only here. Persistent local edits require a writable Node.js server (like Hostinger Node.js Web App).",
+          "Server filesystem is read-only here. Configure Cloudinary env vars (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) for cloud persistence on Vercel.",
       },
       { status: 507 }
     );
   }
   const message = error instanceof Error ? error.message : "Failed to update project card.";
   return NextResponse.json({ ok: false, error: message }, { status: 500 });
+}
+
+function invalidatePortfolioCaches() {
+  try {
+    revalidateTag("portfolio-showcase", "max");
+    revalidatePath("/portfolio");
+  } catch {
+    // Ignore outside Next request lifecycle
+  }
 }
 
 export async function PATCH(
@@ -41,7 +55,7 @@ export async function PATCH(
     return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const current = await readPortfolioShowcase();
+  const current = await readPortfolioShowcase({ fresh: true });
   const idx = current.items.findIndex((item) => item.id === id);
   if (idx === -1) {
     return NextResponse.json({ ok: false, error: "Project card not found." }, { status: 404 });
@@ -60,9 +74,14 @@ export async function PATCH(
   nextItems[idx] = validated.item;
 
   try {
-    await writePortfolioShowcase(nextItems);
-    await removeOrphanedUploadIfUnused([existing.image, existing.logoSrc], nextItems);
-    return NextResponse.json({ ok: true, item: validated.item, items: nextItems });
+    const source = await writePortfolioShowcase(nextItems);
+    await removeOrphanedUploadIfUnused(
+      [existing.image, existing.logoSrc],
+      nextItems,
+      [existing.imagePublicId, existing.logoPublicId]
+    );
+    invalidatePortfolioCaches();
+    return NextResponse.json({ ok: true, item: validated.item, items: nextItems, source });
   } catch (error) {
     return storageErrorResponse(error);
   }
@@ -77,7 +96,7 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const current = await readPortfolioShowcase();
+  const current = await readPortfolioShowcase({ fresh: true });
   const target = current.items.find((item) => item.id === id);
   if (!target) {
     return NextResponse.json({ ok: false, error: "Project card not found." }, { status: 404 });
@@ -85,9 +104,14 @@ export async function DELETE(
 
   const nextItems = current.items.filter((item) => item.id !== id);
   try {
-    await writePortfolioShowcase(nextItems);
-    await removeOrphanedUploadIfUnused([target.image, target.logoSrc], nextItems);
-    return NextResponse.json({ ok: true, items: nextItems });
+    const source = await writePortfolioShowcase(nextItems);
+    await removeOrphanedUploadIfUnused(
+      [target.image, target.logoSrc],
+      nextItems,
+      [target.imagePublicId, target.logoPublicId]
+    );
+    invalidatePortfolioCaches();
+    return NextResponse.json({ ok: true, items: nextItems, source });
   } catch (error) {
     return storageErrorResponse(error);
   }

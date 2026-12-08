@@ -8262,13 +8262,8 @@ main {
 }
 
 /* ==========================================================================
-   CONTACT FORM RECAPTCHA ATTRIBUTION & THANK-YOU MODAL POPUP
+   CONTACT FORM ERROR STATE & THANK-YOU MODAL POPUP
    ========================================================================== */
-.grecaptcha-badge {
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
 .contact__form-error {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
@@ -8278,18 +8273,6 @@ main {
   color: #fecaca;
   font-size: 0.875rem;
   line-height: 1.45;
-}
-
-.contact__recaptcha-note {
-  margin-top: 0.85rem;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.contact__recaptcha-note a {
-  color: rgba(0, 210, 255, 0.85);
-  text-decoration: underline;
 }
 
 .tf-contact-modal-backdrop {
@@ -9842,6 +9825,329 @@ main {
   .tf-admin-modal {
     padding: 1.15rem;
   }
+}
+
+/* ==========================================================================
+   DEDICATED LEGAL PAGES (/privacy & /terms)
+   ========================================================================== */
+.tf-legal-page {
+  position: relative;
+  min-height: 100vh;
+  background-color: #090c14;
+  color: #ffffff;
+  overflow-x: clip;
+}
+
+.tf-legal-hero {
+  position: relative;
+  padding: 8.5rem 0 3.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.tf-legal-hero__glow {
+  position: absolute;
+  top: -10rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(62rem, 96vw);
+  height: 26rem;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 119, 255, 0.22) 0%,
+    rgba(0, 229, 255, 0.1) 42%,
+    transparent 74%
+  );
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.tf-legal-hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 52rem;
+}
+
+.tf-legal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(0, 119, 255, 0.1);
+  color: #8ce9ff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.tf-legal-title {
+  margin: 0 0 1rem;
+  font-size: clamp(2.15rem, 4.4vw, 3.6rem);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.tf-legal-subtitle {
+  margin: 0 0 1.5rem;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.74);
+  max-width: 44rem;
+}
+
+.tf-legal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.5rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.tf-legal-meta__sep {
+  opacity: 0.35;
+}
+
+.tf-legal-meta__switch {
+  color: #00e5ff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.tf-legal-meta__switch:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.tf-legal-body {
+  padding: 3.25rem 0 5.5rem;
+}
+
+.tf-legal-layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.tf-legal-toc {
+  position: sticky;
+  top: 6.5rem;
+  padding: 1.25rem 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 20, 34, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.tf-legal-toc__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0 0 0.85rem;
+}
+
+.tf-legal-toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tf-legal-toc__link {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.tf-legal-toc__link:hover {
+  color: #00e5ff;
+}
+
+.tf-legal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 52rem;
+}
+
+.tf-legal-section {
+  scroll-margin-top: 6.5rem;
+  padding: 1.75rem 1.9rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(160deg, rgba(19, 24, 38, 0.84) 0%, rgba(11, 14, 24, 0.9) 100%);
+}
+
+.tf-legal-section__title {
+  margin: 0 0 0.9rem;
+  font-size: 1.24rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.tf-legal-section__p {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.tf-legal-section__p:last-child {
+  margin-bottom: 0;
+}
+
+.tf-legal-section__list {
+  margin: 0.75rem 0 0.25rem;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.tf-legal-contact-card {
+  padding: 1.75rem 1.9rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(0, 229, 255, 0.26);
+  background: linear-gradient(155deg, rgba(0, 119, 255, 0.12) 0%, rgba(11, 14, 24, 0.92) 100%);
+}
+
+.tf-legal-contact-card__title {
+  margin: 0 0 0.65rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tf-legal-contact-card__text {
+  margin: 0 0 1rem;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.tf-legal-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 1rem;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.tf-legal-contact-grid__label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(0, 229, 255, 0.85);
+  margin-bottom: 0.25rem;
+}
+
+.tf-legal-contact-grid a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.tf-legal-contact-grid a:hover {
+  color: #00e5ff;
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 991px) {
+  .tf-legal-hero {
+    padding: 7rem 0 2.5rem;
+  }
+
+  .tf-legal-layout {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .tf-legal-toc {
+    position: static;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .tf-legal-hero {
+    padding: 6.25rem 0 2.15rem;
+  }
+
+  .tf-legal-body {
+    padding: 2.25rem 0 4rem;
+  }
+
+  .tf-legal-section,
+  .tf-legal-contact-card {
+    padding: 1.3rem 1.2rem;
+  }
+}
+
+/* Portfolio Cloudinary fallback & Admin CDN status pill */
+.tf-pf-card__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  background: radial-gradient(circle at center, rgba(0, 119, 255, 0.16), transparent 72%);
+}
+
+.tf-pf-card__logo-fallback {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.tf-admin-cdn-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tf-admin-cdn-pill.is-ready {
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #8ce9ff;
+}
+
+.tf-admin-cdn-pill.is-missing {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #fde68a;
 }
 
 
