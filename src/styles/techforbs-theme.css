@@ -94,7 +94,7 @@ body {
   background-color: var(--tf-black) !important;
   color: var(--tf-text-white) !important;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ==========================================================================
@@ -10220,29 +10220,27 @@ main {
 
 .tf-legal-layout {
   display: grid;
-  grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
-  gap: 3rem;
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  gap: clamp(2.5rem, 4.5vw, 4.5rem);
   align-items: start;
 }
 
 .tf-legal-toc {
   position: sticky;
   top: 6.5rem;
-  padding: 1.25rem 1.15rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(15, 20, 34, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding: 0 0 0 1rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .tf-legal-toc__label {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.5);
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.65rem;
 }
 
 .tf-legal-toc__list {
@@ -10251,20 +10249,44 @@ main {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0;
+}
+
+.tf-legal-toc__list li:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .tf-legal-toc__link {
+  position: relative;
   display: block;
-  font-size: 0.84rem;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.72);
+  padding: 0.92rem 0.5rem 0.92rem 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.55);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 0.3s ease;
 }
 
-.tf-legal-toc__link:hover {
-  color: #00e5ff;
+.tf-legal-toc__link:hover,
+.tf-legal-toc__link.is-active {
+  color: var(--tf-cyan-accent, #00e5ff);
+}
+
+.tf-legal-toc__link.is-active {
+  font-weight: 600;
+}
+
+.tf-legal-toc__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: -0.875rem;
+  top: 25%;
+  height: 50%;
+  width: 3px;
+  background: #00d2ff;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.8);
 }
 
 .tf-legal-content {
@@ -10280,6 +10302,12 @@ main {
   border-radius: 1.1rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(160deg, rgba(19, 24, 38, 0.84) 0%, rgba(11, 14, 24, 0.9) 100%);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tf-legal-section.is-active {
+  border-color: rgba(0, 210, 255, 0.35);
+  box-shadow: 0 12px 36px rgba(0, 119, 255, 0.12);
 }
 
 .tf-legal-section__title {

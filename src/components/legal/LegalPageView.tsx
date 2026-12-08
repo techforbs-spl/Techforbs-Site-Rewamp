@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/footer/Footer";
@@ -36,6 +36,118 @@ export default function LegalPageView({
   otherLegalLink,
   sections,
 }: LegalPageViewProps) {
+  const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? "");
+  const clickLockUntilRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (sections.length === 0) return;
+
+    const hashId = window.location.hash.replace(/^#/, "");
+    if (hashId && sections.some((s) => s.id === hashId)) {
+      setActiveId(hashId);
+    }
+
+    let rafId = 0;
+
+    const syncActiveSection = () => {
+      rafId = 0;
+      if (Date.now() < clickLockUntilRef.current) return;
+
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const bottomRamp = Math.max(0, (scrollRatio - 0.55) / 0.45);
+      const focusY =
+        170 + bottomRamp * Math.max(0, window.innerHeight * 0.58 - 170);
+
+      let current = sections[0].id;
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= focusY) {
+          current = sec.id;
+        } else {
+          break;
+        }
+      }
+
+      if (
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 8
+      ) {
+        current = sections[sections.length - 1].id;
+      }
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncActiveSection);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    let boundLenis: {
+      on?: (ev: string, fn: () => void) => void;
+      off?: (ev: string, fn: () => void) => void;
+    } | null = null;
+    const attachLenis = () => {
+      const lenis = (
+        window as unknown as {
+          lenis?: {
+            on?: (ev: string, fn: () => void) => void;
+            off?: (ev: string, fn: () => void) => void;
+          };
+        }
+      ).lenis;
+      if (lenis?.on) {
+        boundLenis = lenis;
+        lenis.on("scroll", onScroll);
+      }
+    };
+    attachLenis();
+    const lenisTimer = window.setTimeout(() => {
+      if (!boundLenis) attachLenis();
+    }, 120);
+
+    syncActiveSection();
+
+    return () => {
+      window.clearTimeout(lenisTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      boundLenis?.off?.("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [sections]);
+
+  const handleTocClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string
+  ) => {
+    e.preventDefault();
+    clickLockUntilRef.current = Date.now() + 900;
+    setActiveId(sectionId);
+    const target = document.getElementById(sectionId);
+    if (target) {
+      const lenis = (
+        window as unknown as {
+          lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void };
+        }
+      ).lenis;
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -104 });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    window.history.replaceState(null, "", `#${sectionId}`);
+  };
+
   return (
     <SmoothScroll>
       <div className="tf-legal-page">
@@ -74,13 +186,21 @@ export default function LegalPageView({
                 <nav className="tf-legal-toc" aria-label="On this page">
                   <p className="tf-legal-toc__label">Contents</p>
                   <ul className="tf-legal-toc__list">
-                    {sections.map((section) => (
-                      <li key={section.id}>
-                        <a href={`#${section.id}`} className="tf-legal-toc__link">
-                          {section.title}
-                        </a>
-                      </li>
-                    ))}
+                    {sections.map((section) => {
+                      const isActive = activeId === section.id;
+                      return (
+                        <li key={section.id}>
+                          <a
+                            href={`#${section.id}`}
+                            onClick={(e) => handleTocClick(e, section.id)}
+                            aria-current={isActive ? "location" : undefined}
+                            className={`tf-legal-toc__link${isActive ? " is-active" : ""}`}
+                          >
+                            {section.title}
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </nav>
 
@@ -89,7 +209,9 @@ export default function LegalPageView({
                     <article
                       key={section.id}
                       id={section.id}
-                      className="tf-legal-section"
+                      className={`tf-legal-section${
+                        activeId === section.id ? " is-active" : ""
+                      }`}
                     >
                       <h2 className="tf-legal-section__title">{section.title}</h2>
                       {section.paragraphs.map((text, idx) => (
