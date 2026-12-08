@@ -265,7 +265,11 @@ body {
 
   .header__nav-sub:not(.is-large) {
     width: max-content !important;
-    min-width: 12.5rem !important;
+    min-width: 10.5rem !important;
+  }
+
+  .header__nav-sub.right-side {
+    min-width: 7.75rem !important;
   }
 
   .header__nav-sub::before {
@@ -289,13 +293,34 @@ body {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 1rem !important;
-    padding: 1.35rem 1.45rem !important;
+    border-radius: 0.9rem !important;
+    padding: 0.75rem 0.9rem !important;
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75) !important;
   }
 
+  .header__nav-sub.right-side .header__nav-sub-inner {
+    padding: 0.45rem !important;
+    border-radius: 0.8rem !important;
+  }
+
   .header__nav-sub-group.one-column {
-    row-gap: 0.25rem !important;
+    row-gap: 0.125rem !important;
+  }
+
+  .header__nav-sub-group.one-column .header__nav-sub-link {
+    min-width: 0 !important;
+    padding: 0.44rem 0.85rem !important;
+    border-radius: 0.55rem !important;
+    font-size: 0.88rem !important;
+    line-height: 1.35 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    transition: background-color 0.2s ease, color 0.2s ease !important;
+  }
+
+  .header__nav-sub-link:hover,
+  .header__nav-sub-link.w--current {
+    color: #00e5ff !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
   }
 
   .header__nav-sub-body {
@@ -310,9 +335,10 @@ body {
   }
 
   .header__nav-sub.is-large {
-    width: min(55rem, 92vw) !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
+    width: min(55rem, calc(100vw - 12rem)) !important;
+    left: auto !important;
+    right: 0 !important;
+    transform: none !important;
   }
 
   .sub-menu__left {
@@ -3459,6 +3485,10 @@ body {
    ========================================================================== */
 .header__nav-item-drop {
   position: relative;
+}
+
+.header__nav-item-drop.is-static {
+  position: static !important;
 }
 
 @media screen and (min-width: 992px) {
