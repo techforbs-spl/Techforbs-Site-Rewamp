@@ -10473,6 +10473,1077 @@ main {
   color: #fde68a;
 }
 
+/* ==========================================================================
+   CHE IT REFERENCE PORTFOLIO INDEX (/portfolio) & CASE STUDY (/portfolio/[slug])
+   Adapted cleanly to TechForbs Obsidian (#101010) + Royal Blue (#0077ff / #00e5ff)
+   ========================================================================== */
+
+.case-item.is-no-link {
+  position: relative !important;
+}
+
+.case-item_link {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 5 !important;
+  display: block !important;
+  cursor: pointer !important;
+}
+
+.case-item.is-no-link .case-item-thumb {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.case-item.is-no-link:hover .case-item-thumb {
+  transform: scale(1.035) !important;
+}
+
+.case-item.is-no-link:hover .case-item-title {
+  color: #00e5ff !important;
+  transition: color 0.25s ease !important;
+}
+
+/* Browser Window Chrome Mockup used inside Portfolio Hero & Case Study Hero */
+.tf-browser-mockup {
+  position: relative;
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #141722;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+  overflow: visible;
+}
+
+.tf-browser-mockup__tab {
+  position: absolute;
+  top: -0.78rem;
+  left: 3.1rem;
+  width: 34%;
+  height: 0.85rem;
+  background: #232736;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+  border-radius: 0.45rem 0.45rem 0 0;
+  display: flex;
+  align-items: center;
+  padding: 0 0.65rem;
+}
+
+.tf-browser-mockup__tab span {
+  width: 45%;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.tf-browser-mockup__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.55rem 0.85rem;
+  background: #1b1f2d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.9rem 0.9rem 0 0;
+}
+
+.tf-browser-mockup__url-pill {
+  margin-left: 0.75rem;
+  flex: 1 1 auto;
+  height: 0.95rem;
+  max-width: 72%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tf-browser-mockup__bar span {
+  width: 0.52rem;
+  height: 0.52rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  display: block;
+}
+
+.tf-browser-mockup__bar span:first-child {
+  background: #ff5f57;
+}
+
+.tf-browser-mockup__bar span:nth-child(2) {
+  background: #febc2e;
+}
+
+.tf-browser-mockup__bar span:nth-child(3) {
+  background: #28c840;
+}
+
+.tf-browser-mockup__url {
+  margin-left: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.58);
+  letter-spacing: 0.02em;
+}
+
+/* Portfolio Index Page (/portfolio) */
+.tf-portfolio-page .cases-hero {
+  position: relative;
+  z-index: 1;
+  background-color: transparent;
+  height: 100svh !important;
+  min-height: 44rem !important;
+  max-height: none !important;
+  padding: 0.5rem !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.tf-portfolio-page .cases-hero-gradient {
+  background-image: linear-gradient(
+    180deg,
+    #0077ff 0%,
+    rgba(0, 119, 255, 0.58) 42%,
+    rgba(0, 119, 255, 0.24) 76%,
+    rgba(16, 16, 16, 0) 100%
+  ) !important;
+  height: calc(100% + 7.5rem) !important;
+  pointer-events: none;
+}
+
+.tf-portfolio-page .tf-cases-hero-decor {
+  position: absolute;
+  right: 9%;
+  bottom: -2.65rem;
+  width: clamp(14rem, 24vw, 22rem);
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tf-portfolio-page .cases-hero-inner {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background-color: #090b12 !important;
+  background-image: radial-gradient(
+    ellipse 76% 66% at 50% 84%,
+    rgba(0, 119, 255, 0.34) 0%,
+    rgba(0, 82, 204, 0.14) 44%,
+    rgba(9, 11, 18, 0.96) 82%
+  ) !important;
+  border: none !important;
+  padding: clamp(7.5rem, 15vh, 11.5rem) clamp(1.5rem, 5vw, 5.5rem) clamp(16rem, 30vh, 23rem) !important;
+}
+
+.tf-portfolio-page .cases-hero-bg,
+.tf-portfolio-page .cases-hero-stars-parallax {
+  pointer-events: none !important;
+}
+
+.tf-portfolio-page .tf-pf-hero__circled {
+  position: relative !important;
+  display: inline-block !important;
+  z-index: 2 !important;
+  color: #ffffff !important;
+  padding: 0 0.14em !important;
+}
+
+.tf-portfolio-page .tf-pf-hero__oval {
+  z-index: 3 !important;
+  opacity: 1 !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+.tf-portfolio-page .tf-pf-hero__oval svg path {
+  stroke: #00e5ff !important;
+}
+
+.tf-portfolio-page .cases-hero-inner-row {
+  gap: clamp(2rem, 5vw, 5.5rem) !important;
+  align-items: flex-end !important;
+}
+
+.tf-portfolio-page .cases-hero-title-wrap {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 1 1 34rem;
+}
+
+.tf-portfolio-page .cases-hero-title {
+  color: #ffffff !important;
+  font-family: var(--font-sora), Sora, Inter, sans-serif !important;
+  font-size: clamp(2.15rem, 3.9vw, 3.6rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  text-transform: lowercase !important;
+  max-width: 42rem !important;
+  margin: 0 !important;
+}
+
+.tf-portfolio-page .cases-hero-text {
+  color: rgba(255, 255, 255, 0.86) !important;
+  font-size: clamp(1rem, 1.3vw, 1.15rem) !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+  flex: 0 1 32rem;
+}
+
+.tf-portfolio-page .cases-hero-windows {
+  bottom: 0 !important;
+  height: clamp(16rem, 32vh, 24rem);
+  pointer-events: none;
+}
+
+.tf-portfolio-page .cases-hero-window {
+  width: clamp(20rem, 35vw, 36rem) !important;
+  height: auto !important;
+}
+
+.tf-portfolio-page .cases-hero-window.is-left {
+  left: 4% !important;
+  bottom: -8.25rem !important;
+  transform: rotate(-10deg) !important;
+}
+
+.tf-portfolio-page .cases-hero-window.is-center {
+  bottom: -9.85rem !important;
+}
+
+.tf-portfolio-page .cases-hero-window.is-right {
+  right: 4% !important;
+  bottom: -7.75rem !important;
+  transform: rotate(5deg) !important;
+}
+
+.tf-portfolio-page .cases-hero-window-img {
+  width: 100% !important;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0 0 0.85rem 0.85rem;
+  display: block;
+}
+
+.tf-portfolio-page .cases-hero-window-img.is-center {
+  border-top: 1px solid rgba(0, 119, 255, 0.55);
+  object-fit: cover;
+  object-position: top center;
+  background-color: #0d1017;
+}
+
+/* Mini TechForbs screen inside center hero window */
+.tf-mini-site-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0 0 0.85rem 0.85rem;
+  background: #0b0d14;
+  border-top: 2px solid #0077ff;
+}
+
+.tf-mini-site-screen__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.48;
+}
+
+.tf-mini-site-screen__inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 1rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(2.25rem, 4.5vw, 4rem);
+  background: linear-gradient(180deg, rgba(8, 10, 18, 0.72) 0%, rgba(0, 119, 255, 0.16) 100%);
+}
+
+.tf-mini-site-screen__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tf-mini-site-screen__brand {
+  font-family: var(--font-sora), Sora, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.tf-mini-site-screen__links {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.56rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.tf-mini-site-screen__btn {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  color: #ffffff;
+  background: rgba(0, 119, 255, 0.28);
+}
+
+.tf-mini-site-screen__hero {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.tf-mini-site-screen__h1 {
+  font-family: var(--font-sora), Sora, sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 2rem);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.tf-mini-site-screen__h1 span {
+  color: #00e5ff;
+}
+
+.tf-mini-site-screen__sub {
+  margin-top: 0.4rem;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Portfolio Filter & 3-Column Case Cards Grid (Ambient transition spacing) */
+.tf-portfolio-page .section-cases {
+  position: relative;
+  z-index: 2;
+  padding: 5rem 0 1.25rem !important;
+  background-color: transparent !important;
+}
+
+.tf-portfolio-page .portfolio_filter {
+  gap: 1rem !important;
+}
+
+.tf-portfolio-page .portfolio-filter-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 1rem !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.tf-portfolio-page .filters_filters-button {
+  background: #131622 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.tf-portfolio-page .filters_filters-button:hover {
+  border-color: #00e5ff !important;
+  background: rgba(0, 119, 255, 0.14) !important;
+}
+
+.tf-portfolio-page .filters_filter-button-arrow {
+  transition: transform 0.25s ease;
+}
+
+.tf-portfolio-page .filters_filter-button-arrow.is-rotated {
+  transform: rotate(180deg);
+}
+
+.tf-portfolio-page .divider-horizontal {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tf-portfolio-page .filters_filters-wrapper.tf-filters-open {
+  height: auto !important;
+  padding: 1.35rem 1.5rem;
+  border-radius: 1rem;
+  background: #121521;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tf-portfolio-page .filters_clear {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  cursor: pointer;
+}
+
+.tf-portfolio-page .filters_clear:hover {
+  border-color: #00e5ff !important;
+  color: #00e5ff !important;
+}
+
+.tf-portfolio-page .filter-selected-count {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.tf-portfolio-page .filter_subtitle {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #00e5ff;
+}
+
+.tf-portfolio-page .filter_radio-item {
+  background-color: #161a28 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  padding: 0.38rem 0.9rem !important;
+  font-size: 0.72rem !important;
+  cursor: pointer;
+}
+
+.tf-portfolio-page .filter_radio-item:hover {
+  border-color: rgba(0, 229, 255, 0.5) !important;
+  color: #ffffff !important;
+}
+
+.tf-portfolio-page .filter_radio-item.is-list-active {
+  background-color: rgba(0, 119, 255, 0.24) !important;
+  border-color: #00e5ff !important;
+  color: #ffffff !important;
+}
+
+.tf-portfolio-page .cases-grid.on-portfolio {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 2.25rem 2rem !important;
+  padding: 1.25rem 0 0 !important;
+  margin-bottom: 2.25rem !important;
+}
+
+.tf-cases-grid__cell .case-item {
+  max-width: none !important;
+}
+
+/* Pagination bar matching cheitgroup.com/portfolio */
+.tf-portfolio-page .blog-pagination.is-portfolio {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0.75rem 0 1rem !important;
+  min-height: 3.25rem;
+}
+
+.tf-portfolio-page .blog-pagination-pages {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.65rem !important;
+}
+
+.tf-portfolio-page .blog-pagination-page {
+  width: 2.85rem !important;
+  height: 2.85rem !important;
+  border-radius: 0.5rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: #131622 !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.tf-portfolio-page .blog-pagination-page:hover {
+  opacity: 1 !important;
+  border-color: rgba(0, 229, 255, 0.5) !important;
+  color: #ffffff !important;
+}
+
+.tf-portfolio-page .blog-pagination-page.w--current {
+  border-color: #00e5ff !important;
+  background: rgba(0, 119, 255, 0.22) !important;
+  color: #ffffff !important;
+  pointer-events: none;
+}
+
+.tf-portfolio-page .button_pagination {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  padding: 0.68rem 1.25rem !important;
+  border-radius: 0.55rem !important;
+  background: #131622 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.tf-portfolio-page .button_pagination:hover:not(:disabled) {
+  border-color: #00e5ff !important;
+  background: rgba(0, 119, 255, 0.18) !important;
+}
+
+.tf-portfolio-page .button_pagination.is_prev {
+  left: 0 !important;
+  margin: 0 !important;
+}
+
+.tf-portfolio-page .button_pagination.is_next {
+  right: 0 !important;
+  margin: 0 !important;
+}
+
+.tf-portfolio-page .button_pagination .button-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tf-portfolio-page .button_pagination.is-list-pagination-disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+  background: #10121c !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+@media screen and (max-width: 991px) {
+  .tf-portfolio-page .cases-grid.on-portfolio {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2.25rem 1.5rem !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .tf-portfolio-page .cases-grid.on-portfolio {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+  }
+
+  .tf-portfolio-page .blog-pagination.is-portfolio {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  .tf-portfolio-page .button_pagination {
+    position: static !important;
+    transform: none !important;
+    order: 2;
+  }
+
+  .tf-portfolio-page .blog-pagination-pages {
+    width: 100%;
+    order: 1;
+  }
+}
+
+.tf-cases-empty {
+  padding: 4rem 1.5rem;
+  text-align: center;
+  border-radius: 1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tf-pf-partners-band {
+  padding: 1.25rem 0 0.25rem;
+}
+
+.tf-pf-partners-head {
+  margin-bottom: 0.5rem;
+}
+
+.tf-portfolio-page .section--awards-grid.is-portfolio {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+.tf-portfolio-page .tech-main.tf-pf-cta-band {
+  padding: 1.5rem 0.5rem 1.5rem !important;
+}
+
+.tf-portfolio-page .tf-pf-cta-band .tech-main-inner-wider {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  justify-content: center !important;
+}
+
+/* ==========================================================================
+   CASE STUDY DETAIL PAGE (/portfolio/[slug])
+   Exact Che IT Case Study Layout in TechForbs Blue & Obsidian
+   ========================================================================== */
+.tf-case-study-page {
+  min-height: 100vh;
+  background-color: var(--tf-black);
+  color: #ffffff;
+  overflow-x: clip;
+}
+
+.tf-case-study-page .case-template-hero {
+  position: relative;
+  padding: clamp(7.25rem, 12vh, 10rem) 0 2.5rem !important;
+  overflow: hidden;
+}
+
+.tf-case-study-page .section--about-project,
+.tf-case-study-page .section--challenge,
+.tf-case-study-page .section--feedback,
+.tf-case-study-page .section--insights,
+.tf-case-study-page .section--implementation,
+.tf-case-study-page .section--works,
+.tf-case-study-page .section--portfolio.v3 {
+  position: relative;
+  padding-top: 2.5rem !important;
+  padding-bottom: 2.5rem !important;
+}
+
+.tf-case-hero-decor {
+  position: absolute;
+  top: -15rem;
+  right: -12rem;
+  width: 68.9375rem;
+  max-width: none;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.tf-case-study-page .section__pattern.tf-case-pattern {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0 !important;
+  overflow: visible !important;
+}
+
+.tf-case-study-page .section__pattern.project-pattern {
+  top: -2rem;
+  left: -4rem;
+  right: auto;
+}
+
+.tf-case-study-page .section__pattern.implementation-pattern {
+  top: -10rem;
+  left: auto;
+  right: -14rem;
+  bottom: auto;
+}
+
+.tf-case-study-page .section__pattern.works-pattern {
+  top: -6rem;
+  left: -4rem;
+  bottom: auto;
+}
+
+.tf-case-study-page .section__pattern.tf-case-pattern svg,
+.tf-case-hero-decor svg {
+  display: block;
+  max-width: none;
+}
+
+.tf-case-study-page .section__pattern.tf-case-pattern path,
+.tf-case-hero-decor path {
+  stroke: rgba(255, 255, 255, 0.065) !important;
+}
+
+.tf-case-study-page .case-content.case-content_narrow {
+  margin-bottom: 2.5rem !important;
+}
+
+.tf-case-study-page .case-template-inner {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding-left: clamp(1.25rem, 10vw, 9.5rem) !important;
+  padding-right: clamp(1.25rem, 5vw, 5rem) !important;
+  position: relative;
+  z-index: 1;
+}
+
+.tf-case-study-page .case-container {
+  max-width: 82rem;
+  padding-left: clamp(1.25rem, 10vw, 9.5rem) !important;
+  padding-right: clamp(1.25rem, 5vw, 5rem) !important;
+  overflow: visible !important;
+  position: relative;
+  z-index: 1;
+}
+
+.tf-case-study-page .case-template-hero-label {
+  color: rgba(255, 255, 255, 0.56) !important;
+  left: clamp(1.25rem, 2.5vw, 2.5rem) !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+.tf-case-study-page .case-template-hero-title {
+  color: #ffffff !important;
+  font-family: var(--font-sora), Sora, Inter, sans-serif !important;
+  font-size: clamp(2.1rem, 4.4vw, 3.85rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.12 !important;
+  text-transform: lowercase !important;
+  margin: 0 !important;
+}
+
+.tf-case-study-page .case-template-hero-thumb-wrapper {
+  border: 0.625rem solid #1b1f2c !important;
+  border-radius: 1.25rem !important;
+  margin-top: clamp(2.75rem, 6vw, 4.75rem) !important;
+  background: #121521;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.tf-case-hero-img {
+  width: 100%;
+  aspect-ratio: 16 / 9.4;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.tf-case-study-page .title_48.tf-case-about-title {
+  color: #ffffff !important;
+  font-family: var(--font-sora), Sora, Inter, sans-serif !important;
+  font-size: clamp(1.65rem, 2.8vw, 2.6rem) !important;
+  font-weight: 500 !important;
+  line-height: 1.28 !important;
+  margin: 0 0 1.75rem !important;
+}
+
+.tf-case-more-title {
+  text-transform: lowercase !important;
+}
+
+.tf-case-about-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.tf-case-study-page .button.button_with-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  background: rgba(0, 119, 255, 0.14) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(0, 229, 255, 0.45) !important;
+  padding: 0.78rem 1.35rem !important;
+  border-radius: 0.65rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease !important;
+}
+
+.tf-case-study-page .button.button_with-icon:hover {
+  background: var(--tf-gradient-primary) !important;
+  border-color: #00e5ff !important;
+  transform: translateY(-1px);
+}
+
+.tf-case-study-page .button.button_with-icon .button-icon {
+  width: 1rem;
+  height: 1rem;
+  display: inline-flex;
+}
+
+.tf-case-back-link {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding-bottom: 0.15rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tf-case-back-link:hover {
+  color: #00e5ff;
+  border-color: #00e5ff;
+}
+
+.tf-case-study-page .case-content-text h2 {
+  color: #ffffff !important;
+  font-family: var(--font-sora), Sora, Inter, sans-serif !important;
+  font-size: clamp(1.75rem, 3vw, 2.75rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  text-transform: lowercase !important;
+  margin: 0 0 1.75rem !important;
+}
+
+.tf-case-study-page .case-content-text p {
+  color: rgba(255, 255, 255, 0.78) !important;
+  opacity: 1 !important;
+  font-size: 1rem !important;
+  line-height: 1.72 !important;
+  margin: 0 0 1.35rem !important;
+}
+
+.tf-case-study-page .case-template-tags-list {
+  margin-top: 2.25rem;
+}
+
+.tf-case-study-page .case-template-tags-label {
+  color: #00e5ff !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+.tf-case-meta-val {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.tf-case-study-page .case-img {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121521;
+  aspect-ratio: 1170 / 640 !important;
+  height: auto !important;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.tf-case-study-page .case-img img,
+.tf-case-study-page .tf-works-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Section 04: Quote / Feedback */
+.tf-case-study-page .case-insights {
+  display: flex;
+  align-items: flex-start !important;
+  gap: 0 !important;
+}
+
+.tf-case-study-page .case-insights-icon.tf-case-quotes-icon {
+  width: clamp(11rem, 20vw, 19rem) !important;
+  height: auto !important;
+  opacity: 0.85;
+  flex: none;
+}
+
+.tf-case-study-page .case-insights-content {
+  margin: 1.5rem 0 0 -2.75rem !important;
+  flex: 1 1 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.tf-case-study-page .feedback_r-text h2 {
+  color: #ffffff !important;
+  font-family: var(--font-sora), Sora, Inter, sans-serif !important;
+  font-size: clamp(1.4rem, 2.3vw, 2.15rem) !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  margin: 0 0 1.75rem !important;
+}
+
+.tf-case-study-page .case-insights-author-img {
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.4);
+}
+
+.tf-case-author-avatar {
+  object-position: center top !important;
+}
+
+.tf-case-study-page .case-insights-author-name {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tf-case-study-page .case-insights-author-role {
+  color: #00e5ff !important;
+  opacity: 0.9 !important;
+}
+
+/* Section 05: Solutions & Tech pills */
+.tf-case-study-page .case-template-tags .cms-tag {
+  background: #141824 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  padding: 0.35rem 0.85rem !important;
+  border-radius: 999px !important;
+}
+
+/* Section 07: Giant Cyan Metrics */
+.tf-case-study-page .case-template-keys-block {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tf-case-study-page .case-template-key-number {
+  color: #00e5ff !important;
+  font-family: var(--font-sora), Sora, Inter, sans-serif !important;
+  font-size: clamp(2.5rem, 4.5vw, 3.75rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.tf-case-study-page .case-template-key-label {
+  color: rgba(255, 255, 255, 0.72) !important;
+  font-size: 0.92rem !important;
+  line-height: 1.48 !important;
+}
+
+/* Section 08: Last words 2-col cyan checkmark grid & side-by-side images */
+.tf-case-study-page .r-text_grid-list ul {
+  margin: 1.5rem 0 1.75rem !important;
+  padding-left: 0 !important;
+}
+
+.tf-case-study-page .r-text_grid-list ul li {
+  position: relative;
+  padding-left: 1.65rem;
+  color: rgba(255, 255, 255, 0.86) !important;
+  opacity: 1 !important;
+  font-size: 0.96rem;
+}
+
+.tf-case-study-page .r-text_grid-list ul li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #00e5ff;
+  font-weight: 700;
+}
+
+.tf-case-study-page .works-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.5rem !important;
+}
+
+.tf-case-study-page .tf-works-frame {
+  border-radius: 1rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+/* Section 09: More Cases 3-col Grid */
+.tf-more-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+@media screen and (max-width: 991px) {
+  .tf-portfolio-page .cases-hero-inner {
+    padding: 7.5rem 1.75rem 15rem !important;
+  }
+
+  .tf-portfolio-page .cases-hero-inner-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1.5rem !important;
+  }
+
+  .tf-case-study-page .case-template-inner,
+  .tf-case-study-page .case-container {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+
+  .tf-case-study-page .case-template-hero-label {
+    position: static !important;
+    display: block;
+    margin-bottom: 0.85rem;
+  }
+
+  .tf-case-study-page .case-insights {
+    flex-direction: column !important;
+    gap: 1rem !important;
+  }
+
+  .tf-case-study-page .case-insights-icon.tf-case-quotes-icon {
+    width: 7.5rem !important;
+  }
+
+  .tf-case-study-page .case-insights-content {
+    margin: 0 !important;
+  }
+
+  .tf-case-study-page .works-list,
+  .tf-more-cases-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tf-case-study-page .case-template-keys-row {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .tf-portfolio-page .cases-hero {
+    height: auto !important;
+    min-height: 36rem !important;
+  }
+
+  .tf-portfolio-page .cases-hero-windows {
+    height: 12rem;
+  }
+
+  .tf-portfolio-page .cases-hero-window {
+    width: clamp(14rem, 56vw, 18rem) !important;
+  }
+
+  .tf-portfolio-page .cases-hero-window.is-center {
+    bottom: -4.2rem !important;
+  }
+
+  .tf-portfolio-page .cases-hero-window.is-left {
+    left: -1rem !important;
+    bottom: -3.4rem !important;
+  }
+
+  .tf-portfolio-page .cases-hero-window.is-right {
+    right: -1rem !important;
+    bottom: -3.2rem !important;
+  }
+}
+
 
 
 

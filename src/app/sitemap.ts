@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { TECHFORBS_BLOG_POSTS } from "@/data/blogPosts";
+import { PORTFOLIO_SHOWCASE_DATA } from "@/data/siteData";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -11,6 +12,7 @@ const CORE_ROUTES: Array<{
 }> = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/portfolio", changeFrequency: "weekly", priority: 0.9 },
   { path: "/blog", changeFrequency: "weekly", priority: 0.8 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.4 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.4 },
@@ -91,8 +93,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const portfolioEntries: MetadataRoute.Sitemap = PORTFOLIO_SHOWCASE_DATA.map((item) => ({
+    url: `${SITE_URL}/portfolio/${item.id}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.75,
+  }));
+
   return [
     ...coreEntries,
+    ...portfolioEntries,
     ...serviceEntries,
     ...technologyEntries,
     ...hireEntries,

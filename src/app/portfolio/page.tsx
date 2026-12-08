@@ -6,11 +6,16 @@ import { readPortfolioShowcase } from "@/lib/portfolioStore";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Client Portfolio | TechForbs",
+  title: "Portfolio & Case Studies | TechForbs",
   description:
-    "Explore flagship digital commerce, healthcare, fintech, and enterprise engineering engagements built by TechForbs.",
+    "Explore flagship digital commerce, healthcare, fintech, and enterprise engineering case studies built by TechForbs.",
   path: "/portfolio",
-  noIndex: true,
+  keywords: [
+    "TechForbs Portfolio",
+    "Shopify Case Studies",
+    "Web Development Portfolio",
+    "Enterprise Case Studies",
+  ],
 });
 
 export default async function PortfolioPage() {

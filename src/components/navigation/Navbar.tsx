@@ -605,7 +605,16 @@ export default function Navbar({ className }: NavbarProps = {}) {
                   </div>
                 </li>
 
-                {/* PORTFOLIO hidden per current release requirements */}
+                {/* PORTFOLIO */}
+                <li className="header__nav-item">
+                  <Link
+                    href="/portfolio"
+                    onClick={closeAll}
+                    className="header__nav-link header__nav-link--inner"
+                  >
+                    Portfolio
+                  </Link>
+                </li>
 
                 {/* COMPANY (Podcast & Career hidden for future release) */}
                 <li

@@ -36,6 +36,66 @@ export default function PortfolioPage() {
 }
 `;
 
+const STATIC_PORTFOLIO_SLUG_PAGE = `import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import PortfolioCaseStudyView from "@/components/portfolio/PortfolioCaseStudyView";
+import { getPortfolioCaseStudy } from "@/data/portfolioCaseStudies";
+import { PORTFOLIO_SHOWCASE_DATA } from "@/data/siteData";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return PORTFOLIO_SHOWCASE_DATA.map((item) => ({ slug: item.id }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const resolved = getPortfolioCaseStudy(slug, PORTFOLIO_SHOWCASE_DATA);
+
+  if (!resolved) {
+    return buildPageMetadata({
+      title: "Case Study Not Found | TechForbs",
+      description: "Explore TechForbs client case studies and digital solutions.",
+      path: "/portfolio",
+    });
+  }
+
+  return buildPageMetadata({
+    title: \`\${resolved.study.brand} Case Study | TechForbs\`,
+    description: resolved.study.aboutHeading,
+    path: \`/portfolio/\${resolved.study.id}\`,
+    keywords: [resolved.study.brand, resolved.study.industry, ...resolved.study.tags],
+    image: resolved.study.heroImage,
+  });
+}
+
+export default async function PortfolioCaseStudyPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const resolved = getPortfolioCaseStudy(slug, PORTFOLIO_SHOWCASE_DATA);
+
+  if (!resolved) {
+    notFound();
+  }
+
+  return (
+    <PortfolioCaseStudyView
+      study={resolved.study}
+      moreCases={resolved.moreCases}
+    />
+  );
+}
+`;
+
 function main() {
   fs.mkdirSync(STAGE_DIR, { recursive: true });
 
@@ -62,12 +122,16 @@ function main() {
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "api"), { recursive: true, force: true });
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "admin"), { recursive: true, force: true });
 
-  // Switch staged /portfolio page to static fallback + runtime Vercel API sync.
+  // Switch staged /portfolio and /portfolio/[slug] pages to static export + runtime Vercel API sync.
   fs.writeFileSync(
     path.join(STAGE_DIR, "src", "app", "portfolio", "page.tsx"),
     STATIC_PORTFOLIO_PAGE,
     "utf8"
   );
+  const slugPagePath = path.join(STAGE_DIR, "src", "app", "portfolio", "[slug]", "page.tsx");
+  if (fs.existsSync(slugPagePath)) {
+    fs.writeFileSync(slugPagePath, STATIC_PORTFOLIO_SLUG_PAGE, "utf8");
+  }
 
   const nmTarget = path.join(ROOT, "node_modules");
   const nmLink = path.join(STAGE_DIR, "node_modules");

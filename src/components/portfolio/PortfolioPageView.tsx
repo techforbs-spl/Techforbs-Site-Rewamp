@@ -1,184 +1,91 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Keyboard, Navigation } from "swiper/modules";
-import type { Swiper as SwiperType } from "swiper";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   PORTFOLIO_SHOWCASE_DATA,
-  type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
-import { buildResponsiveImageProps } from "@/lib/cloudinaryUrl";
-import { useIsClient } from "@/hooks/useIsClient";
 import { cx } from "@/components/types";
 import Navbar from "@/components/navigation/Navbar";
+import PortfolioCard from "@/components/portfolio/PortfolioCard";
+import BrandLogos from "@/components/brand-logos/BrandLogos";
 import CtaBanner from "@/components/cta/CtaBanner";
 import ContactSection from "@/components/contact/ContactSection";
 import Footer from "@/components/footer/Footer";
 import SmoothScroll from "@/components/smooth-scroll/SmoothScroll";
-
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/autoplay";
-
-type FilterValue = "all" | PortfolioShowcaseCategory;
-type ViewMode = "carousel" | "grid";
-
-const CATEGORY_LABELS: ReadonlyArray<{
-  value: PortfolioShowcaseCategory;
-  label: string;
-}> = [
-  { value: "ecommerce", label: "E-Commerce" },
-  { value: "healthcare", label: "HealthTech" },
-  { value: "enterprise", label: "Fintech & SaaS" },
-  { value: "experience", label: "Architecture & Mobility" },
-];
-
-function ShowcaseCard({
-  item,
-  index,
-  isActive,
-  onSelect,
-}: {
-  item: PortfolioShowcaseItem;
-  index: number;
-  isActive: boolean;
-  onSelect: () => void;
-}) {
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
-  const imgFailed = failedImageUrl === item.image;
-  const logoFailed = failedLogoUrl === item.logoSrc;
-  const mainImgProps = buildResponsiveImageProps(item.image, {
-    widths: [480, 768, 960, 1280],
-    defaultWidth: 960,
-    sizes: "(max-width: 767px) 92vw, (max-width: 1199px) 48vw, 580px",
-  });
-  const logoImgProps = buildResponsiveImageProps(item.logoSrc, {
-    widths: [240, 480],
-    defaultWidth: 320,
-    sizes: "180px",
-  });
-
-  return (
-    <article
-      id={`tf-pf-card-${item.id}`}
-      className={cx("tf-pf-card", isActive && "is-active")}
-      onClick={onSelect}
-    >
-      <div className="tf-pf-card__media" style={{ backgroundColor: item.bgColor }}>
-        {!imgFailed ? (
-          <img
-            src={mainImgProps.src}
-            srcSet={mainImgProps.srcSet}
-            sizes={mainImgProps.sizes}
-            alt={item.title}
-            width={1080}
-            height={1080}
-            loading={index < 3 ? "eager" : "lazy"}
-            fetchPriority={index === 0 ? "high" : undefined}
-            decoding="async"
-            onError={() => setFailedImageUrl(item.image)}
-            className="tf-pf-card__img"
-          />
-        ) : (
-          <div className="tf-pf-card__fallback" role="img" aria-label={item.title}>
-            <span>{item.brand}</span>
-          </div>
-        )}
-
-        <div className="tf-pf-card__overlay" />
-
-        <div className="tf-pf-card__top-bar">
-          <div className="tf-pf-card__logo-pill">
-            {!logoFailed ? (
-              <img
-                src={logoImgProps.src}
-                srcSet={logoImgProps.srcSet}
-                sizes={logoImgProps.sizes}
-                alt={item.logoAlt}
-                loading={index < 3 ? "eager" : "lazy"}
-                decoding="async"
-                onError={() => setFailedLogoUrl(item.logoSrc)}
-                className={cx(
-                  "tf-pf-card__logo-img",
-                  item.logoMode === "original" && "is-original"
-                )}
-              />
-            ) : (
-              <span className="tf-pf-card__logo-fallback">{item.brand}</span>
-            )}
-          </div>
-          <span className="tf-pf-card__index-badge">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        </div>
-      </div>
-
-      <div className="tf-pf-card__body">
-        <div className="tf-pf-card__meta">
-          <span className="tf-pf-card__industry">{item.industry}</span>
-          <span className="tf-pf-card__dot" aria-hidden="true" />
-          <span className="tf-pf-card__deliverable">{item.deliverable}</span>
-        </div>
-
-        <h3 className="tf-pf-card__title">{item.title}</h3>
-        <p className="tf-pf-card__desc">{item.description}</p>
-
-        <div className="tf-pf-card__tags" aria-label={`${item.brand} capabilities`}>
-          {item.tags.map((tag) => (
-            <span key={tag} className="cms-tag tf-pf-card__tag">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-    </article>
-  );
-}
 
 export interface PortfolioPageViewProps {
   items?: PortfolioShowcaseItem[];
 }
 
 /**
- * Unlisted `/portfolio` page view featuring an interactive brand logo selector
- * synchronized with a flagship project card carousel and filterable showcase grid.
+ * Portfolio showcase index matching the Che IT Group portfolio reference layout
+ * adapted to TechForbs Obsidian + Blue/Cyan tokens, wired to `/portfolio/[slug]`
+ * case study pages and reusing BrandLogos, PortfolioCard, CtaBanner & ContactSection.
  */
 export default function PortfolioPageView({
   items: initialItems = PORTFOLIO_SHOWCASE_DATA,
 }: PortfolioPageViewProps = {}) {
-  const mounted = useIsClient();
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const ovalPathRef = useRef<SVGPathElement | null>(null);
-  const swiperRef = useRef<SwiperType | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const circlePathRef = useRef<SVGPathElement | null>(null);
+  const starsParallaxRef = useRef<SVGSVGElement | null>(null);
+  const leftWindowRef = useRef<HTMLDivElement | null>(null);
+  const centerWindowRef = useRef<HTMLDivElement | null>(null);
+  const rightWindowRef = useRef<HTMLDivElement | null>(null);
 
   const [items, setItems] = useState<PortfolioShowcaseItem[]>(initialItems);
-  const [filter, setFilter] = useState<FilterValue>("all");
-  const [viewMode, setViewMode] = useState<ViewMode>("carousel");
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [failedSelectorLogos, setFailedSelectorLogos] = useState<Record<string, string>>({});
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const casesSectionRef = useRef<HTMLElement | null>(null);
 
-  const filterOptions = useMemo(
-    () => [
-      { value: "all" as const, label: "All Brands", count: items.length },
-      ...CATEGORY_LABELS.map((cat) => ({
-        value: cat.value,
-        label: cat.label,
-        count: items.filter((entry) => entry.category === cat.value).length,
-      })),
-    ],
+  const ITEMS_PER_PAGE = 6; // 6 cards on page 1 (3 per row x 2 rows), remainder on next page(s)
+
+  const industries = useMemo(
+    () => Array.from(new Set(items.map((i) => i.industry))).sort(),
     [items]
   );
 
-  const filteredItems = useMemo(() => {
-    if (filter === "all") return items;
-    return items.filter((item) => item.category === filter);
-  }, [filter, items]);
+  const capabilities = useMemo(
+    () =>
+      Array.from(new Set(items.flatMap((i) => i.tags))).slice(0, 18),
+    [items]
+  );
 
-  const activeItem = filteredItems[activeSlideIndex] ?? filteredItems[0];
+  const selectedCount = selectedIndustries.length + selectedTags.length;
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const industryOk =
+        selectedIndustries.length === 0 ||
+        selectedIndustries.includes(item.industry);
+      const tagsOk =
+        selectedTags.length === 0 ||
+        selectedTags.some((tag) => item.tags.includes(tag));
+      return industryOk && tagsOk;
+    });
+  }, [items, selectedIndustries, selectedTags]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredItems.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredItems, safePage]);
+
+  const heroWindows = useMemo(() => {
+    const left = "/images/portfolio/details/01-allmax/shot-1-hero.jpg";
+    const center = "/images/portfolio/techforbs-home-hero.jpg";
+    const right = "/images/portfolio/details/03-kilongwan/ui-lookbook.jpg";
+    return { left, center, right };
+  }, []);
+
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
     const remotePortfolioUrl = (process.env.NEXT_PUBLIC_PORTFOLIO_API_URL ?? "").trim();
@@ -201,71 +108,221 @@ export default function PortfolioPageView({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    gsap.registerPlugin(ScrollTrigger);
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
-        if (ovalPathRef.current) gsap.set(ovalPathRef.current, { strokeDashoffset: 0 });
-        return;
+      const path = circlePathRef.current;
+      if (path) {
+        const length = path.getTotalLength ? path.getTotalLength() : 800;
+        if (prefersReducedMotion) {
+          gsap.set(path, { strokeDashoffset: 0 });
+        } else {
+          gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+          gsap.to(path, {
+            strokeDashoffset: 0,
+            duration: 1.15,
+            delay: 0.2,
+            ease: "power2.out",
+          });
+        }
       }
 
-      gsap.fromTo(
-        ".tf-pf-hero-reveal",
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.75, stagger: 0.1, ease: "power2.out" }
-      );
+      if (!prefersReducedMotion) {
+        // Hero entrance reveal
+        gsap.fromTo(
+          [".cases-hero-title-wrap", ".cases-hero-text"],
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.78,
+            stagger: 0.12,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          }
+        );
 
-      if (ovalPathRef.current) {
-        const path = ovalPathRef.current;
-        const length = path.getTotalLength ? path.getTotalLength() : 800;
-        gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-        gsap.to(path, {
-          strokeDashoffset: 0,
-          duration: 1.25,
-          delay: 0.2,
-          ease: "power2.out",
+        gsap.fromTo(
+          ".cases-hero-windows",
+          { y: 40, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            delay: 0.18,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          }
+        );
+
+        // Scroll-triggered reveals for filter bar, cards & lower bands
+        const revealBlocks = [
+          ".portfolio-filter-wrap",
+          ".tf-pf-partners-band .tf-pf-partners-head",
+          ".tf-pf-cta-band .cta-banner",
+        ];
+        revealBlocks.forEach((selector) => {
+          const el = rootRef.current?.querySelector(selector);
+          if (!el) return;
+          gsap.fromTo(
+            el,
+            { y: 26, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 90%",
+                once: true,
+              },
+            }
+          );
         });
+
+        const initialCards = rootRef.current?.querySelectorAll(".tf-cases-grid__cell");
+        if (initialCards && initialCards.length) {
+          gsap.fromTo(
+            initialCards,
+            { y: 32, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: ".cases-grid.on-portfolio",
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        }
+      }
+
+      if (!prefersReducedMotion && heroSectionRef.current) {
+        const scrollCfg = {
+          trigger: heroSectionRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.5,
+        };
+
+        if (leftWindowRef.current) {
+          gsap.fromTo(
+            leftWindowRef.current,
+            { y: "0rem" },
+            { y: "3rem", ease: "none", scrollTrigger: { ...scrollCfg } }
+          );
+        }
+        if (centerWindowRef.current) {
+          gsap.fromTo(
+            centerWindowRef.current,
+            { y: "0rem" },
+            { y: "-6rem", ease: "none", scrollTrigger: { ...scrollCfg } }
+          );
+        }
+        if (rightWindowRef.current) {
+          gsap.fromTo(
+            rightWindowRef.current,
+            { y: "0rem" },
+            { y: "3rem", ease: "none", scrollTrigger: { ...scrollCfg } }
+          );
+        }
       }
     }, rootRef);
 
-    return () => ctx.revert();
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+
+    const heroEl = heroSectionRef.current;
+    const handleHeroMove = (e: MouseEvent) => {
+      if (prefersReducedMotion || !starsParallaxRef.current || !heroEl) return;
+      const rect = heroEl.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      gsap.to(starsParallaxRef.current, {
+        x: -nx * 24,
+        y: -ny * 18,
+        duration: 0.7,
+        ease: "power2.out",
+      });
+    };
+    heroEl?.addEventListener("mousemove", handleHeroMove, { passive: true });
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+      heroEl?.removeEventListener("mousemove", handleHeroMove);
+      ctx.revert();
+    };
   }, []);
 
-  const handleFilterChange = (nextFilter: FilterValue) => {
-    setFilter(nextFilter);
-    setActiveSlideIndex(0);
-    window.requestAnimationFrame(() => {
-      swiperRef.current?.slideTo(0, 450);
-    });
-  };
-
-  const handleBrandSelect = (itemId: string) => {
-    const idxInFiltered = filteredItems.findIndex((entry) => entry.id === itemId);
-    if (idxInFiltered !== -1) {
-      setActiveSlideIndex(idxInFiltered);
-      if (viewMode === "carousel") {
-        swiperRef.current?.slideTo(idxInFiltered, 650);
-      } else {
-        document
-          .getElementById(`tf-pf-card-${itemId}`)
-          ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+  // Re-animate newly revealed cards when switching pages or toggling filters
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
       return;
     }
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = rootRef.current?.querySelectorAll(".tf-cases-grid__cell");
+    if (!cards || !cards.length) return;
+    const tween = gsap.fromTo(
+      cards,
+      { y: 24, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.55,
+        stagger: 0.07,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [safePage, filteredItems]);
 
-    const globalIdx = items.findIndex((entry) => entry.id === itemId);
-    if (globalIdx !== -1) {
-      setFilter("all");
-      setActiveSlideIndex(globalIdx);
-      window.requestAnimationFrame(() => {
-        if (viewMode === "carousel") {
-          swiperRef.current?.slideTo(globalIdx, 650);
-        } else {
-          document
-            .getElementById(`tf-pf-card-${itemId}`)
-            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const toggleIndustry = (value: string) => {
+    setSelectedIndustries((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+    setCurrentPage(1);
+  };
+
+  const toggleTag = (value: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+    );
+    setCurrentPage(1);
+  };
+
+  const clearFilters = () => {
+    setSelectedIndustries([]);
+    setSelectedTags([]);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    const clamped = Math.min(totalPages, Math.max(1, nextPage));
+    if (clamped === safePage) return;
+    setCurrentPage(clamped);
+    const target = casesSectionRef.current;
+    if (target) {
+      const lenis = (
+        window as unknown as {
+          lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void };
         }
-      });
+      ).lenis;
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -80 });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
   };
 
@@ -275,335 +332,405 @@ export default function PortfolioPageView({
         <Navbar />
 
         <main>
-          {/* 01. Editorial Hero */}
-          <section className="tf-pf-hero">
-            <div className="tf-pf-hero__glow" aria-hidden="true" />
-            <div className="container tf-pf-container">
-              <div className="tf-pf-hero__inner">
-                <div className="tf-pf-hero-reveal tf-pf-eyebrow-pill">
-                  <span className="tf-pf-eyebrow-dot" aria-hidden="true" />
-                  <span>CURATED WORK • {items.length} GLOBAL BRANDS</span>
+          {/* 01. Cases Hero matching cheitgroup.com/portfolio */}
+          <section ref={heroSectionRef} className="cases-hero">
+            <div className="cases-hero-gradient" aria-hidden="true" />
+            <div className="cases-hero-inner">
+              {/* Atmospheric Orbital Rings & Floating Particles matching Reference */}
+              <svg
+                className="cases-hero-bg"
+                viewBox="0 0 1440 820"
+                fill="none"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+              >
+                <circle cx="720" cy="760" r="340" stroke="rgba(255,255,255,0.045)" strokeWidth="1" />
+                <circle cx="720" cy="760" r="520" stroke="rgba(0,163,255,0.075)" strokeWidth="1" />
+                <circle cx="720" cy="760" r="700" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
+              </svg>
+
+              <svg
+                ref={starsParallaxRef}
+                className="cases-hero-stars-parallax"
+                viewBox="0 0 1440 820"
+                fill="none"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+              >
+                <polygon points="240,210 247,198 253,212" fill="#00a3ff" fillOpacity="0.85" />
+                <polygon points="878,136 886,124 891,138" fill="#00e5ff" fillOpacity="0.9" />
+                <polygon points="1186,294 1193,282 1198,296" fill="#0077ff" fillOpacity="0.85" />
+                <polygon points="145,595 152,583 158,597" fill="#00e5ff" fillOpacity="0.82" />
+                <line x1="364" y1="168" x2="372" y2="180" stroke="#00a3ff" strokeWidth="1.8" strokeOpacity="0.7" />
+                <line x1="946" y1="252" x2="964" y2="270" stroke="#0077ff" strokeWidth="1.6" strokeOpacity="0.65" />
+                <line x1="1272" y1="458" x2="1288" y2="464" stroke="#00e5ff" strokeWidth="1.6" strokeOpacity="0.7" />
+                <circle cx="515" cy="128" r="2.2" fill="#00e5ff" fillOpacity="0.65" />
+                <circle cx="1090" cy="186" r="2.5" fill="#0077ff" fillOpacity="0.75" />
+                <circle cx="290" cy="435" r="2" fill="#ffffff" fillOpacity="0.35" />
+                <circle cx="1325" cy="210" r="2" fill="#00e5ff" fillOpacity="0.55" />
+              </svg>
+
+              <div className="cases-hero-inner-row">
+                <div className="cases-hero-title-wrap">
+                  <h1 className="cases-hero-title">
+                    <span
+                      className="tf-pf-hero__circled"
+                      style={{
+                        position: "relative",
+                        display: "inline-block",
+                        zIndex: 2,
+                      }}
+                    >
+                      successful
+                      <span
+                        className="title-circle service-hero_circle tf-pf-hero__oval"
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          left: "50%",
+                          top: "54%",
+                          transform: "translate(-50%, -50%)",
+                          width: "calc(100% + 1.85rem)",
+                          height: "calc(100% + 1.15rem)",
+                          zIndex: 3,
+                          opacity: 1,
+                          display: "block",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        <svg
+                          width="100%"
+                          height="100%"
+                          viewBox="0 0 453 89"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          preserveAspectRatio="none"
+                          style={{ width: "100%", height: "100%", display: "block" }}
+                        >
+                          <path
+                            ref={circlePathRef}
+                            d="M316.771 87C405.472 79.7966 451 58.571 451 43.7797C451 20.7054 350.488 2 226.5 2C102.512 2 2.00001 20.7054 2.00001 43.7797C2.00001 66.8539 102.512 85.5593 226.5 85.5593C268.367 85.5593 324.621 81.9576 362.299 71.8729"
+                            stroke="#00e5ff"
+                            strokeWidth="3.2"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </span>
+                    </span>{" "}
+                    projects for great companies we work with
+                  </h1>
                 </div>
 
-                <h1 className="tf-pf-hero-reveal tf-pf-hero__title">
-                  Digital work crafted for{" "}
-                  <span className="portfolio-circle-wrap tf-pf-hero__circled">
-                    flagship
-                    <span className="title-circle tf-pf-hero__oval" aria-hidden="true">
-                      <svg
-                        width="100%"
-                        height="100%"
-                        viewBox="0 0 453 89"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        preserveAspectRatio="none"
-                      >
-                        <path
-                          ref={ovalPathRef}
-                          d="M316.771 87C405.472 79.7966 451 58.571 451 43.7797C451 20.7054 350.488 2 226.5 2C102.512 2 2.00001 20.7054 2.00001 43.7797C2.00001 66.8539 102.512 85.5593 226.5 85.5593C268.367 85.5593 324.621 81.9576 362.299 71.8729"
-                          stroke="#00e5ff"
-                          strokeWidth="3.2"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                    </span>
-                  </span>{" "}
-                  brands worldwide
-                </h1>
-
-                <p className="tf-pf-hero-reveal tf-pf-hero__subtitle">
-                  Explore how TechForbs engineers high-converting Shopify Plus storefronts, clinical
-                  commerce experiences, open-finance ecosystems, and bespoke web applications across
-                  ten global partners.
+                <p className="cases-hero-text">
+                  Every month we release unique and remarkable digital products, each scaling fast
+                  and contributing to its industry. Explore prominent examples of client success from
+                  our engineering teams around the world.
                 </p>
+              </div>
 
-                <div className="tf-pf-hero-reveal tf-pf-stats-strip">
-                  <div className="tf-pf-stat">
-                    <span className="tf-pf-stat__num">{items.length}</span>
-                    <span className="tf-pf-stat__label">Featured Brand Partners</span>
+              {/* Layered Overlapping Browser Showcase Windows */}
+              <div className="cases-hero-windows" aria-hidden="true">
+                <div className="cases-hero-window is-left">
+                  <div ref={leftWindowRef} className="tf-browser-mockup">
+                    <div className="tf-browser-mockup__tab">
+                      <span />
+                    </div>
+                    <div className="tf-browser-mockup__bar">
+                      <span />
+                      <span />
+                      <span />
+                      <div className="tf-browser-mockup__url-pill" />
+                    </div>
+                    <img
+                      src={heroWindows.left}
+                      loading="eager"
+                      alt=""
+                      className="cases-hero-window-img is-left"
+                    />
                   </div>
-                  <div className="tf-pf-stat">
-                    <span className="tf-pf-stat__num">5+</span>
-                    <span className="tf-pf-stat__label">Global Delivery Markets</span>
+                </div>
+
+                <div className="cases-hero-window is-center">
+                  <div ref={centerWindowRef} className="tf-browser-mockup">
+                    <div className="tf-browser-mockup__tab">
+                      <span />
+                    </div>
+                    <div className="tf-browser-mockup__bar">
+                      <span />
+                      <span />
+                      <span />
+                      <div className="tf-browser-mockup__url-pill" />
+                    </div>
+                    <img
+                      src={heroWindows.center}
+                      loading="eager"
+                      alt=""
+                      className="cases-hero-window-img is-center"
+                    />
                   </div>
-                  <div className="tf-pf-stat">
-                    <span className="tf-pf-stat__num">360°</span>
-                    <span className="tf-pf-stat__label">Strategy, UI/UX &amp; Engineering</span>
+                </div>
+
+                <div className="cases-hero-window is-right">
+                  <div ref={rightWindowRef} className="tf-browser-mockup">
+                    <div className="tf-browser-mockup__tab">
+                      <span />
+                    </div>
+                    <div className="tf-browser-mockup__bar">
+                      <span />
+                      <span />
+                      <span />
+                      <div className="tf-browser-mockup__url-pill" />
+                    </div>
+                    <img
+                      src={heroWindows.right}
+                      loading="eager"
+                      alt=""
+                      className="cases-hero-window-img is-right"
+                    />
                   </div>
                 </div>
               </div>
             </div>
+
+            <svg
+              className="tf-cases-hero-decor"
+              viewBox="0 0 360 120"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="1"
+                y="1"
+                width="358"
+                height="118"
+                rx="38"
+                stroke="rgba(0, 163, 255, 0.22)"
+                strokeWidth="1.2"
+              />
+            </svg>
           </section>
 
-          {/* 02. Interactive 10-Brand Logo Strip + Synchronized Card Carousel */}
-          <section className="tf-pf-showcase" aria-label="10-Brand Portfolio Showcase">
-            <div className="container tf-pf-container">
-              <div className="tf-pf-section-head">
-                <div>
-                  <div className="section-label text-uppercase">
-                    ALL {items.length} BRAND PARTNERS
-                  </div>
-                  <h2 className="tf-pf-section-title">Select a brand to inspect the showcase</h2>
-                </div>
-
-                <div className="tf-pf-view-controls">
-                  <div className="tf-pf-view-toggle" role="group" aria-label="Layout view mode">
+          {/* 02. Filterable 3x3 Case Study Grid + Pagination matching cheitgroup.com/portfolio */}
+          <section ref={casesSectionRef} className="section-cases">
+            <div className="container">
+              <div className="portfolio_filter">
+                <div className="portfolio-filter-wrap">
+                  <div className="portfolio-filter-wrapper">
                     <button
                       type="button"
-                      className={cx("tf-pf-toggle-btn", viewMode === "carousel" && "is-active")}
-                      onClick={() => setViewMode("carousel")}
+                      onClick={() => setFilterOpen((prev) => !prev)}
+                      aria-expanded={filterOpen}
+                      className="filters_filters-button"
                     >
-                      Carousel
-                    </button>
-                    <button
-                      type="button"
-                      className={cx("tf-pf-toggle-btn", viewMode === "grid" && "is-active")}
-                      onClick={() => setViewMode("grid")}
-                    >
-                      Grid ({items.length})
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Brand Logo Cards Selector Grid */}
-              <div
-                className="tf-pf-logos-grid"
-                role="tablist"
-                aria-label="Brand partners selector"
-              >
-                {items.map((item, globalIdx) => {
-                  const isSelected = activeItem?.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      aria-label={`Jump to ${item.brand}`}
-                      className={cx("tf-pf-logo-card", isSelected && "is-active")}
-                      onClick={() => handleBrandSelect(item.id)}
-                    >
-                      <span className="tf-pf-logo-card__num">
-                        {String(globalIdx + 1).padStart(2, "0")}
+                      <span className="filters_filter-button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+                          <path d="M3 5h14M6 10h8M8 15h4" strokeLinecap="round" />
+                        </svg>
                       </span>
-                      <div className="tf-pf-logo-card__img-wrap">
-                        {failedSelectorLogos[item.id] !== item.logoSrc ? (
-                          (() => {
-                            const thumbProps = buildResponsiveImageProps(item.logoSrc, {
-                              widths: [200, 400],
-                              defaultWidth: 280,
-                              sizes: "140px",
-                            });
-                            return (
-                              <img
-                                src={thumbProps.src}
-                                srcSet={thumbProps.srcSet}
-                                sizes={thumbProps.sizes}
-                                alt={item.logoAlt}
-                                loading={globalIdx < 5 ? "eager" : "lazy"}
-                                decoding="async"
-                                onError={() =>
-                                  setFailedSelectorLogos((prev) => ({
-                                    ...prev,
-                                    [item.id]: item.logoSrc,
-                                  }))
-                                }
-                                className={cx(
-                                  "tf-pf-logo-card__img",
-                                  item.logoMode === "original" && "is-original"
-                                )}
-                              />
-                            );
-                          })()
-                        ) : (
-                          <span className="tf-pf-card__logo-fallback">{item.brand}</span>
+                      <span>Filter by ({selectedCount})</span>
+                      <span
+                        className={cx(
+                          "filters_filter-button-arrow",
+                          filterOpen && "is-rotated"
                         )}
-                      </div>
-                      <span className="tf-pf-logo-card__industry">{item.industry}</span>
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+                          <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
                     </button>
-                  );
-                })}
-              </div>
+                  </div>
 
-              {/* Filter Chips & Carousel Transport Controls */}
-              <div className="tf-pf-toolbar">
-                <div className="tf-pf-filters" role="group" aria-label="Filter by industry">
-                  {filterOptions.map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      className={cx("tf-pf-filter-chip", filter === opt.value && "is-active")}
-                      onClick={() => handleFilterChange(opt.value)}
-                    >
-                      <span>{opt.label}</span>
-                      <span className="tf-pf-filter-count">{opt.count}</span>
+                  {selectedCount > 0 && (
+                    <button type="button" onClick={clearFilters} className="filters_clear">
+                      <span>Clear ({selectedCount})</span>
                     </button>
-                  ))}
+                  )}
                 </div>
 
-                {viewMode === "carousel" && (
-                  <div className="tf-pf-transport">
-                    <span className="tf-pf-counter" aria-live="polite">
-                      <strong>{String(activeSlideIndex + 1).padStart(2, "0")}</strong> /{" "}
-                      {String(filteredItems.length).padStart(2, "0")}
-                    </span>
-                    <div className="tf-pf-arrows">
-                      <button
-                        type="button"
-                        aria-label="Previous brand showcase"
-                        className="button button_slider is-prev tf-pf-arrow-btn"
-                        onClick={() => swiperRef.current?.slidePrev()}
-                      >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                          <path
-                            d="M19 12H5M5 12L12 19M5 12L12 5"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                <div className="divider-horizontal" />
+
+                {filterOpen && (
+                  <div className="filters_filters-wrapper tf-filters-open">
+                    <div className="filters_options">
+                      <button type="button" onClick={clearFilters} className="filters_clear">
+                        <span>Clear</span>
                       </button>
-                      <button
-                        type="button"
-                        aria-label="Next brand showcase"
-                        className="button button_slider is-next tf-pf-arrow-btn"
-                        onClick={() => swiperRef.current?.slideNext()}
-                      >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                          <path
-                            d="M5 12H19M19 12L12 5M19 12L12 19"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
+                      <div className="filter-selected-count">
+                        {selectedCount} Selected • Showing {filteredItems.length} of {items.length}
+                      </div>
+                    </div>
+
+                    <div className="filters_filter-group-list">
+                      <div className="filters_filter-group">
+                        <div className="filters_list">
+                          <div className="filters_item">
+                            <div className="filters_item-text-wrapper">
+                              <div className="filter_subtitle">Industry</div>
+                            </div>
+                            <div className="filter_radio-flex">
+                              {industries.map((ind) => {
+                                const active = selectedIndustries.includes(ind);
+                                return (
+                                  <button
+                                    key={ind}
+                                    type="button"
+                                    onClick={() => toggleIndustry(ind)}
+                                    className={cx(
+                                      "filter_radio-item",
+                                      active && "is-list-active"
+                                    )}
+                                  >
+                                    <span className="filter_radio-item-text">{ind}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="filters_item">
+                            <div className="filters_item-text-wrapper">
+                              <div className="filter_subtitle">Capabilities &amp; Stack</div>
+                            </div>
+                            <div className="filter_radio-flex">
+                              {capabilities.map((tag) => {
+                                const active = selectedTags.includes(tag);
+                                return (
+                                  <button
+                                    key={tag}
+                                    type="button"
+                                    onClick={() => toggleTag(tag)}
+                                    className={cx(
+                                      "filter_radio-item",
+                                      active && "is-list-active"
+                                    )}
+                                  >
+                                    <span className="filter_radio-item-text">{tag}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
-              </div>
 
-              {/* Main Card Carousel or Full Card Grid */}
-              {filteredItems.length === 0 ? (
-                <div className="tf-pf-empty">
-                  <p>No projects currently in this category.</p>
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() => handleFilterChange("all")}
-                  >
-                    Show All Brands
-                  </button>
-                </div>
-              ) : viewMode === "carousel" ? (
-                <div className="tf-pf-carousel-shell">
-                  {mounted ? (
-                    <Swiper
-                      key={filter}
-                      modules={[Navigation, Autoplay, Keyboard]}
-                      onSwiper={(swiper) => {
-                        swiperRef.current = swiper;
-                      }}
-                      onSlideChange={(swiper) => {
-                        setActiveSlideIndex(swiper.realIndex ?? swiper.activeIndex ?? 0);
-                      }}
-                      rewind={true}
-                      speed={700}
-                      grabCursor={true}
-                      keyboard={{ enabled: true }}
-                      autoplay={{
-                        delay: 4200,
-                        disableOnInteraction: false,
-                        pauseOnMouseEnter: true,
-                      }}
-                      slidesPerView={1.08}
-                      spaceBetween={18}
-                      breakpoints={{
-                        640: { slidesPerView: 1.45, spaceBetween: 22 },
-                        992: { slidesPerView: 2.05, spaceBetween: 26 },
-                        1280: { slidesPerView: 2.35, spaceBetween: 28 },
-                      }}
-                      className="tf-pf-swiper"
-                    >
-                      {filteredItems.map((item, idx) => (
-                        <SwiperSlide key={item.id} className="tf-pf-slide">
-                          <ShowcaseCard
-                            item={item}
-                            index={items.findIndex((p) => p.id === item.id)}
-                            isActive={idx === activeSlideIndex}
-                            onSelect={() => {
-                              setActiveSlideIndex(idx);
-                              swiperRef.current?.slideTo(idx, 600);
-                            }}
-                          />
-                        </SwiperSlide>
-                      ))}
-                    </Swiper>
-                  ) : (
-                    <div className="tf-pf-grid">
-                      {filteredItems.slice(0, 3).map((item, idx) => (
-                        <ShowcaseCard
-                          key={item.id}
-                          item={item}
-                          index={idx}
-                          isActive={idx === 0}
-                          onSelect={() => {}}
-                        />
+                {paginatedItems.length > 0 ? (
+                  <>
+                    <div className="cases-grid on-portfolio w-dyn-items">
+                      {paginatedItems.map((item) => (
+                        <div key={item.id} className="tf-cases-grid__cell">
+                          <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
+                        </div>
                       ))}
                     </div>
-                  )}
 
-                  {/* Interactive Carousel Progress Dots */}
-                  <div className="tf-pf-dots" role="tablist" aria-label="Slide pagination">
-                    {filteredItems.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={idx === activeSlideIndex}
-                        aria-label={`Show slide ${idx + 1}: ${item.brand}`}
-                        className={cx("tf-pf-dot-pill", idx === activeSlideIndex && "is-active")}
-                        onClick={() => {
-                          setActiveSlideIndex(idx);
-                          swiperRef.current?.slideTo(idx, 650);
-                        }}
-                      />
-                    ))}
+                    {totalPages > 1 && (
+                      <nav
+                        role="navigation"
+                        aria-label="Portfolio pagination"
+                        className="w-pagination-wrapper blog-pagination is-portfolio"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handlePageChange(safePage - 1)}
+                          disabled={safePage <= 1}
+                          className={cx(
+                            "w-pagination-previous button button_pagination is_prev",
+                            safePage <= 1 && "is-list-pagination-disabled"
+                          )}
+                        >
+                          <span className="button-icon w-embed" aria-hidden="true">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+                              <path d="M10 4L6 8l4 4" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                          <span>Previous</span>
+                        </button>
+
+                        <div className="blog-pagination-pages">
+                          {Array.from({ length: totalPages }, (_, idx) => {
+                            const pageNum = idx + 1;
+                            const isCurrent = pageNum === safePage;
+                            return (
+                              <button
+                                key={pageNum}
+                                type="button"
+                                onClick={() => handlePageChange(pageNum)}
+                                aria-current={isCurrent ? "page" : undefined}
+                                className={cx(
+                                  "blog-pagination-page",
+                                  isCurrent && "w--current"
+                                )}
+                              >
+                                {pageNum}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handlePageChange(safePage + 1)}
+                          disabled={safePage >= totalPages}
+                          className={cx(
+                            "w-pagination-next button button_pagination is_next",
+                            safePage >= totalPages && "is-list-pagination-disabled"
+                          )}
+                        >
+                          <span>Next</span>
+                          <span className="button-icon w-embed" aria-hidden="true">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+                              <path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </span>
+                        </button>
+                      </nav>
+                    )}
+                  </>
+                ) : (
+                  <div className="tf-cases-empty">
+                    <p>No case studies match the selected filters.</p>
+                    <button type="button" onClick={clearFilters} className="filters_clear">
+                      Reset filters
+                    </button>
                   </div>
-                </div>
-              ) : (
-                <div className="tf-pf-grid">
-                  {filteredItems.map((item, idx) => (
-                    <ShowcaseCard
-                      key={item.id}
-                      item={item}
-                      index={items.findIndex((p) => p.id === item.id)}
-                      isActive={activeItem?.id === item.id}
-                      onSelect={() => setActiveSlideIndex(idx)}
-                    />
-                  ))}
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </section>
 
-          {/* 03. Shared Conversion Banner & Contact */}
-          <div className="container tf-pf-cta-wrap">
-            <CtaBanner
-              titlePrefix="Ready to build your next"
-              titleAccent="flagship"
-              title="digital experience?"
-              ctaLabel="Start a project"
-              ctaHref="#contact-section"
-            />
+          {/* 03. Partner / Trusted Brand Grid (Reusing existing BrandLogos component) */}
+          <div className="tf-pf-partners-band">
+            <div className="container">
+              <div className="tf-pf-partners-head">
+                <div className="body-smaller text-uppercase section-label">TRUSTED PARTNERS</div>
+              </div>
+            </div>
+            <BrandLogos className="is-portfolio" />
           </div>
 
-          <ContactSection fieldIdPrefix="portfolio-contact" />
+          {/* 04. Existing CtaBanner Component */}
+          <div className="tech-main tf-pf-cta-band">
+            <div className="tech-main-inner-wider">
+              <CtaBanner
+                titlePrefix="Let's talk about your"
+                titleAccent="goals"
+                title="and the best way to achieve them"
+                ctaLabel="Contact"
+                ctaHref="#contact-section"
+              />
+            </div>
+          </div>
+
+          {/* 05. Existing ContactSection Component */}
+          <ContactSection />
         </main>
 
+        {/* 06. Existing Footer Component */}
         <Footer />
       </div>
     </SmoothScroll>

@@ -48,6 +48,11 @@ export default function Footer({ className }: FooterProps = {}) {
                 <div className="footer__nav">
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
+                      <Link href="/portfolio" className="footer__nav-link">
+                        Portfolio
+                      </Link>
+                    </li>
+                    <li className="footer__nav-item">
                       <Link href="/services/dedicated-team" className="footer__nav-link">
                         Dedicated teams
                       </Link>
