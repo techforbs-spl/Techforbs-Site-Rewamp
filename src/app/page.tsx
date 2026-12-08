@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   Navbar,
   HeroSection,
@@ -8,10 +9,26 @@ import {
   PortfolioSection,
   TestimonialsSection,
   TeamSection,
+  FaqSection,
   ContactSection,
   Footer,
   SmoothScroll,
 } from "@/components";
+import { buildPageMetadata, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
+  path: "/",
+  keywords: [
+    "TechForbs",
+    "Shopify Experts",
+    "Enterprise Web Development",
+    "Custom Software Development",
+    "WordPress Development Agency",
+    "AI Automation",
+  ],
+});
 
 export default function HomePage() {
   return (
@@ -34,11 +51,11 @@ export default function HomePage() {
           {/* 4. Our Customers (Change 09) */}
           <CustomersSection />
 
-          {/* 5. What We Do / Solutions */}
-          <SolutionsSection />
-
-          {/* 6. Portfolio (Change 10A, 10B) */}
-          <PortfolioSection />
+          {/* 5 & 6. Pinned What We Do + Portfolio Stage (no dead void between sections) */}
+          <div id="solutions-portfolio-stage">
+            <SolutionsSection />
+            <PortfolioSection />
+          </div>
 
           {/* 7. Testimonials */}
           <TestimonialsSection />
@@ -46,7 +63,10 @@ export default function HomePage() {
           {/* 8. Our Team */}
           <TeamSection />
 
-          {/* 9. Contact Section */}
+          {/* 9. Frequently Asked Questions (FAQ) */}
+          <FaqSection />
+
+          {/* 10. Contact Section */}
           <ContactSection />
         </main>
 

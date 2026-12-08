@@ -48,6 +48,8 @@ export default function PortfolioSection({
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {
+      const stageEl = sectionRef.current?.closest("#solutions-portfolio-stage") ?? undefined;
+
       // 1. Animate Cyan Oval stroke drawing around "pixel perfect"
       const path = circlePathRef.current;
       if (path) {
@@ -59,7 +61,8 @@ export default function PortfolioSection({
 
           ScrollTrigger.create({
             trigger: sectionRef.current,
-            start: "top 70%",
+            pinnedContainer: stageEl,
+            start: "top 68%",
             once: true,
             onEnter: () => {
               gsap.to(path, {
@@ -85,15 +88,16 @@ export default function PortfolioSection({
           } else {
             gsap.fromTo(
               cards,
-              { yPercent: 30, opacity: 0 },
+              { yPercent: 12, opacity: 0 },
               {
                 yPercent: 0,
                 opacity: 1,
-                stagger: 0.12,
-                duration: 1.1,
+                stagger: 0.1,
+                duration: 0.75,
                 ease: "power3.out",
                 scrollTrigger: {
                   trigger: ".portfolio__bottom-container",
+                  pinnedContainer: stageEl,
                   start: "top 78%",
                   once: true,
                 },
@@ -188,13 +192,15 @@ export default function PortfolioSection({
                 onBeforeInit={(swiper) => {
                   swiperRef.current = swiper;
                   if (typeof window !== "undefined") {
-                    (window as any).__portfolioSwiper = swiper;
+                    (window as unknown as { __portfolioSwiper?: SwiperType }).__portfolioSwiper =
+                      swiper;
                   }
                 }}
                 onSwiper={(swiper) => {
                   swiperRef.current = swiper;
                   if (typeof window !== "undefined") {
-                    (window as any).__portfolioSwiper = swiper;
+                    (window as unknown as { __portfolioSwiper?: SwiperType }).__portfolioSwiper =
+                      swiper;
                   }
                 }}
                 loop={true}
@@ -215,7 +221,7 @@ export default function PortfolioSection({
               >
                 {items.map((item) => (
                   <SwiperSlide key={item.id} className="swiper-slide w-dyn-item">
-                    <PortfolioCard item={item} href={`#${id}`} />
+                    <PortfolioCard item={item} />
                   </SwiperSlide>
                 ))}
               </Swiper>

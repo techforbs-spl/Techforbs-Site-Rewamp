@@ -9,67 +9,139 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+function scrollElementIntoView(el: HTMLElement, lenis?: Lenis | null, immediate = false) {
+  const stage = document.getElementById("solutions-portfolio-stage");
+  const pinSt = ScrollTrigger.getById("solutions-pin");
+  if (stage && pinSt && el !== stage && stage.contains(el) && el.id !== "solutions-section") {
+    const offsetInsideStage = el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const targetY = pinSt.end + offsetInsideStage - 70;
+    if (lenis) {
+      lenis.scrollTo(targetY, { immediate });
+    } else {
+      window.scrollTo({ top: targetY, behavior: immediate ? "auto" : "smooth" });
+    }
+    return;
+  }
+  if (lenis) {
+    lenis.scrollTo(el, { offset: -70, immediate });
+  } else {
+    el.scrollIntoView({ behavior: immediate ? "auto" : "smooth" });
+  }
+}
+
+/** Smoothly scroll to an in-page section or return to "/" without appending a #hash to the URL. */
+export function navigateToSection(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  hashHref: string,
+  routerPush: (path: string) => void,
+  afterAction?: () => void
+) {
+  afterAction?.();
+  if (!hashHref.startsWith("#")) return;
+  e.preventDefault();
+  const targetId = hashHref.slice(1);
+  const el = document.getElementById(targetId);
+  if (el) {
+    const lenis = (window as unknown as { lenis?: Lenis }).lenis ?? null;
+    scrollElementIntoView(el, lenis);
+  } else {
+    window.sessionStorage.setItem("scrollTarget", targetId);
+    routerPush("/");
+  }
+}
+
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
+    let lenis: Lenis | null = null;
+    let reqId: number | null = null;
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 2,
+      });
 
-    if (typeof window !== "undefined") {
-      (window as unknown as { lenis: typeof lenis }).lenis = lenis;
+      (window as unknown as { lenis: Lenis }).lenis = lenis;
+
+      // Synchronize Lenis scroll position with GSAP ScrollTrigger
+      lenis.on("scroll", () => {
+        ScrollTrigger.update();
+      });
+
+      const instance = lenis;
+      function raf(time: number) {
+        instance.raf(time);
+        reqId = requestAnimationFrame(raf);
+      }
+      reqId = requestAnimationFrame(raf);
     }
 
-    // Synchronize Lenis scroll position with GSAP ScrollTrigger
-    lenis.on("scroll", () => {
-      ScrollTrigger.update();
-    });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const reqId = requestAnimationFrame(raf);
+    const scrollToElement = (el: Element, immediate = false) => {
+      scrollElementIntoView(el as HTMLElement, lenis, immediate || prefersReducedMotion);
+    };
 
     // Support query param for programmatic QA scroll testing
-    if (typeof window !== "undefined") {
-      const searchParams = new URLSearchParams(window.location.search);
-      const scrollY = searchParams.get("scrollY");
-      if (scrollY) {
-        setTimeout(() => {
-          lenis.scrollTo(parseInt(scrollY, 10), { immediate: true });
-        }, 150);
-      }
+    const searchParams = new URLSearchParams(window.location.search);
+    const scrollY = searchParams.get("scrollY");
+    if (scrollY && lenis) {
+      setTimeout(() => {
+        lenis?.scrollTo(parseInt(scrollY, 10), { immediate: true });
+      }, 150);
     }
 
-    // Anchor click handler for smooth scrolling
+    // Handle cross-page section scroll without leaving a #hash in the URL bar
+    const pendingTarget = window.sessionStorage.getItem("scrollTarget");
+    if (pendingTarget) {
+      window.sessionStorage.removeItem("scrollTarget");
+      setTimeout(() => {
+        const el = document.getElementById(pendingTarget);
+        if (el) scrollToElement(el);
+      }, 250);
+    } else if (window.location.hash && window.location.hash.length > 1) {
+      const hashTarget = window.location.hash.slice(1);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setTimeout(() => {
+        const el = document.getElementById(hashTarget);
+        if (el) scrollToElement(el);
+      }, 200);
+    }
+
+    // Capture-phase anchor click handler for smooth scrolling without mutating URL hash
     const handleAnchorClick = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest("a");
       if (!target) return;
       const href = target.getAttribute("href");
-      if (href && href.startsWith("#") && href.length > 1) {
-        const el = document.querySelector(href);
+      if (!href) return;
+
+      const hashIndex = href.indexOf("#");
+      if (hashIndex === -1) return;
+
+      const pathPart = href.slice(0, hashIndex);
+      const hashPart = href.slice(hashIndex);
+      if (hashPart.length <= 1) return;
+
+      if (pathPart === "" || pathPart === window.location.pathname) {
+        const el = document.querySelector(hashPart);
         if (el) {
           e.preventDefault();
-          lenis.scrollTo(el as HTMLElement, { offset: -70 });
+          e.stopPropagation();
+          scrollToElement(el);
         }
       }
     };
 
-    document.addEventListener("click", handleAnchorClick);
+    document.addEventListener("click", handleAnchorClick, true);
 
     return () => {
-      cancelAnimationFrame(reqId);
-      document.removeEventListener("click", handleAnchorClick);
-      lenis.destroy();
+      if (reqId !== null) cancelAnimationFrame(reqId);
+      document.removeEventListener("click", handleAnchorClick, true);
+      lenis?.destroy();
     };
   }, []);
 

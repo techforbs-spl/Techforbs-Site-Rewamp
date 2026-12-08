@@ -48,29 +48,24 @@ export default function Footer({ className }: FooterProps = {}) {
                 <div className="footer__nav">
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
-                      <Link href="#portfolio-section" className="footer__nav-link">
-                        Portfolio
+                      <Link href="/services/dedicated-team" className="footer__nav-link">
+                        Dedicated teams
                       </Link>
                     </li>
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
-                        Dedicated teams
+                      <Link href="/services/web-design" className="footer__nav-link">
+                        Web design
                       </Link>
                     </li>
                   </ul>
                   <ul role="list" className="footer__nav-list">
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
-                        Web design
-                      </Link>
-                    </li>
-                    <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
+                      <Link href="/services/web-development" className="footer__nav-link">
                         Web development
                       </Link>
                     </li>
                     <li className="footer__nav-item">
-                      <Link href="#solutions-section" className="footer__nav-link">
+                      <Link href="/services/ai-automation" className="footer__nav-link">
                         AI &amp; automation
                       </Link>
                     </li>
@@ -139,10 +134,10 @@ export default function Footer({ className }: FooterProps = {}) {
                   </div>
                 </div>
                 <div className="footer__bottom-links">
-                  <Link href="#contact-section" className="footer__bottom-link">
+                  <Link href="/privacy" className="footer__bottom-link">
                     Privacy
                   </Link>
-                  <Link href="#contact-section" className="footer__bottom-link">
+                  <Link href="/terms" className="footer__bottom-link">
                     Terms of use
                   </Link>
                 </div>

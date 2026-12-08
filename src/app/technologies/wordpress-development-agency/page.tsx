@@ -8,11 +8,14 @@ import {
   SmoothScroll,
   TechClientInteractions,
 } from "@/components";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Custom WordPress Development | Scalable & Fast Websites - TechForbs",
-  description: "Enterprise WordPress engineering, custom theme architecture, headless setups, and high-performance development by TechForbs.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Custom WordPress Development | Fast & Scalable | TechForbs",
+  description:
+    "Enterprise WordPress engineering, custom theme architecture, headless setups, and high-performance development by TechForbs.",
+  path: "/technologies/wordpress-development-agency",
+});
 
 export default function TechPage() {
   return (
@@ -93,9 +96,6 @@ export default function TechPage() {
                             <div itemType="https://schema.org/ItemList" itemScope={true} role="list" className="swiper-wrapper w-dyn-items">
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/brotherfilm" className="case-item_link w-inline-block">
-                                            <div className="hidden">Brother Film Co: where creativity meets code</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f3221c" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf21e1791d368d24bcbe49_brothers-case.jpg" width="745" height="618" alt="Brother Film homepage screenshot, portfolio project for a creative production company" itemProp="image" loading="lazy"
                                             /></div>
@@ -136,9 +136,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/nettavisen" className="case-item_link w-inline-block">
-                                            <div className="hidden">Nettavisen &amp; TechForbs: 8 years of digital innovation</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#7d5ce9" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf2a9ba3044b5d1612851b_brothers-case.jpg" width="745" height="618" alt="Online newspaper, portfolio project with financial comparison tools on custom WordPress" itemProp="image" loading="lazy"
                                             /></div>
@@ -179,9 +176,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/bc-hero-business-center" className="case-item_link w-inline-block">
-                                            <div className="hidden">BC hero: building tomorrow&#x27;s workspace today</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#c6a581" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/68c9321c39ac726edffc1217_Card%20Cover.webp" width="745" height="618" alt="BC Hero homepage screenshot, portfolio project"
                                                 itemProp="image" loading="lazy"
@@ -223,9 +217,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/havas" className="case-item_link w-inline-block">
-                                            <div className="hidden">elevating Meaningful Brands (Havas) with advanced web development</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#ec000e" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ebaf4f060e71cf7fd41ac3_4.jpg" width="745" height="618" alt="Havas (Meaningful Brands) homepage screenshot, portfolio project for a market research report site" itemProp="image" loading="lazy"
                                             /></div>
@@ -263,9 +254,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/marketing-agency" className="case-item_link w-inline-block">
-                                            <div className="hidden">innovative web development for a marketing agency: creative and technical masterpiece</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f8c3d9" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ea422dbdd9a4cda0fb7ee5_7.jpg" width="745" height="618" alt="Creative agency homepage screenshot with a fried egg visual and design, content, digital service tags" itemProp="image" loading="lazy"
                                             /></div>
@@ -306,9 +294,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/roken" className="case-item_link w-inline-block">
-                                            <div className="hidden">Rocken.jobs portal &amp; CRM development from scratch</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#4893f4" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/69cf8099fd61ff0874db3173_(745x618)%20(1).webp" width="745" height="618" alt="Rocken homepage screenshot, portfolio project for a Swiss job matching platform" itemProp="image" loading="lazy"
                                             /></div>

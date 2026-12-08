@@ -36,16 +36,16 @@ export default function BrandLogos({
       if (items && items.length) {
         gsap.fromTo(
           items,
-          { y: 25, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            stagger: 0.06,
-            duration: 0.85,
+            stagger: 0.04,
+            duration: 0.55,
             ease: "power2.out",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 80%",
+              start: "top 98%",
               once: true,
             },
           }

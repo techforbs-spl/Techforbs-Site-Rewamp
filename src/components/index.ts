@@ -46,11 +46,18 @@ export type { PortfolioCardProps } from "./portfolio/PortfolioCard";
 export { default as PortfolioCases } from "./portfolio/PortfolioCases";
 export type { PortfolioCasesProps } from "./portfolio/PortfolioCases";
 
+export { default as PortfolioPageView } from "./portfolio/PortfolioPageView";
+
+export { default as AdminPortfolioView } from "./admin/AdminPortfolioView";
+
 export { default as TestimonialsSection } from "./testimonials/TestimonialsSection";
 export type { TestimonialsSectionProps } from "./testimonials/TestimonialsSection";
 
 export { default as TeamSection } from "./team/TeamSection";
 export type { TeamSectionProps } from "./team/TeamSection";
+
+export { default as FaqSection } from "./faq/FaqSection";
+export type { FaqSectionProps, FaqItem } from "./faq/FaqSection";
 
 export { default as ContactSection } from "./contact/ContactSection";
 export type { ContactSectionProps } from "./contact/ContactSection";

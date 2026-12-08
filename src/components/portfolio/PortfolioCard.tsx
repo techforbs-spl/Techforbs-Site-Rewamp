@@ -6,8 +6,10 @@ import type { PortfolioItem } from "@/data/siteData";
 
 export interface PortfolioCardProps {
   item: PortfolioItem;
-  /** Where the card's overlay link points. */
-  href: string;
+  /** Optional target URL (e.g. "/" from subpages). Omit on home page to avoid hash slugs. */
+  href?: string;
+  /** Optional click handler for clean section scrolling without URL hash changes. */
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 /**
@@ -17,16 +19,19 @@ export interface PortfolioCardProps {
  * the site — the home section and the services-page "clients' success" block.
  * Change it here and every page follows.
  */
-export default function PortfolioCard({ item, href }: PortfolioCardProps) {
+export default function PortfolioCard({ item, href, onClick }: PortfolioCardProps) {
   return (
     <div className="case-item is-no-link">
-      <Link href={href} className="case-item_link w-inline-block">
-        <span className="sr-only">{item.title}</span>
-      </Link>
+      {href && (
+        <Link href={href} onClick={onClick} className="case-item_link w-inline-block">
+          <span className="sr-only">{item.title}</span>
+        </Link>
+      )}
       <div
-        className="case-item-image"
+        className="case-item-image is-full-bleed"
         style={{
           backgroundColor: item.bgColor,
+          paddingTop: "0px",
           borderTopLeftRadius: "0px",
           borderTopRightRadius: "2.25rem",
           borderBottomLeftRadius: "0px",

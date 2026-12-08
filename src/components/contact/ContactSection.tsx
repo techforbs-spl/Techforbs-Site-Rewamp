@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cx, type SectionBaseProps } from "@/components/types";
@@ -8,6 +9,65 @@ import ContactMarquee from "./ContactMarquee";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+const FALLBACK_RECAPTCHA_SITE_KEY = "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
+const BUILD_TIME_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "").trim();
+const CONTACT_API_URL =
+  (process.env.NEXT_PUBLIC_CONTACT_API_URL ?? "").trim().replace(/\/+$/, "") || "/api/contact";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void;
+      execute: (siteKey: string, options: { action: string }) => Promise<string>;
+    };
+  }
+}
+
+function loadRecaptchaScript(siteKey: string): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (window.grecaptcha) return Promise.resolve();
+
+  const existing = document.getElementById("google-recaptcha-v3") as HTMLScriptElement | null;
+  if (existing) {
+    return new Promise((resolve, reject) => {
+      if (window.grecaptcha) {
+        resolve();
+        return;
+      }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Failed to load reCAPTCHA")), {
+        once: true,
+      });
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.id = "google-recaptcha-v3";
+    script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load reCAPTCHA"));
+    document.head.appendChild(script);
+  });
+}
+
+async function getRecaptchaToken(siteKey: string): Promise<string> {
+  await loadRecaptchaScript(siteKey);
+  if (!window.grecaptcha) {
+    throw new Error("reCAPTCHA failed to initialize. Please refresh and try again.");
+  }
+  return new Promise((resolve, reject) => {
+    window.grecaptcha?.ready(() => {
+      window.grecaptcha
+        ?.execute(siteKey, { action: "contact_submit" })
+        .then(resolve)
+        .catch(() => reject(new Error("reCAPTCHA verification failed. Please try again.")));
+    });
+  });
 }
 
 export interface ContactSectionProps extends SectionBaseProps {
@@ -28,6 +88,41 @@ export interface ContactSectionProps extends SectionBaseProps {
 }
 
 /**
+ * Global Delivery Hubs item rendered in both desktop and mobile contact info blocks.
+ */
+function GlobalDeliveryHubList({ textClassName }: { textClassName?: string }) {
+  return (
+    <ul role="list" className="contact__info-list">
+      <li className="contact__info-item contact__info-item--partner">
+        <a
+          href="https://digicio.ca/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="contact__partner-link"
+          title="Visit Digicio - Enterprise Digital & Transformation"
+        >
+          <div className="contact__partner-badge-row">
+            <span className="contact__partner-badge">Partner</span>
+          </div>
+          <img
+            src="/images/ui/flag-ca.svg"
+            loading="lazy"
+            alt="Canada - DIGICIO Enterprise Digital & Transformation"
+            className="contact__info-item-icon contact__info-item-icon--partner contact__partner-flag"
+          />
+          <strong className={cx("contact__info-item-text contact__partner-name", textClassName)}>
+            DIGICIO
+          </strong>
+          <span className={cx("contact__info-item-text contact__partner-desc", textClassName)}>
+            Enterprise Digital &amp; Transformation
+          </span>
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+/**
  * "Contact Us" — office details beside the enquiry form.
  *
  * Animation: the left and right columns rise 35px with a 0.15s stagger when
@@ -43,12 +138,60 @@ export default function ContactSection({
   onSubmit,
 }: ContactSectionProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const siteKeyRef = useRef<string>(BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showThankYouModal, setShowThankYouModal] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
   });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const initRecaptcha = async () => {
+      let activeKey = BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY;
+
+      // When posting cross-origin (e.g., Hostinger -> Vercel API), sync public siteKey from API if unset at build time
+      if (!BUILD_TIME_SITE_KEY && CONTACT_API_URL.startsWith("http")) {
+        try {
+          const cfgRes = await fetch(CONTACT_API_URL, { method: "GET", cache: "no-store" });
+          if (cfgRes.ok) {
+            const cfg = (await cfgRes.json()) as { siteKey?: string };
+            if (cfg.siteKey && !cancelled) {
+              activeKey = cfg.siteKey.trim();
+            }
+          }
+        } catch {
+          // Keep fallback site key cleanly
+        }
+      }
+
+      if (cancelled) return;
+      siteKeyRef.current = activeKey;
+      loadRecaptchaScript(activeKey).catch(() => {
+        // Handled gracefully on submit if user submits before script settles
+      });
+    };
+
+    void initRecaptcha();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showThankYouModal) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowThankYouModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showThankYouModal]);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -73,10 +216,49 @@ export default function ContactSection({
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit?.(formData);
-    setSubmitted(true);
+    if (submitting) return;
+
+    setErrorMsg(null);
+    setSubmitting(true);
+
+    try {
+      const recaptchaToken = await getRecaptchaToken(siteKeyRef.current);
+      const res = await fetch(CONTACT_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          recaptchaToken,
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        throw new Error(
+          data.error || "Something went wrong while sending your message. Please try again."
+        );
+      }
+
+      onSubmit?.(formData);
+      setFormData({ name: "", email: "", message: "" });
+      setShowThankYouModal(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Unable to submit your request right now. Please try again.";
+      setErrorMsg(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -91,6 +273,7 @@ export default function ContactSection({
           src="/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"
           loading="lazy"
           alt=""
+          aria-hidden="true"
           className="contact__inner-bg"
         />
 
@@ -164,25 +347,7 @@ export default function ContactSection({
                 <div className="contact__info-title">
                   <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
                 </div>
-                <ul role="list" className="contact__info-list">
-                  <li className="contact__info-item contact__info-item--partner">
-                    <a
-                      href="https://digicio.ca/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact__partner-link"
-                      title="Visit Digicio - Enterprise Digital & Transformation"
-                    >
-                      <div className="contact__info-item-text" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                        <div>
-                          <span className="contact__partner-badge" style={{ display: "inline-block" }}>Partner</span>
-                        </div>
-                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO</strong>
-                        <span style={{ fontWeight: 400, textTransform: "none", opacity: 0.85, fontSize: "0.85rem" }}>Enterprise Digital &amp; Transformation</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
+                <GlobalDeliveryHubList />
               </div>
             </div>
 
@@ -198,93 +363,80 @@ export default function ContactSection({
         {/* Right Column: Contact Form */}
         <div className="contact__inner-right">
           <div className="contact__form-wrapper w-form">
-            {!submitted ? (
-              <form onSubmit={handleSubmit} className="contact__form">
-                <div className="contact__form-title">
-                  <p className="body-bigger weight-600">Get in touch</p>
-                  <p className="contact__form-title-subtext">
-                    OUR TEAM WILL RESPOND TO YOU WITHIN 1 BUSINESS DAY
-                  </p>
-                </div>
-
-                <label htmlFor={`${fieldIdPrefix}-name`} className="hidden">
-                  Name
-                </label>
-                <input
-                  id={`${fieldIdPrefix}-name`}
-                  className="contact__form-field w-input"
-                  maxLength={256}
-                  placeholder="NAME"
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                />
-
-                <label htmlFor={`${fieldIdPrefix}-email`} className="hidden">
-                  Email
-                </label>
-                <input
-                  id={`${fieldIdPrefix}-email`}
-                  className="contact__form-field w-input"
-                  maxLength={256}
-                  placeholder="EMAIL"
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                />
-
-                <label htmlFor={`${fieldIdPrefix}-message`} className="hidden">
-                  Message
-                </label>
-                <textarea
-                  id={`${fieldIdPrefix}-message`}
-                  placeholder="PROJECT DETAILS / MESSAGE"
-                  maxLength={5000}
-                  className="contact__form-field is-text-area w-input"
-                  required
-                  value={formData.message}
-                  onChange={(e) =>
-                    setFormData({ ...formData, message: e.target.value })
-                  }
-                />
-
-                <div className="button-wrapper contact__form-buttons">
-                  <input
-                    type="submit"
-                    value="Submit request"
-                    className="button is-contact w-button"
-                  />
-                </div>
-              </form>
-            ) : (
-              <div className="success-message w-form-done" style={{ display: "block" }}>
-                <div className="contact__form-title">
-                  <p className="body-bigger weight-600">Thanks for your request!</p>
-                  <p className="body-smaller color-white-70 weight-600 text-uppercase contact__form-title-subtitle success-title">
-                    Our team will answer you as soon as possible!
-                  </p>
-                </div>
-                <div className="button-wrapper">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({ name: "", email: "", message: "" });
-                    }}
-                    className="button w-inline-block"
-                    style={{ background: "none", border: "none" }}
-                  >
-                    <div>Send another request</div>
-                  </button>
-                </div>
+            <form onSubmit={handleSubmit} className="contact__form">
+              <div className="contact__form-title">
+                <p className="body-bigger weight-600">Get in touch</p>
+                <p className="contact__form-title-subtext">
+                  OUR TEAM WILL RESPOND TO YOU WITHIN 1 BUSINESS DAY
+                </p>
               </div>
-            )}
+
+              <label htmlFor={`${fieldIdPrefix}-name`} className="hidden">
+                Name
+              </label>
+              <input
+                id={`${fieldIdPrefix}-name`}
+                className="contact__form-field w-input"
+                maxLength={256}
+                placeholder="NAME"
+                type="text"
+                required
+                disabled={submitting}
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+              />
+
+              <label htmlFor={`${fieldIdPrefix}-email`} className="hidden">
+                Email
+              </label>
+              <input
+                id={`${fieldIdPrefix}-email`}
+                className="contact__form-field w-input"
+                maxLength={256}
+                placeholder="EMAIL"
+                type="email"
+                required
+                disabled={submitting}
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+              />
+
+              <label htmlFor={`${fieldIdPrefix}-message`} className="hidden">
+                Message
+              </label>
+              <textarea
+                id={`${fieldIdPrefix}-message`}
+                placeholder="PROJECT DETAILS / MESSAGE"
+                maxLength={5000}
+                className="contact__form-field is-text-area w-input"
+                required
+                disabled={submitting}
+                value={formData.message}
+                onChange={(e) =>
+                  setFormData({ ...formData, message: e.target.value })
+                }
+              />
+
+              {errorMsg && (
+                <div role="alert" className="contact__form-error">
+                  {errorMsg}
+                </div>
+              )}
+
+              <div className="button-wrapper contact__form-buttons">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="button is-contact w-button"
+                >
+                  {submitting ? "Sending..." : "Submit request"}
+                </button>
+              </div>
+            </form>
           </div>
 
           {/* Mobile Info View */}
@@ -327,26 +479,7 @@ export default function ContactSection({
                 <div className="contact__info-title">
                   <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
                 </div>
-                <ul role="list" className="contact__info-list">
-                  <li className="contact__info-item contact__info-item--partner">
-                    <a
-                      href="https://digicio.ca/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact__partner-link"
-                      title="Visit Digicio - Enterprise Digital & Transformation"
-                      style={{ display: "flex", alignItems: "flex-start", textDecoration: "none", color: "inherit" }}
-                    >
-                      <div className="contact__info-item-text text-uppercase body-smaller weight-600" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                        <div>
-                          <span className="contact__partner-badge" style={{ display: "inline-block" }}>Partner</span>
-                        </div>
-                        <strong style={{ fontSize: "0.95rem" }}>DIGICIO</strong>
-                        <span style={{ fontWeight: 400, textTransform: "none", opacity: 0.85, fontSize: "0.85rem" }}>Enterprise Digital &amp; Transformation</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
+                <GlobalDeliveryHubList textClassName="text-uppercase body-smaller weight-600" />
               </div>
             </div>
             <a
@@ -363,6 +496,69 @@ export default function ContactSection({
 
       {/* Marquee Ribbon Ticker */}
       <ContactMarquee />
+
+      {/* Thank You Confirmation Popup */}
+      {showThankYouModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="tf-contact-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`${fieldIdPrefix}-thankyou-title`}
+            onClick={() => setShowThankYouModal(false)}
+          >
+            <div className="tf-contact-modal" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="tf-contact-modal__close"
+                onClick={() => setShowThankYouModal(false)}
+                aria-label="Close confirmation popup"
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path
+                    d="M1 1L13 13M13 1L1 13"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+
+              <div className="tf-contact-modal__icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M5 13l4 4L19 7"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <h3 id={`${fieldIdPrefix}-thankyou-title`} className="tf-contact-modal__title">
+                Thank You So Much!
+              </h3>
+              <p className="tf-contact-modal__text">
+                Thank you so much for contacting us — we have received your inquiry.
+                <br />
+                Our team will contact you as soon as possible.
+              </p>
+
+              <div className="tf-contact-modal__actions">
+                <button
+                  type="button"
+                  className="button tf-contact-modal__btn"
+                  onClick={() => setShowThankYouModal(false)}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { TECHNOLOGIES_DATA } from "@/data/siteData";
 import { cx } from "@/components/types";
+import { navigateToSection } from "@/components/smooth-scroll/SmoothScroll";
 
 export interface NavbarProps {
   /** Extra class names appended to the <header> element. */
@@ -18,9 +20,11 @@ export interface NavbarProps {
  * so dropdowns do not disappear when moving the cursor across elements.
  */
 export default function Navbar({ className }: NavbarProps = {}) {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+  const [scrollReady, setScrollReady] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollY = useRef(0);
 
@@ -43,9 +47,13 @@ export default function Navbar({ className }: NavbarProps = {}) {
 
   useEffect(() => {
     lastScrollY.current = window.scrollY || 0;
+    const readyTimer = window.setTimeout(() => setScrollReady(true), 2400);
 
     function handleScroll() {
       const currentY = window.scrollY || 0;
+      if (currentY > 80 && !scrollReady) {
+        setScrollReady(true);
+      }
       // Keep navbar visible while menu/dropdown is open or near top of page
       if (activeDropdown || mobileOpen || currentY <= 80) {
         setHiddenOnScroll(false);
@@ -63,8 +71,20 @@ export default function Navbar({ className }: NavbarProps = {}) {
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [activeDropdown, mobileOpen]);
+    return () => {
+      window.clearTimeout(readyTimer);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [activeDropdown, mobileOpen, scrollReady]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -93,7 +113,12 @@ export default function Navbar({ className }: NavbarProps = {}) {
   return (
     <header
       data-w-id="0034b592-6b66-56b4-a574-da42086397f0"
-      className={cx("header", hiddenOnScroll && "is-nav-hidden", className)}
+      className={cx(
+        "header",
+        scrollReady && "is-scroll-ready",
+        hiddenOnScroll && "is-nav-hidden",
+        className
+      )}
     >
       <div className="container header__container">
         <div data-w-id="0034b592-6b66-56b4-a574-da42086397f2" className="header__inner">
@@ -108,15 +133,17 @@ export default function Navbar({ className }: NavbarProps = {}) {
             <img
               src="/images/brand/techforbs-logo-white.png"
               loading="eager"
-              width={260}
-              height={38}
-              className="header__logo-image"
-              style={{
-                height: "38px",
-                width: "auto",
-                maxWidth: "250px",
-                objectFit: "contain",
-              }}
+              width={200}
+              height={30}
+              className="header__logo-image header__logo-image--desktop"
+              alt="TechForbs"
+            />
+            <img
+              src="/images/brand/techforbs-emblem.png"
+              loading="eager"
+              width={36}
+              height={28}
+              className="header__logo-image header__logo-image--mobile"
               alt="TechForbs"
             />
           </Link>
@@ -563,15 +590,14 @@ export default function Navbar({ className }: NavbarProps = {}) {
                                 Full-Cycle Digital Delivery
                               </div>
                             </div>
-
-                            <Link
-                              href="/#contact-section"
-                              onClick={closeAll}
+                            <a
+                              href="#contact-section"
+                              onClick={(e) => navigateToSection(e, "#contact-section", router.push, closeAll)}
                               className="tf-services-mega-cta"
                             >
                               <span>Book a call</span>
                               <span aria-hidden="true">→</span>
-                            </Link>
+                            </a>
                           </div>
                         </div>
                       </div>
@@ -579,16 +605,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
                   </div>
                 </li>
 
-                {/* PORTFOLIO (Dropdown items hidden for future release) */}
-                <li className="header__nav-item">
-                  <Link
-                    href="/#portfolio-section"
-                    onClick={closeAll}
-                    className="header__nav-link header__nav-link--inner"
-                  >
-                    Portfolio
-                  </Link>
-                </li>
+                {/* PORTFOLIO hidden per current release requirements */}
 
                 {/* COMPANY (Podcast & Career hidden for future release) */}
                 <li
@@ -684,13 +701,13 @@ export default function Navbar({ className }: NavbarProps = {}) {
             {/* Navbar CTA Button - Change 06: Renamed to "Let's Talk" */}
             <div className="header__cta">
               <div className="button-wrapper">
-                <Link
+                <a
                   href="#contact-section"
-                  onClick={closeAll}
+                  onClick={(e) => navigateToSection(e, "#contact-section", router.push, closeAll)}
                   className="button button_smaller w-inline-block"
                 >
                   <div>Let&apos;s Talk</div>
-                </Link>
+                </a>
               </div>
             </div>
           </div>
@@ -700,9 +717,16 @@ export default function Navbar({ className }: NavbarProps = {}) {
             <div
               className={`header__mobile-trigger ${mobileOpen ? "is-active" : ""}`}
               onClick={() => setMobileOpen(!mobileOpen)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setMobileOpen((prev) => !prev);
+                }
+              }}
               role="button"
               tabIndex={0}
-              aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? "Close navigation menu" : "Toggle navigation menu"}
             >
               <div className="header__mobile-trigger-inner">
                 <div className="header__mobile-trigger-line" />

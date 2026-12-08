@@ -358,6 +358,67 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
   },
 ];
 
+export type PortfolioShowcaseCategory =
+  | "ecommerce"
+  | "healthcare"
+  | "enterprise"
+  | "experience";
+
+export interface PortfolioShowcaseItem extends PortfolioItem {
+  logoSrc: string;
+  logoAlt: string;
+  category: PortfolioShowcaseCategory;
+  deliverable: string;
+  logoMode?: "white-filter" | "original";
+  imagePublicId?: string;
+  logoPublicId?: string;
+}
+
+const PORTFOLIO_BASE_MAP = new Map(PORTFOLIO_DATA.map((item) => [item.id, item]));
+
+const ADEEVA_SHOWCASE_BASE: PortfolioItem = {
+  id: "02-adeeva",
+  brand: "Adeeva",
+  title: "Adeeva: Evidence-Based Clinical Nutraceuticals",
+  description:
+    "Practitioner-grade nutraceutical commerce and wellness education platform engineered for clinical formulation discovery and seamless ordering.",
+  image: "/images/portfolio/02-adeeva.webp",
+  bgColor: "#f2f6f0",
+  tags: ["Shopify", "Nutraceuticals", "E-commerce", "Wellness UX"],
+  industry: "Clinical Nutraceuticals",
+};
+
+const SHOWCASE_SPECS: Array<{
+  id: string;
+  logoIndex: number;
+  category: PortfolioShowcaseCategory;
+  deliverable: string;
+}> = [
+  { id: "01-allmax", logoIndex: 0, category: "ecommerce", deliverable: "Shopify Plus Scale Architecture" },
+  { id: "02-adeeva", logoIndex: 1, category: "healthcare", deliverable: "Clinical Nutraceutical Commerce" },
+  { id: "03-kilongwan", logoIndex: 2, category: "ecommerce", deliverable: "Global D2C Storefront & UX" },
+  { id: "04-gima", logoIndex: 3, category: "healthcare", deliverable: "Medical Academy & LMS Portal" },
+  { id: "05-bodhi-health", logoIndex: 4, category: "healthcare", deliverable: "Subscription Health Storefront" },
+  { id: "06-finarkein", logoIndex: 5, category: "enterprise", deliverable: "Open-Finance Developer Portal" },
+  { id: "07-hype-distribution", logoIndex: 6, category: "ecommerce", deliverable: "B2B Wholesale & ERP Sync" },
+  { id: "08-digicio", logoIndex: 7, category: "enterprise", deliverable: "Enterprise Headless Platform" },
+  { id: "09-bridge-studio", logoIndex: 8, category: "experience", deliverable: "Spatial Architecture Showcase" },
+  { id: "10-peddlers-30a", logoIndex: 9, category: "experience", deliverable: "Live Fleet Booking & Retail" },
+];
+
+export const PORTFOLIO_SHOWCASE_DATA: PortfolioShowcaseItem[] = SHOWCASE_SPECS.map((spec) => {
+  const base =
+    spec.id === "02-adeeva" ? ADEEVA_SHOWCASE_BASE : PORTFOLIO_BASE_MAP.get(spec.id)!;
+  const brandLogo = BRAND_LOGOS[spec.logoIndex];
+  return {
+    ...base,
+    logoSrc: brandLogo.src,
+    logoAlt: brandLogo.alt,
+    category: spec.category,
+    deliverable: spec.deliverable,
+  };
+});
+
 // ---------------------------------------------------------------------------
 // WHO WE BUILD FOR
 // ---------------------------------------------------------------------------

@@ -12,12 +12,22 @@ import {
   TestimonialsSection,
 } from "@/components";
 import { UI_UX_DESIGN_ECOSYSTEM } from "@/data/siteData";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "UI/UX & Web Design Services | High-Converting Interfaces - TechForbs",
-  description: "Design intuitive digital products, responsive web apps, and design systems crafted for high conversion rates, user delight, and seamless developer handoff by TechForbs.",
-  keywords: ["UI/UX design", "Web design", "Figma design systems", "product design", "conversion rate optimization", "TechForbs design"],
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Web Design Services | High-Converting UI/UX | TechForbs",
+  description:
+    "Design intuitive digital products, responsive websites, and Figma design systems crafted for higher conversion rates and user delight by TechForbs.",
+  path: "/services/web-design",
+  keywords: [
+    "UI/UX design",
+    "Web design",
+    "Figma design systems",
+    "product design",
+    "conversion rate optimization",
+    "TechForbs design",
+  ],
+});
 
 export default function WebDesignPage() {
   return (

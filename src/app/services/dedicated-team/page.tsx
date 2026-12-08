@@ -12,12 +12,22 @@ import {
   TestimonialsSection,
 } from "@/components";
 import { DEDICATED_TEAM_ECOSYSTEM } from "@/data/siteData";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Dedicated Engineering Teams | Scale Fast with Vetted Engineers - TechForbs",
-  description: "Scale your engineering velocity with dedicated senior software engineers, full-stack developers, and QA leads who integrate seamlessly into your workflow.",
-  keywords: ["Dedicated developers", "dedicated engineering team", "staff augmentation", "remote software developers", "vetted engineers", "TechForbs team"],
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Dedicated Engineering Teams | Vetted Talent | TechForbs",
+  description:
+    "Scale your engineering velocity with dedicated senior software engineers, full-stack developers, and QA leads who integrate seamlessly into your workflow.",
+  path: "/services/dedicated-team",
+  keywords: [
+    "Dedicated developers",
+    "dedicated engineering team",
+    "staff augmentation",
+    "remote software developers",
+    "vetted engineers",
+    "TechForbs team",
+  ],
+});
 
 export default function DedicatedTeamPage() {
   return (

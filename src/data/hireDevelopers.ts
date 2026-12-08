@@ -83,7 +83,7 @@ export interface HireDeveloperConfig {
 export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
   "hire-shopify-developers": {
     slug: "hire-shopify-developers",
-    metaTitle: "Hire Shopify Developers | TechForbs",
+    metaTitle: "Hire Shopify Developers | Certified Experts | TechForbs",
     metaDescription:
       "Hire Shopify developers to build high-performing, scalable, and conversion-focused eCommerce stores. Certified Shopify experts at TechForbs.",
     keywords: [
@@ -270,7 +270,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
 
   "hire-woocommerce-developers": {
     slug: "hire-woocommerce-developers",
-    metaTitle: "Hire WooCommerce Developers | TechForbs",
+    metaTitle: "Hire WooCommerce Developers | Custom Stores | TechForbs",
     metaDescription:
       "Hire WooCommerce developers to craft high-performing, WordPress-powered eCommerce solutions. Scalable, enterprise-grade online stores by TechForbs.",
     keywords: [
@@ -459,9 +459,9 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
 
   "hire-wordpress-developers": {
     slug: "hire-wordpress-developers",
-    metaTitle: "Hire WordPress Developers | TechForbs",
+    metaTitle: "Hire WordPress Developers | Custom Themes | TechForbs",
     metaDescription:
-      "Hire skilled WordPress developers to build feature-rich, scalable websites tailored to your business needs. Custom themes, plugins, and speed optimization by TechForbs.",
+      "Hire skilled WordPress developers to build fast, scalable websites tailored to your business. Custom themes, plugins, and optimization by TechForbs.",
     keywords: [
       "Hire WordPress Developers",
       "WordPress Theme Development",
@@ -648,9 +648,9 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
 
   "hire-php-developers": {
     slug: "hire-php-developers",
-    metaTitle: "Hire PHP Developers | TechForbs",
+    metaTitle: "Hire PHP Developers | Laravel & Backend Devs | TechForbs",
     metaDescription:
-      "Hire skilled PHP developers to build robust, scalable web solutions, RESTful APIs, Laravel, Symfony, and custom backend applications tailored to your business needs.",
+      "Hire skilled PHP developers to build secure, scalable web apps, RESTful APIs, Laravel, and custom backend platforms tailored to your business needs.",
     keywords: [
       "Hire PHP Developers",
       "Laravel Developers",
@@ -837,9 +837,9 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
 
   "hire-ui-ux-designers": {
     slug: "hire-ui-ux-designers",
-    metaTitle: "Hire UI/UX Designers | TechForbs",
+    metaTitle: "Hire UI/UX Designers | Web & Mobile Product | TechForbs",
     metaDescription:
-      "Hire talented UI/UX designers to craft engaging, intuitive digital experiences, wireframes, design systems, and high-converting web & mobile interfaces at TechForbs.",
+      "Hire talented UI/UX designers to craft intuitive digital experiences, wireframes, design systems, and high-converting web and mobile apps at TechForbs.",
     keywords: [
       "Hire UI/UX Designers",
       "Product Design",

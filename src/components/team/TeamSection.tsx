@@ -1,12 +1,142 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cx, type SectionBaseProps } from "@/components/types";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+const TOTAL_TEAM_IMAGES = 32;
+
+const TEAM_CAROUSEL_IMAGES: readonly string[] = Array.from(
+  { length: TOTAL_TEAM_IMAGES },
+  (_, idx) => `/Our-Team-Caraousal/team-${String(idx + 1).padStart(2, "0")}.webp`
+);
+
+type SlotKey = "2a" | "2b" | "3" | "4" | "5a" | "5b";
+type SlotIndexMap = Record<SlotKey, number>;
+
+const INITIAL_SLOTS: SlotIndexMap = {
+  "2a": 0,
+  "3": 1,
+  "4": 2,
+  "5a": 3,
+  "2b": 4,
+  "5b": 5,
+};
+
+function buildSequence(startFrom: number): number[] {
+  const arr: number[] = [];
+  for (let i = startFrom; i < TOTAL_TEAM_IMAGES; i += 1) {
+    arr.push(i);
+  }
+  return arr;
+}
+
+function prefetchImage(src: string): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    const finish = () => {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => undefined).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+    img.onload = finish;
+    img.onerror = () => resolve();
+    img.src = src;
+    if (img.complete) finish();
+  });
+}
+
+function CrossfadeTeamPic({
+  src,
+  alt,
+  loading = "eager",
+}: {
+  src: string;
+  alt: string;
+  loading?: "eager" | "lazy";
+}) {
+  const [baseSrc, setBaseSrc] = useState(src);
+  const [topLayer, setTopLayer] = useState<{
+    src: string;
+    key: number;
+    visible: boolean;
+  } | null>(null);
+  const settledSrcRef = useRef(src);
+  const layerKeyRef = useRef(0);
+
+  useEffect(() => {
+    if (src === settledSrcRef.current) return;
+    let cancelled = false;
+    let clearTimer: number | null = null;
+    let raf1: number | null = null;
+    let raf2: number | null = null;
+
+    prefetchImage(src).then(() => {
+      if (cancelled) return;
+      const outgoing = settledSrcRef.current;
+      settledSrcRef.current = src;
+      layerKeyRef.current += 1;
+      const nextKey = layerKeyRef.current;
+
+      setBaseSrc(outgoing);
+      setTopLayer({ src, key: nextKey, visible: false });
+
+      // Double-rAF ensures the browser paints opacity: 0 before transitioning to 1
+      raf1 = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        raf2 = window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          setTopLayer((cur) =>
+            cur && cur.key === nextKey ? { ...cur, visible: true } : cur
+          );
+        });
+      });
+
+      clearTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setBaseSrc(src);
+        setTopLayer((cur) => (cur && cur.key === nextKey ? null : cur));
+      }, 600);
+    });
+
+    return () => {
+      cancelled = true;
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
+      if (clearTimer !== null) window.clearTimeout(clearTimer);
+    };
+  }, [src]);
+
+  return (
+    <div className="team__grid_pic">
+      <img
+        loading={loading}
+        alt={alt}
+        src={baseSrc}
+        className="team__grid_img tf-team-img-layer is-base"
+      />
+      {topLayer && (
+        <img
+          key={topLayer.key}
+          loading="eager"
+          alt={alt}
+          src={topLayer.src}
+          className={cx(
+            "team__grid_img tf-team-img-layer",
+            topLayer.visible ? "is-entering-active" : "is-entering"
+          )}
+        />
+      )}
+    </div>
+  );
 }
 
 export interface TeamSectionProps extends SectionBaseProps {
@@ -24,11 +154,8 @@ export interface TeamSectionProps extends SectionBaseProps {
 
 /**
  * "Our Team" — circled heading over a photo grid that cycles through layout
- * states.
- *
- * Animation: the heading rises into place, the circle SVG draws itself over
- * 1.2s, and the grid steps through its `state_v*_mod` classes on a GSAP
- * delayedCall loop (desktop only, via gsap.matchMedia).
+ * states and steps sequentially through all 32 team photos without repeats
+ * until every photo has been displayed once.
  */
 export default function TeamSection({
   id = "team-section",
@@ -42,6 +169,48 @@ export default function TeamSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const ovalPathRef = useRef<SVGPathElement | null>(null);
+
+  const [slots, setSlots] = useState<SlotIndexMap>(INITIAL_SLOTS);
+  const slotsRef = useRef<SlotIndexMap>(INITIAL_SLOTS);
+  const queueRef = useRef<number[]>(buildSequence(6));
+
+  const advanceSlot = useCallback((slotKey: SlotKey) => {
+    const currentSlots = slotsRef.current;
+    const activeOtherValues = new Set(
+      (Object.entries(currentSlots) as [SlotKey, number][])
+        .filter(([k]) => k !== slotKey)
+        .map(([, v]) => v)
+    );
+
+    if (queueRef.current.length === 0) {
+      queueRef.current = buildSequence(0);
+    }
+
+    let pickPos = queueRef.current.findIndex((idx) => !activeOtherValues.has(idx));
+    if (pickPos === -1) {
+      queueRef.current = buildSequence(0);
+      pickPos = queueRef.current.findIndex((idx) => !activeOtherValues.has(idx));
+      if (pickPos === -1) pickPos = 0;
+    }
+
+    const [nextImgIdx] = queueRef.current.splice(pickPos, 1);
+    const updated: SlotIndexMap = { ...currentSlots, [slotKey]: nextImgIdx };
+    slotsRef.current = updated;
+    setSlots(updated);
+
+    // Warm browser cache for upcoming unseen photos
+    const upcoming = queueRef.current.slice(0, 4);
+    for (const idx of upcoming) {
+      void prefetchImage(TEAM_CAROUSEL_IMAGES[idx]);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Preload initial hidden buffers ("2b", "5b") and the first batch of queued photos
+    for (let i = 4; i < 16; i += 1) {
+      void prefetchImage(TEAM_CAROUSEL_IMAGES[i]);
+    }
+  }, []);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -85,7 +254,7 @@ export default function TeamSection({
         });
       }
 
-      // 3. Team grid morphing state machine (authentic CHE IT / TechForbs choreography)
+      // 3. Team grid morphing + diagonal wipe state machine + 1.7s zero-repeat 32-photo cycle
       const classMods = [
         "state_v0_mod",
         "state_v1_mod",
@@ -94,7 +263,7 @@ export default function TeamSection({
         "state_v4_mod",
         "state_v5_mod",
       ];
-      const delayTime = [2.2, 2.5, 1.2, 2.0, 1.5, 1.0];
+      const STEP_SECONDS = 1.7;
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 992px)", () => {
@@ -104,31 +273,65 @@ export default function TeamSection({
         let curClassIndex = 0;
         let delayedCall: gsap.core.Tween | null = null;
         let stopAnim = false;
+        const pendingTimeouts: number[] = [];
 
-        // Reset to initial state
+        const scheduleTimeout = (fn: () => void, ms: number) => {
+          const id = window.setTimeout(() => {
+            if (!stopAnim) fn();
+          }, ms);
+          pendingTimeouts.push(id);
+        };
+
         items.forEach((item) => {
           classMods.forEach((c) => item.classList.remove(c));
           item.classList.add(classMods[0]);
         });
 
-        function changeGridClass(item: HTMLElement) {
-          const nextIdx = (curClassIndex + 1) % classMods.length;
-          item.classList.remove(classMods[curClassIndex]);
+        function changeGridClass(item: HTMLElement, prevIdx: number, nextIdx: number) {
+          item.classList.remove(classMods[prevIdx]);
           item.classList.add(classMods[nextIdx]);
         }
 
         function nextState() {
           if (stopAnim) return;
-          items?.forEach((item) => changeGridClass(item));
-          curClassIndex = (curClassIndex + 1) % classMods.length;
-          delayedCall = gsap.delayedCall(delayTime[curClassIndex], nextState);
+          const prevIdx = curClassIndex;
+          const nextIdx = (curClassIndex + 1) % classMods.length;
+          items?.forEach((item) => changeGridClass(item, prevIdx, nextIdx));
+          curClassIndex = nextIdx;
+
+          // Pair smooth photo changes cleanly with each 1.7s shape/wipe beat.
+          // Hidden swap buffers ("2a"/"2b", "5a"/"5b") advance at 960ms only after
+          // the opposite curtain has fully covered them, avoiding any sudden cuts.
+          if (nextIdx === 1) {
+            scheduleTimeout(() => advanceSlot("2a"), 960);
+          } else if (nextIdx === 2) {
+            advanceSlot("3");
+          } else if (nextIdx === 3) {
+            advanceSlot("4");
+            scheduleTimeout(() => {
+              advanceSlot("5a");
+              advanceSlot("2b");
+            }, 960);
+          } else if (nextIdx === 4) {
+            advanceSlot("3");
+          } else if (nextIdx === 5) {
+            advanceSlot("2a");
+            advanceSlot("4");
+            scheduleTimeout(() => advanceSlot("5b"), 960);
+          } else if (nextIdx === 0) {
+            advanceSlot("5a");
+            advanceSlot("3");
+          }
+
+          delayedCall = gsap.delayedCall(STEP_SECONDS, nextState);
         }
 
-        delayedCall = gsap.delayedCall(delayTime[0], nextState);
+        delayedCall = gsap.delayedCall(STEP_SECONDS, nextState);
 
         return () => {
           stopAnim = true;
           if (delayedCall) delayedCall.kill();
+          for (const id of pendingTimeouts) window.clearTimeout(id);
         };
       });
 
@@ -140,11 +343,28 @@ export default function TeamSection({
             item.classList.add(classMods[0]);
           });
         }
+
+        // On mobile/tablet only 2a, 3, 4, 5a are visible (2b & 5b stay clipped);
+        // start queue at index 4 so all 32 photos still appear sequentially once.
+        if (slotsRef.current === INITIAL_SLOTS) {
+          queueRef.current = buildSequence(4);
+        }
+
+        const mobileOrder: SlotKey[] = ["2a", "3", "4", "5a"];
+        let step = 0;
+        const intervalId = window.setInterval(() => {
+          advanceSlot(mobileOrder[step % mobileOrder.length]);
+          step += 1;
+        }, 1700);
+
+        return () => {
+          window.clearInterval(intervalId);
+        };
       });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [advanceSlot]);
 
   return (
     <section ref={sectionRef} id={id} className={cx("section--team", className)}>
@@ -223,75 +443,51 @@ export default function TeamSection({
                     <div className="team__grid_pic_wrap" />
                   </div>
 
-                  {/* Grid Item 2: Team Photos 1 & 7 */}
+                  {/* Grid Item 2: Dynamic Team Photos 2a & 2b (with diagonal clip-path wipe) */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      <div className="team__grid_pic">
-                        <img
-                          loading="eager"
-                          alt="TechForbs Engineering Team"
-                          src="/images/team/techforbs-team-1.jpg"
-                          className="team__grid_img"
-                        />
-                      </div>
-                      <div className="team__grid_pic">
-                        <img
-                          loading="eager"
-                          src="/images/team/techforbs-team-7.jpg"
-                          alt="TechForbs Team Discussion"
-                          className="team__grid_img"
-                        />
-                      </div>
+                      <CrossfadeTeamPic
+                        src={TEAM_CAROUSEL_IMAGES[slots["2a"]]}
+                        alt="TechForbs Engineering Team"
+                      />
+                      <CrossfadeTeamPic
+                        src={TEAM_CAROUSEL_IMAGES[slots["2b"]]}
+                        alt="TechForbs Team Discussion"
+                      />
                     </div>
                   </div>
 
-                  {/* Grid Item 3: Team Photo 10 */}
+                  {/* Grid Item 3: Dynamic Team Photo Slot 3 */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      <div className="team__grid_pic">
-                        <img
-                          loading="eager"
-                          alt="TechForbs Developers Working"
-                          src="/images/team/techforbs-team-10.jpg"
-                          className="team__grid_img"
-                        />
-                      </div>
+                      <CrossfadeTeamPic
+                        src={TEAM_CAROUSEL_IMAGES[slots["3"]]}
+                        alt="TechForbs Developers Collaborating"
+                      />
                     </div>
                   </div>
 
-                  {/* Grid Item 4: Team Photo 6 */}
+                  {/* Grid Item 4: Dynamic Center Team Photo Slot 4 */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      <div className="team__grid_pic">
-                        <img
-                          loading="eager"
-                          alt="TechForbs Team Collaboration"
-                          src="/images/team/techforbs-team-6.jpg"
-                          className="team__grid_img"
-                        />
-                      </div>
+                      <CrossfadeTeamPic
+                        src={TEAM_CAROUSEL_IMAGES[slots["4"]]}
+                        alt="TechForbs Team Culture"
+                      />
                     </div>
                   </div>
 
-                  {/* Grid Item 5: Team Photos 8 & 3 */}
+                  {/* Grid Item 5: Dynamic Team Photos 5a & 5b (with diagonal clip-path wipe) */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      <div className="team__grid_pic">
-                        <img
-                          loading="eager"
-                          alt="TechForbs Solution Architects"
-                          src="/images/team/techforbs-team-8.jpg"
-                          className="team__grid_img"
-                        />
-                      </div>
-                      <div className="team__grid_pic">
-                        <img
-                          loading="eager"
-                          src="/images/team/techforbs-team-3.jpg"
-                          alt="TechForbs Team Office"
-                          className="team__grid_img"
-                        />
-                      </div>
+                      <CrossfadeTeamPic
+                        src={TEAM_CAROUSEL_IMAGES[slots["5a"]]}
+                        alt="TechForbs Solution Architects"
+                      />
+                      <CrossfadeTeamPic
+                        src={TEAM_CAROUSEL_IMAGES[slots["5b"]]}
+                        alt="TechForbs Studio Life"
+                      />
                     </div>
                   </div>
 

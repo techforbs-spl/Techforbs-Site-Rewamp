@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Sora } from "next/font/google";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import "@/styles/webflow.css";
 import "@/styles/swiper.css";
@@ -15,8 +16,31 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "TechForbs | Shopify Experts & Enterprise Web Development",
-  description: "Powering Shopify stores to grow with scalable IT solutions, custom development, and full-stack engineering.",
+  metadataBase: new URL(SITE_URL),
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    images: [
+      {
+        url: "/images/hero/hero-section-image-extended.webp",
+        alt: DEFAULT_TITLE,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: ["/images/hero/hero-section-image-extended.webp"],
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },

@@ -8,11 +8,14 @@ import {
   SmoothScroll,
   TechClientInteractions,
 } from "@/components";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Shopify Development Agency | Custom Stores - TechForbs",
-  description: "Scale your direct-to-consumer and B2B eCommerce with custom Shopify Plus development, migrations, and performance engineering by TechForbs.",
-};
+  description:
+    "Scale your direct-to-consumer and B2B eCommerce with custom Shopify Plus development, migrations, and performance engineering by TechForbs.",
+  path: "/technologies/shopify",
+});
 
 export default function TechPage() {
   return (
@@ -93,9 +96,6 @@ export default function TechPage() {
                             <div itemType="https://schema.org/ItemList" itemScope={true} role="list" className="swiper-wrapper w-dyn-items">
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/brotherfilm" className="case-item_link w-inline-block">
-                                            <div className="hidden">Brother Film Co: where creativity meets code</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f3221c" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf21e1791d368d24bcbe49_brothers-case.jpg" width="745" height="618" alt="Brother Film homepage screenshot, portfolio project for a creative production company" itemProp="image" loading="lazy"
                                             /></div>
@@ -136,9 +136,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/flooring-digital-platform" className="case-item_link w-inline-block">
-                                            <div className="hidden">from floors to finesse: where premium meets pixels</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#6a8d5e" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ea41d037b6fc28aa3e18df_6.webp" width="745" height="618" alt="Swiss alpine forest homepage screenshot, portfolio project for a flooring brand" itemProp="image" loading="lazy"
                                             /></div>
@@ -176,9 +173,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/havas" className="case-item_link w-inline-block">
-                                            <div className="hidden">elevating Meaningful Brands (Havas) with advanced web development</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#ec000e" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ebaf4f060e71cf7fd41ac3_4.jpg" width="745" height="618" alt="Havas (Meaningful Brands) homepage screenshot, portfolio project for a market research report site" itemProp="image" loading="lazy"
                                             /></div>
@@ -216,9 +210,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/digital-competitions-platform" className="case-item_link w-inline-block">
-                                            <div className="hidden">where clicks turn into wins: revolutionizing digital competitions</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#fff688" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf3274adad493f2821c544_digital-competitions-platform-case.webp" width="745" height="618" alt="Gamified Online Competitions Platform homepage screenshot, portfolio project" itemProp="image" loading="lazy"
                                             /></div>
@@ -259,9 +250,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/hr-digital-platform" className="case-item_link w-inline-block">
-                                            <div className="hidden">custom HR software development solutions for busy recruiters</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#7fec84" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67bf25b66108621c910e94c0_hr-digital-platform-case.webp" width="745" height="618" alt="HR digital platform homepage screenshot, portfolio project" itemProp="image" loading="lazy"
                                             /></div>
@@ -302,9 +290,6 @@ export default function TechPage() {
                                 </div>
                                 <div itemProp="itemListElement" itemScope={true} itemType="https://schema.org/CreativeWork" role="listitem" className="swiper-slide w-dyn-item">
                                     <div className="case-item is-no-link">
-                                        <a href="/portfolio/marketing-agency" className="case-item_link w-inline-block">
-                                            <div className="hidden">innovative web development for a marketing agency: creative and technical masterpiece</div>
-                                        </a>
                                         <div style={{ backgroundColor: "#f8c3d9" }} className="case-item-image"><img width="416" height="439" alt="" src="/images/technologies/66335e1b00f641134b6bcbef_case-bg.svg" loading="lazy" className="case-item-circles" /><img className="case-item-thumb min-height"
                                                 src="/images/technologies/67ea422dbdd9a4cda0fb7ee5_7.jpg" width="745" height="618" alt="Creative agency homepage screenshot with a fried egg visual and design, content, digital service tags" itemProp="image" loading="lazy"
                                             /></div>
@@ -422,7 +407,7 @@ export default function TechPage() {
                         </li>
                     </ul>
                     <div className="fade-up-alt">
-                        <div className="tech-benefits-buttons"><a href="/contact" className="button button_smaller">Get expert advice</a></div>
+                        <div className="tech-benefits-buttons"><a href="#contact-section" className="button button_smaller">Get expert advice</a></div>
                     </div>
                 </section>
                 <section id="ecosystem" className="tech-ecosystem">

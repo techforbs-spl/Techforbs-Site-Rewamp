@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Navbar, CtaBanner, ContactSection, Footer, SmoothScroll } from "@/components";
 import BlogClientInteractions from "@/components/blog/BlogClientInteractions";
 import { TECHFORBS_BLOG_POSTS } from "@/data/blogPosts";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Blog | Web Development, AI, Cloud & Engineering Insights - TechForbs",
+export const metadata: Metadata = buildPageMetadata({
+  title: "TechForbs Blog | Web Development, AI, Cloud & SEO Guides",
   description:
     "Explore TechForbs articles across AI integration, cloud computing, clean code maintainability, and technical SEO written to guide modern digital builds.",
-};
+  path: "/blog",
+});
 
 export default function BlogPage() {
   return (
