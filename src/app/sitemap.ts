@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { TECHFORBS_BLOG_POSTS } from "@/data/blogPosts";
 import { SITE_URL } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 const CORE_ROUTES: Array<{
   path: string;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];

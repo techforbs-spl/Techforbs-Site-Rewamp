@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const isStandalone = process.env.BUILD_STANDALONE === "1";
+const isStaticExport = process.env.BUILD_STATIC === "1";
+const isStandalone = !isStaticExport && process.env.BUILD_STANDALONE === "1";
 
 const nextConfig: NextConfig = {
   images: {
@@ -11,10 +12,11 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
       },
     ],
-    ...(isStandalone ? { unoptimized: true } : {}),
+    ...(isStaticExport || isStandalone ? { unoptimized: true } : {}),
   },
-  // Standard build on Vercel/Netlify; standalone server bundle when BUILD_STANDALONE=1
-  output: isStandalone ? "standalone" : undefined,
+  ...(isStaticExport ? { trailingSlash: true } : {}),
+  // Standard build on Vercel/Netlify; static HTML export (`out/`) when BUILD_STATIC=1; standalone server when BUILD_STANDALONE=1
+  output: isStaticExport ? "export" : isStandalone ? "standalone" : undefined,
 };
 
 export default nextConfig;

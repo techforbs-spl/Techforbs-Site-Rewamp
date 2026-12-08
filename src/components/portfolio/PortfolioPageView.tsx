@@ -148,13 +148,14 @@ export interface PortfolioPageViewProps {
  * synchronized with a flagship project card carousel and filterable showcase grid.
  */
 export default function PortfolioPageView({
-  items = PORTFOLIO_SHOWCASE_DATA,
+  items: initialItems = PORTFOLIO_SHOWCASE_DATA,
 }: PortfolioPageViewProps = {}) {
   const mounted = useIsClient();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const ovalPathRef = useRef<SVGPathElement | null>(null);
   const swiperRef = useRef<SwiperType | null>(null);
 
+  const [items, setItems] = useState<PortfolioShowcaseItem[]>(initialItems);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("carousel");
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
@@ -178,6 +179,25 @@ export default function PortfolioPageView({
   }, [filter, items]);
 
   const activeItem = filteredItems[activeSlideIndex] ?? filteredItems[0];
+
+  useEffect(() => {
+    const remotePortfolioUrl = (process.env.NEXT_PUBLIC_PORTFOLIO_API_URL ?? "").trim();
+    if (!remotePortfolioUrl) return;
+
+    let cancelled = false;
+    fetch(remotePortfolioUrl, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ok?: boolean; items?: PortfolioShowcaseItem[] } | null) => {
+        if (!cancelled && data?.ok && Array.isArray(data.items) && data.items.length > 0) {
+          setItems(data.items);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

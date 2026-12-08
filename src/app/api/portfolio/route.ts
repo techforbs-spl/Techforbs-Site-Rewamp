@@ -12,6 +12,20 @@ import {
 
 export const runtime = "nodejs";
 
+const PUBLIC_CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Accept",
+  "Access-Control-Max-Age": "86400",
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: PUBLIC_CORS_HEADERS,
+  });
+}
+
 function storageErrorResponse(error: unknown) {
   if (error instanceof CloudinaryError) {
     return NextResponse.json({ ok: false, error: error.message }, { status: error.statusCode });
@@ -45,7 +59,12 @@ export async function GET(request: NextRequest) {
   const data = await readPortfolioShowcase({ fresh });
   return NextResponse.json(
     { ok: true, items: data.items, source: data.source },
-    { headers: { "Cache-Control": "no-store" } }
+    {
+      headers: {
+        ...PUBLIC_CORS_HEADERS,
+        "Cache-Control": "no-store",
+      },
+    }
   );
 }
 
