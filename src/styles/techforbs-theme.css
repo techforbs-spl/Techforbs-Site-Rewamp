@@ -6293,20 +6293,13 @@ main {
   padding: clamp(1.65rem, 2.5vw, 2.1rem);
   border-radius: 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: #13151f;
-  background-image:
-    radial-gradient(
-      circle at 92% 94%,
-      rgba(0, 132, 255, 0.34) 0%,
-      rgba(0, 185, 255, 0.14) 36%,
-      rgba(19, 21, 31, 0) 74%
-    ),
-    linear-gradient(
-      118deg,
-      rgba(255, 255, 255, 0.032) 0%,
-      rgba(255, 255, 255, 0.014) 44%,
-      rgba(255, 255, 255, 0) 44.6%
-    );
+  background-color: #12141e;
+  background-image: radial-gradient(
+    circle at 92% 92%,
+    rgba(0, 119, 255, 0.34) 0%,
+    rgba(0, 119, 255, 0.1) 42%,
+    rgba(18, 20, 30, 0) 78%
+  );
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -7157,20 +7150,54 @@ main {
   gap: 1.15rem;
 }
 
-.tf-hire-page .tf-hire-cap-card {
+.tf-hire-page .benefits_item.tf-hire-cap-card {
+  position: relative !important;
+  z-index: 2 !important;
+  border-radius: 1.25rem !important;
   padding: 1.5rem 1.6rem !important;
   min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.65rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background-color: #12141e !important;
+  background-image: radial-gradient(
+    circle at 92% 92%,
+    rgba(0, 119, 255, 0.34) 0%,
+    rgba(0, 119, 255, 0.1) 42%,
+    rgba(18, 20, 30, 0) 78%
+  ) !important;
+  overflow: hidden !important;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.tf-hire-page .benefits_item.tf-hire-cap-card:hover {
+  transform: translateY(-4px);
+  background-color: #12141e !important;
+  border-color: rgba(0, 229, 255, 0.4) !important;
+  box-shadow: 0 22px 48px rgba(0, 119, 255, 0.18) !important;
+}
+
+.tf-hire-page .tf-hire-cap-card .tf-portal-card-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.55rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 119, 255, 0.16);
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  margin-bottom: 0;
+  flex-shrink: 0;
 }
 
 .tf-hire-page .tf-hire-cap-num {
   font-family: var(--font-sora), Sora, sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #00d2ff;
+  line-height: 1;
+  color: #00e5ff;
 }
 
 .tf-hire-page .tech-aside.is-sticky {
@@ -7200,20 +7227,13 @@ main {
   padding: clamp(1.5rem, 2.2vw, 1.9rem) clamp(1.35rem, 2vw, 1.65rem) !important;
   border-radius: 1.25rem !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  background-color: #13151f !important;
-  background-image:
-    radial-gradient(
-      circle at 92% 94%,
-      rgba(0, 132, 255, 0.34) 0%,
-      rgba(0, 185, 255, 0.14) 36%,
-      rgba(19, 21, 31, 0) 74%
-    ),
-    linear-gradient(
-      118deg,
-      rgba(255, 255, 255, 0.032) 0%,
-      rgba(255, 255, 255, 0.014) 44%,
-      rgba(255, 255, 255, 0) 44.6%
-    ) !important;
+  background-color: #12141e !important;
+  background-image: radial-gradient(
+    circle at 92% 92%,
+    rgba(0, 119, 255, 0.34) 0%,
+    rgba(0, 119, 255, 0.1) 42%,
+    rgba(18, 20, 30, 0) 78%
+  ) !important;
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
@@ -7684,27 +7704,20 @@ main {
   padding: clamp(1.65rem, 2.5vw, 2.1rem) !important;
   border-radius: 1.25rem !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  background-color: #13151f !important;
-  background-image:
-    radial-gradient(
-      circle at 92% 94%,
-      rgba(0, 132, 255, 0.34) 0%,
-      rgba(0, 185, 255, 0.14) 36%,
-      rgba(19, 21, 31, 0) 74%
-    ),
-    linear-gradient(
-      118deg,
-      rgba(255, 255, 255, 0.032) 0%,
-      rgba(255, 255, 255, 0.014) 44%,
-      rgba(255, 255, 255, 0) 44.6%
-    ) !important;
+  background-color: #12141e !important;
+  background-image: radial-gradient(
+    circle at 92% 92%,
+    rgba(0, 119, 255, 0.34) 0%,
+    rgba(0, 119, 255, 0.1) 42%,
+    rgba(18, 20, 30, 0) 78%
+  ) !important;
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
 .tf-about-page .benefits_item.tf-about-reason-card:hover {
   transform: translateY(-4px);
-  background-color: #13151f !important;
+  background-color: #12141e !important;
   border-color: rgba(0, 229, 255, 0.4) !important;
   box-shadow: 0 22px 48px rgba(0, 119, 255, 0.18) !important;
 }
@@ -7760,20 +7773,13 @@ main {
   padding: clamp(1.65rem, 2.5vw, 2.1rem);
   border-radius: 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: #13151f;
-  background-image:
-    radial-gradient(
-      circle at 92% 94%,
-      rgba(0, 132, 255, 0.34) 0%,
-      rgba(0, 185, 255, 0.14) 36%,
-      rgba(19, 21, 31, 0) 74%
-    ),
-    linear-gradient(
-      118deg,
-      rgba(255, 255, 255, 0.032) 0%,
-      rgba(255, 255, 255, 0.014) 44%,
-      rgba(255, 255, 255, 0) 44.6%
-    );
+  background-color: #12141e;
+  background-image: radial-gradient(
+    circle at 92% 92%,
+    rgba(0, 119, 255, 0.34) 0%,
+    rgba(0, 119, 255, 0.1) 42%,
+    rgba(18, 20, 30, 0) 78%
+  );
   overflow: hidden;
   text-decoration: none;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;

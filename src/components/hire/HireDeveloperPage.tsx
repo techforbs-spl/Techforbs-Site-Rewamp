@@ -218,12 +218,16 @@ export default function HireDeveloperPage({
                   {/* Core Service Capabilities Grid */}
                   <div className="tf-hire-capabilities-grid">
                     {config.overview.capabilitiesList.map((cap, idx) => (
-                      <div key={cap} className="benefits_item tf-hire-cap-card">
-                        <div className="tf-hire-cap-num">0{idx + 1}</div>
+                      <article key={cap} className="benefits_item tf-hire-cap-card">
+                        <div className="tf-portal-card-icon">
+                          <span className="tf-hire-cap-num">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                        </div>
                         <h3 className="tf-portal-card-title" style={{ marginBottom: 0 }}>
                           {cap}
                         </h3>
-                      </div>
+                      </article>
                     ))}
                   </div>
 
