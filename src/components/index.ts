@@ -47,6 +47,7 @@ export { default as PortfolioCases } from "./portfolio/PortfolioCases";
 export type { PortfolioCasesProps } from "./portfolio/PortfolioCases";
 
 export { default as PortfolioPageView } from "./portfolio/PortfolioPageView";
+export { default as PortfolioCaseStudyView } from "./portfolio/PortfolioCaseStudyView";
 
 export { default as AdminPortfolioView } from "./admin/AdminPortfolioView";
 

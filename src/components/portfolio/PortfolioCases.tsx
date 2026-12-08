@@ -44,7 +44,7 @@ export default function PortfolioCases({
   className,
   title = "Winning with us: our clients' success",
   items = PORTFOLIO_DATA,
-  portfolioHref = "/",
+  portfolioHref = "/portfolio",
   viewAllLabel = "View all",
 }: PortfolioCasesProps = {}) {
   const swiperRef = useRef<SwiperType | null>(null);
@@ -90,7 +90,7 @@ export default function PortfolioCases({
             >
               {items.map((item) => (
                 <SwiperSlide key={item.id} className="swiper-slide w-dyn-item">
-                  <PortfolioCard item={item} href={portfolioHref} onClick={handlePortfolioNavigate} />
+                  <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
                 </SwiperSlide>
               ))}
             </Swiper>

@@ -221,7 +221,7 @@ export default function PortfolioSection({
               >
                 {items.map((item) => (
                   <SwiperSlide key={item.id} className="swiper-slide w-dyn-item">
-                    <PortfolioCard item={item} />
+                    <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
                   </SwiperSlide>
                 ))}
               </Swiper>
