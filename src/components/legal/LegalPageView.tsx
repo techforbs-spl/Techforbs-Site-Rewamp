@@ -37,21 +37,17 @@ export default function LegalPageView({
   sections,
 }: LegalPageViewProps) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? "");
-  const clickLockUntilRef = useRef<number>(0);
+  const isClickLockedRef = useRef<boolean>(false);
+  const clickLockTimerRef = useRef<number>(0);
 
   useEffect(() => {
     if (sections.length === 0) return;
-
-    const hashId = window.location.hash.replace(/^#/, "");
-    if (hashId && sections.some((s) => s.id === hashId)) {
-      setActiveId(hashId);
-    }
 
     let rafId = 0;
 
     const syncActiveSection = () => {
       rafId = 0;
-      if (Date.now() < clickLockUntilRef.current) return;
+      if (isClickLockedRef.current) return;
 
       const maxScroll = Math.max(
         1,
@@ -88,6 +84,16 @@ export default function LegalPageView({
       }
     };
 
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      const hashId = window.location.hash.replace(/^#/, "");
+      if (hashId && sections.some((s) => s.id === hashId)) {
+        setActiveId(hashId);
+      } else {
+        syncActiveSection();
+      }
+    });
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
@@ -114,10 +120,9 @@ export default function LegalPageView({
       if (!boundLenis) attachLenis();
     }, 120);
 
-    syncActiveSection();
-
     return () => {
       window.clearTimeout(lenisTimer);
+      window.clearTimeout(clickLockTimerRef.current);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       boundLenis?.off?.("scroll", onScroll);
@@ -130,7 +135,11 @@ export default function LegalPageView({
     sectionId: string
   ) => {
     e.preventDefault();
-    clickLockUntilRef.current = Date.now() + 900;
+    window.clearTimeout(clickLockTimerRef.current);
+    isClickLockedRef.current = true;
+    clickLockTimerRef.current = window.setTimeout(() => {
+      isClickLockedRef.current = false;
+    }, 900);
     setActiveId(sectionId);
     const target = document.getElementById(sectionId);
     if (target) {
