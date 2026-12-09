@@ -218,34 +218,37 @@ export default function PortfolioPageView({
       }
 
       if (!prefersReducedMotion && heroSectionRef.current) {
-        const scrollCfg = {
-          trigger: heroSectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.5,
-        };
+        const mm = gsap.matchMedia();
+        mm.add("(min-width: 992px)", () => {
+          const scrollCfg = {
+            trigger: heroSectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.5,
+          };
 
-        if (leftWindowRef.current) {
-          gsap.fromTo(
-            leftWindowRef.current,
-            { y: "0rem" },
-            { y: "3rem", ease: "none", scrollTrigger: { ...scrollCfg } }
-          );
-        }
-        if (centerWindowRef.current) {
-          gsap.fromTo(
-            centerWindowRef.current,
-            { y: "0rem" },
-            { y: "-6rem", ease: "none", scrollTrigger: { ...scrollCfg } }
-          );
-        }
-        if (rightWindowRef.current) {
-          gsap.fromTo(
-            rightWindowRef.current,
-            { y: "0rem" },
-            { y: "3rem", ease: "none", scrollTrigger: { ...scrollCfg } }
-          );
-        }
+          if (leftWindowRef.current) {
+            gsap.fromTo(
+              leftWindowRef.current,
+              { y: "0rem" },
+              { y: "1.5rem", ease: "none", scrollTrigger: { ...scrollCfg } }
+            );
+          }
+          if (centerWindowRef.current) {
+            gsap.fromTo(
+              centerWindowRef.current,
+              { y: "0rem" },
+              { y: "-2.5rem", ease: "none", scrollTrigger: { ...scrollCfg } }
+            );
+          }
+          if (rightWindowRef.current) {
+            gsap.fromTo(
+              rightWindowRef.current,
+              { y: "0rem" },
+              { y: "1.5rem", ease: "none", scrollTrigger: { ...scrollCfg } }
+            );
+          }
+        });
       }
     }, rootRef);
 
