@@ -462,6 +462,7 @@ body {
   }
 
   .header__nav-sub-link.with_icon:hover .header__nav-sub-icon {
+    filter: grayscale(0) !important;
     transform: scale(1.08) !important;
   }
 }
@@ -11998,12 +11999,3 @@ footer.footer,
     contain-intrinsic-size: auto 560px;
   }
 }
-
-
-
-
-
-
-
-
-

@@ -50,7 +50,7 @@ export const TECHNOLOGIES_PAGES_DATA: Record<string, TechnologyPageConfig> = {
       "description": "Architect high-security digital platforms, decoupled Drupal CMS, and enterprise content systems engineered for performance and scalability by TechForbs."
     },
     "hero": {
-      "bg": "/images/technologies/666b014ad7b5c3afc1f26d6e_php-min.webp",
+      "bg": "/images/technologies/laptop-drupal.webp",
       "circleIndex": 5,
       "title": "Engineer high-security portals with Drupal architecture",
       "description": "Transform complex business requirements into scalable digital products using one of the world's most versatile programming languages. TechForbs delivers sensational results with streamlined management and technical excellence.",
@@ -194,7 +194,7 @@ export const TECHNOLOGIES_PAGES_DATA: Record<string, TechnologyPageConfig> = {
       "description": "Scale your business with enterprise Laravel development, high-throughput REST/GraphQL APIs, microservices, and robust cloud applications by TechForbs."
     },
     "hero": {
-      "bg": "/images/technologies/666b014ad7b5c3afc1f26d6e_php-min.webp",
+      "bg": "/images/technologies/laptop-laravel.webp",
       "circleIndex": 5,
       "title": "Build scalable enterprise systems with Laravel engineering",
       "description": "Transform complex business requirements into scalable digital products using one of the world's most versatile programming languages. TechForbs delivers sensational results with streamlined management and technical excellence.",
