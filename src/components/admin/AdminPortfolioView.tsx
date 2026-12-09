@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   type PortfolioShowcaseCategory,
@@ -89,6 +89,62 @@ const CATEGORY_OPTIONS: ReadonlyArray<{
   { value: "enterprise", label: "Fintech & SaaS" },
   { value: "experience", label: "Architecture & Mobility" },
 ];
+
+type AdminThemeId = "light-blue" | "techforbs-dark" | "editorial-ivory";
+
+const ADMIN_THEMES: ReadonlyArray<{
+  id: AdminThemeId;
+  name: string;
+  desc: string;
+  surfaceColor: string;
+  accentColor: string;
+}> = [
+  {
+    id: "light-blue",
+    name: "Daylight White & Blue",
+    desc: "Clean crisp white studio",
+    surfaceColor: "#F4F7FB",
+    accentColor: "#0077FF",
+  },
+  {
+    id: "techforbs-dark",
+    name: "TechForbs Obsidian",
+    desc: "Matches live site dark + cyan",
+    surfaceColor: "#101219",
+    accentColor: "#00BEFF",
+  },
+  {
+    id: "editorial-ivory",
+    name: "Nordic Ivory & Indigo",
+    desc: "Warm alabaster & sapphire",
+    surfaceColor: "#F5F2EB",
+    accentColor: "#4F46E5",
+  },
+];
+
+const THEME_STORAGE_KEY = "tf_admin_studio_theme";
+
+function subscribeAdminTheme(callback: () => void) {
+  if (typeof window === "undefined") return () => undefined;
+  window.addEventListener("tf-admin-theme-change", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("tf-admin-theme-change", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getAdminThemeSnapshot(): AdminThemeId {
+  if (typeof window === "undefined") return "light-blue";
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === "techforbs-dark" || saved === "editorial-ivory"
+    ? saved
+    : "light-blue";
+}
+
+function getServerAdminThemeSnapshot(): AdminThemeId {
+  return "light-blue";
+}
 
 function createNewCardDraft(): DraftCard {
   return {
@@ -213,6 +269,46 @@ export default function AdminPortfolioView({
       ? initialCaseStudies[firstCard.id] ?? buildDefaultCaseStudyForCard(firstCard)
       : createNewStudyDraft(createNewCardDraft())
   );
+
+  // Theme Switcher (persists cleanly in localStorage via useSyncExternalStore)
+  const adminTheme = useSyncExternalStore(
+    subscribeAdminTheme,
+    getAdminThemeSnapshot,
+    getServerAdminThemeSnapshot
+  );
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const selectAdminTheme = (nextTheme: AdminThemeId) => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      window.dispatchEvent(new Event("tf-admin-theme-change"));
+    } catch {
+      // Ignore storage availability error
+    }
+    setThemeMenuOpen(false);
+  };
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const onPointerDown = (ev: MouseEvent) => {
+      if (themeWrapRef.current && !themeWrapRef.current.contains(ev.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setThemeMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [themeMenuOpen]);
+
+  const activeThemeMeta =
+    ADMIN_THEMES.find((t) => t.id === adminTheme) ?? ADMIN_THEMES[0];
 
   // Action feedback states
   const [saving, setSaving] = useState(false);
@@ -674,7 +770,7 @@ export default function AdminPortfolioView({
   // ---------------------------------------------------------------------------
   if (!authenticated) {
     return (
-      <div className="tf-admin-shell">
+      <div className="tf-admin-shell" data-admin-theme={adminTheme}>
         <div className="tf-adm-login-wrap">
           <div className="tf-adm-login-card">
             <span className="tf-adm-login-badge">
@@ -727,7 +823,7 @@ export default function AdminPortfolioView({
             </form>
 
             <div style={{ marginTop: "20px", textAlign: "center" }}>
-              <Link href="/" className="tf-adm-hint" style={{ textDecoration: "underline", color: "#0066CC", fontWeight: 500 }}>
+              <Link href="/" className="tf-adm-login-back">
                 ← Return to TechForbs Website
               </Link>
             </div>
@@ -741,7 +837,7 @@ export default function AdminPortfolioView({
   // AUTHENTICATED ADMIN WORKSPACE
   // ---------------------------------------------------------------------------
   return (
-    <div className="tf-admin-shell">
+    <div className="tf-admin-shell" data-admin-theme={adminTheme}>
       <div className="tf-adm-layout">
         {/* Mobile Backdrop */}
         <div
@@ -750,9 +846,9 @@ export default function AdminPortfolioView({
           aria-hidden="true"
         />
 
-        {/* LEFT SIDEBAR (Clean White & Blue Light Rail) */}
+        {/* LEFT SIDEBAR */}
         <aside className={`tf-adm-sidebar ${drawerOpen ? "is-open" : ""}`}>
-          <div className="tf-adm-brand-bar">
+          <div className="tf-adm-brand-bar" ref={themeWrapRef}>
             <div className="tf-adm-brand-lockup">
               <div className="tf-adm-brand-mark">TF</div>
               <div>
@@ -760,6 +856,71 @@ export default function AdminPortfolioView({
                 <div className="tf-adm-brand-role">Editorial Site Studio</div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setThemeMenuOpen((prev) => !prev)}
+              aria-expanded={themeMenuOpen}
+              aria-haspopup="menu"
+              aria-label="Switch Admin Panel Theme"
+              className="tf-adm-theme-trigger"
+              title={`Theme: ${activeThemeMeta.name}`}
+            >
+              <span className="tf-adm-theme-swatches" aria-hidden="true">
+                <span
+                  className="tf-adm-theme-dot"
+                  style={{ backgroundColor: activeThemeMeta.surfaceColor }}
+                />
+                <span
+                  className="tf-adm-theme-dot"
+                  style={{ backgroundColor: activeThemeMeta.accentColor }}
+                />
+              </span>
+              <span>Theme</span>
+              <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
+              </svg>
+            </button>
+
+            {themeMenuOpen && (
+              <div className="tf-adm-theme-menu" role="menu" aria-label="Admin Studio Themes">
+                <div className="tf-adm-theme-menu-head">Select Workspace Theme</div>
+                {ADMIN_THEMES.map((themeOpt) => {
+                  const selected = themeOpt.id === adminTheme;
+                  return (
+                    <button
+                      key={themeOpt.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => selectAdminTheme(themeOpt.id)}
+                      className={`tf-adm-theme-opt ${selected ? "is-selected" : ""}`}
+                    >
+                      <span className="tf-adm-theme-opt-left">
+                        <span
+                          className="tf-adm-theme-preview"
+                          style={{ backgroundColor: themeOpt.surfaceColor }}
+                        >
+                          <span
+                            className="tf-adm-theme-preview-accent"
+                            style={{ backgroundColor: themeOpt.accentColor }}
+                          />
+                        </span>
+                        <span>
+                          <div className="tf-adm-theme-opt-title">{themeOpt.name}</div>
+                          <div className="tf-adm-theme-opt-desc">{themeOpt.desc}</div>
+                        </span>
+                      </span>
+                      {selected && (
+                        <span className="tf-adm-theme-check" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="tf-adm-db-pill" title="Active Data Persistence Layer">
@@ -773,7 +934,7 @@ export default function AdminPortfolioView({
                   : "Local JSON Fallback"}
               </span>
             </span>
-            <span style={{ color: "#0066CC", fontWeight: 700, fontSize: "10.5px", letterSpacing: "0.04em" }}>SYNC</span>
+            <span className="tf-adm-sync-tag">SYNC</span>
           </div>
 
           <nav className="tf-adm-nav-scroll" aria-label="Site Content Explorer">
