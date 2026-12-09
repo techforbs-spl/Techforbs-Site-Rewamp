@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  BRAND_LOGOS,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
@@ -11,8 +10,25 @@ import {
   buildDefaultCaseStudyForCard,
   type PortfolioCaseStudy,
 } from "@/data/portfolioCaseStudies";
+import {
+  getDefaultSiteCmsConfig,
+  type SiteCmsConfig,
+  type SiteCmsSectionKey,
+} from "@/data/siteCmsDefaults";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import CaseStudyDetailsEditor from "@/components/admin/CaseStudyDetailsEditor";
-import { cx } from "@/components/types";
+import NavbarEditor from "@/components/admin/NavbarEditor";
+import FooterEditor from "@/components/admin/FooterEditor";
+import HomeSectionEditors from "@/components/admin/HomeSectionEditors";
+import {
+  AdminBandHeader,
+  AdminCard,
+  AdminField,
+  AdminImageField,
+  AdminStringChips,
+  AdminTextArea,
+  PublishTogglePill,
+} from "@/components/admin/AdminSharedControls";
 
 export interface AdminPortfolioViewProps {
   initialConfigured: boolean;
@@ -20,6 +36,7 @@ export interface AdminPortfolioViewProps {
   initialAuthenticated: boolean;
   initialItems: PortfolioShowcaseItem[];
   initialCaseStudies?: Record<string, PortfolioCaseStudy>;
+  initialCmsConfig?: SiteCmsConfig;
   initialSource: "mysql" | "file" | "default";
 }
 
@@ -37,7 +54,31 @@ interface DraftCard {
   industry: string;
   deliverable: string;
   tags: string[];
+  visible: boolean;
 }
+
+type ActiveTarget =
+  | { kind: "navbar" }
+  | { kind: "home"; sectionKey: Exclude<SiteCmsSectionKey, "navbar" | "footer"> }
+  | { kind: "portfolio-card"; cardId: string | "new" }
+  | { kind: "footer" };
+
+const HOME_SECTION_MENU: ReadonlyArray<{
+  key: Exclude<SiteCmsSectionKey, "navbar" | "footer">;
+  code: string;
+  label: string;
+}> = [
+  { key: "home.hero", code: "01", label: "Hero Stage" },
+  { key: "home.buildFor", code: "02", label: "Who We Build For" },
+  { key: "home.brandLogos", code: "03", label: "Brand Logos (10 Brands)" },
+  { key: "home.customers", code: "04", label: "Our Customers" },
+  { key: "home.solutions", code: "05", label: "What We Do" },
+  { key: "home.portfolio", code: "06", label: "Portfolio Section" },
+  { key: "home.testimonials", code: "07", label: "Testimonials" },
+  { key: "home.team", code: "08", label: "Our Team" },
+  { key: "home.faq", code: "09", label: "Frequently Asked Questions" },
+  { key: "home.contact", code: "10", label: "Contact Us" },
+];
 
 const CATEGORY_OPTIONS: ReadonlyArray<{
   value: PortfolioShowcaseCategory;
@@ -49,20 +90,43 @@ const CATEGORY_OPTIONS: ReadonlyArray<{
   { value: "experience", label: "Architecture & Mobility" },
 ];
 
-const EMPTY_DRAFT: DraftCard = {
-  brand: "",
-  title: "",
-  description: "",
-  image: "/images/portfolio/01-allmax.webp",
-  bgColor: "#13141f",
-  logoSrc: "/images/clients/allmax-white.png",
-  logoAlt: "",
-  logoMode: "original",
-  category: "ecommerce",
-  industry: "",
-  deliverable: "",
-  tags: ["Next.js", "UI/UX"],
-};
+function createNewCardDraft(): DraftCard {
+  return {
+    brand: "",
+    title: "",
+    description: "",
+    image: "/images/portfolio/01-allmax.webp",
+    bgColor: "#2F4665",
+    logoSrc: "/images/clients/allmax-white.webp",
+    logoAlt: "",
+    logoMode: "original",
+    category: "ecommerce",
+    industry: "E-Commerce",
+    deliverable: "Custom Engineering",
+    tags: ["Shopify Plus", "Custom UX"],
+    visible: true,
+  };
+}
+
+function createNewStudyDraft(card: DraftCard): PortfolioCaseStudy {
+  return buildDefaultCaseStudyForCard({
+    id: "new-project",
+    brand: card.brand || "New Client Brand",
+    title: card.title || "Scalable Flagship Platform",
+    description:
+      card.description ||
+      "Custom engineered web architecture delivering measurable speed, reliability, and conversion lift.",
+    image: card.image,
+    bgColor: card.bgColor,
+    logoSrc: card.logoSrc,
+    logoAlt: card.brand || "New Client Brand",
+    logoMode: card.logoMode,
+    category: card.category,
+    industry: card.industry || "E-Commerce",
+    deliverable: card.deliverable || "Custom Engineering",
+    tags: card.tags,
+  });
+}
 
 function itemToDraft(item: PortfolioShowcaseItem): DraftCard {
   return {
@@ -79,7 +143,25 @@ function itemToDraft(item: PortfolioShowcaseItem): DraftCard {
     industry: item.industry,
     deliverable: item.deliverable,
     tags: [...item.tags],
+    visible: item.visible !== false,
   };
+}
+
+function getCmsVisibility(
+  cms: SiteCmsConfig,
+  sectionKey: SiteCmsSectionKey
+): boolean {
+  if (sectionKey === "navbar") return cms.navbar.visible;
+  if (sectionKey === "footer") return cms.footer.visible;
+  const subKey = sectionKey.slice(5) as keyof SiteCmsConfig["home"];
+  return cms.home[subKey].visible;
+}
+
+function getSectionPayload(cms: SiteCmsConfig, sectionKey: SiteCmsSectionKey): unknown {
+  if (sectionKey === "navbar") return cms.navbar;
+  if (sectionKey === "footer") return cms.footer;
+  const subKey = sectionKey.slice(5) as keyof SiteCmsConfig["home"];
+  return cms.home[subKey];
 }
 
 export default function AdminPortfolioView({
@@ -88,87 +170,113 @@ export default function AdminPortfolioView({
   initialAuthenticated,
   initialItems,
   initialCaseStudies = {},
+  initialCmsConfig,
   initialSource,
 }: AdminPortfolioViewProps) {
+  const { notifyCmsUpdated } = useSiteCms();
   const [configured] = useState(initialConfigured);
   const [databaseConfigured] = useState(initialDatabaseConfigured);
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
+  const [dataSource, setDataSource] = useState<"mysql" | "file" | "default">(initialSource);
+
+  // Login State
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+
+  // Saved server state + working draft state
+  const seedCms = initialCmsConfig ?? getDefaultSiteCmsConfig();
+  const [savedCms, setSavedCms] = useState<SiteCmsConfig>(seedCms);
+  const [draftCms, setDraftCms] = useState<SiteCmsConfig>(seedCms);
+
   const [items, setItems] = useState<PortfolioShowcaseItem[]>(initialItems);
   const [caseStudies, setCaseStudies] = useState<Record<string, PortfolioCaseStudy>>(
     initialCaseStudies
   );
-  const [dataSource, setDataSource] = useState<"mysql" | "file" | "default">(initialSource);
 
-  // Login state
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  // Navigation & Drawer
+  const [activeTarget, setActiveTarget] = useState<ActiveTarget>({
+    kind: "home",
+    sectionKey: "home.hero",
+  });
+  const [homeDropdownOpen, setHomeDropdownOpen] = useState(true);
+  const [portfolioDropdownOpen, setPortfolioDropdownOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Toolbar & feedback state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterCat, setFilterCat] = useState<"all" | PortfolioShowcaseCategory>("all");
+  // Portfolio Card Draft
+  const firstCard = initialItems[0];
+  const [cardDraft, setCardDraft] = useState<DraftCard>(() =>
+    firstCard ? itemToDraft(firstCard) : createNewCardDraft()
+  );
+  const [studyDraft, setStudyDraft] = useState<PortfolioCaseStudy>(() =>
+    firstCard
+      ? initialCaseStudies[firstCard.id] ?? buildDefaultCaseStudyForCard(firstCard)
+      : createNewStudyDraft(createNewCardDraft())
+  );
+
+  // Action feedback states
+  const [saving, setSaving] = useState(false);
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [statusBanner, setStatusBanner] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
-
-  // Editor modal state
-  const [editorMode, setEditorMode] = useState<"create" | "edit" | null>(null);
-  const [editorTab, setEditorTab] = useState<"card" | "details">("card");
-  const [draft, setDraft] = useState<DraftCard>(EMPTY_DRAFT);
-  const [caseStudyDraft, setCaseStudyDraft] = useState<PortfolioCaseStudy>(() =>
-    buildDefaultCaseStudyForCard({
-      id: "new-project",
-      ...EMPTY_DRAFT,
-    })
-  );
-  const [tagInput, setTagInput] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [uploadingField, setUploadingField] = useState<string | null>(null);
-  const [editorError, setEditorError] = useState<string | null>(null);
-
-  // Delete confirmation & reset state
-  const [deleteTarget, setDeleteTarget] = useState<PortfolioShowcaseItem | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [busyOrder, setBusyOrder] = useState(false);
-
-  const showcaseFileRef = useRef<HTMLInputElement | null>(null);
-  const logoFileRef = useRef<HTMLInputElement | null>(null);
-  const importFileRef = useRef<HTMLInputElement | null>(null);
-
-  const visibleItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return items.filter((item) => {
-      if (filterCat !== "all" && item.category !== filterCat) return false;
-      if (!q) return true;
-      return (
-        item.brand.toLowerCase().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        item.industry.toLowerCase().includes(q) ||
-        item.deliverable.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(q))
-      );
-    });
-  }, [items, filterCat, searchQuery]);
 
   const showToast = (type: "success" | "error", text: string) => {
     setStatusBanner({ type, text });
   };
 
-  const refreshItemsFromServer = async () => {
-    const res = await fetch("/api/portfolio?includeDetails=1", { cache: "no-store" });
-    if (res.ok) {
-      const data = (await res.json()) as {
+  const refreshAllFromServer = async () => {
+    const [pfRes, cmsRes] = await Promise.all([
+      fetch("/api/portfolio?includeDetails=1", { cache: "no-store" }),
+      fetch("/api/cms", { cache: "no-store" }),
+    ]);
+
+    let loadedItems: PortfolioShowcaseItem[] = items;
+    let loadedStudies = caseStudies;
+    let loadedCms = savedCms;
+
+    if (pfRes.ok) {
+      const data = (await pfRes.json()) as {
         items?: PortfolioShowcaseItem[];
         caseStudies?: Record<string, PortfolioCaseStudy>;
         source?: "mysql" | "file" | "default";
       };
-      if (Array.isArray(data.items)) setItems(data.items);
-      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      if (Array.isArray(data.items)) {
+        loadedItems = data.items;
+        setItems(data.items);
+      }
+      if (data.caseStudies) {
+        loadedStudies = data.caseStudies;
+        setCaseStudies(data.caseStudies);
+      }
       if (data.source) setDataSource(data.source);
     }
+
+    if (cmsRes.ok) {
+      const cmsData = (await cmsRes.json()) as {
+        ok?: boolean;
+        config?: SiteCmsConfig;
+        source?: "mysql" | "file" | "default";
+      };
+      if (cmsData.config) {
+        loadedCms = cmsData.config;
+        setSavedCms(cmsData.config);
+        setDraftCms(cmsData.config);
+      }
+      if (cmsData.source) setDataSource(cmsData.source);
+    }
+
+    if (loadedItems[0] && activeTarget.kind !== "portfolio-card") {
+      setCardDraft(itemToDraft(loadedItems[0]));
+      setStudyDraft(
+        loadedStudies[loadedItems[0].id] ?? buildDefaultCaseStudyForCard(loadedItems[0])
+      );
+    }
+
+    notifyCmsUpdated(loadedCms, loadedItems);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -192,9 +300,9 @@ export default function AdminPortfolioView({
       }
 
       setPassword("");
-      await refreshItemsFromServer();
+      await refreshAllFromServer();
       setAuthenticated(true);
-      showToast("success", "Signed in to Portfolio Admin Studio.");
+      showToast("success", "Welcome back to TechForbs CMS Studio.");
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Unable to verify password.");
     } finally {
@@ -208,46 +316,35 @@ export default function AdminPortfolioView({
     setStatusBanner(null);
   };
 
-  const openCreateModal = () => {
-    const seedDraft: DraftCard = {
-      ...EMPTY_DRAFT,
-      tags: ["Shopify Plus", "Custom UX"],
-    };
-    setEditorMode("create");
-    setEditorTab("card");
-    setDraft(seedDraft);
-    setCaseStudyDraft(
-      buildDefaultCaseStudyForCard({
-        id: "new-project",
-        brand: "New Client Brand",
-        title: "Scalable Flagship Platform",
-        description:
-          "Custom engineered web architecture delivering measurable speed, reliability, and conversion lift.",
-        image: seedDraft.image,
-        bgColor: seedDraft.bgColor,
-        logoSrc: seedDraft.logoSrc,
-        logoAlt: "New Client Brand",
-        logoMode: seedDraft.logoMode,
-        category: seedDraft.category,
-        industry: "E-Commerce",
-        deliverable: "Custom Engineering",
-        tags: seedDraft.tags,
-      })
-    );
-    setTagInput("");
-    setEditorError(null);
+  const selectPortfolioCard = (cardId: string | "new") => {
+    setConfirmDeleteId(null);
+    setConfirmReset(false);
+    setStatusBanner(null);
+    setDrawerOpen(false);
+    setActiveTarget({ kind: "portfolio-card", cardId });
+
+    if (cardId === "new") {
+      const fresh = createNewCardDraft();
+      setCardDraft(fresh);
+      setStudyDraft(createNewStudyDraft(fresh));
+      return;
+    }
+
+    const found = items.find((i) => i.id === cardId);
+    if (found) {
+      setCardDraft(itemToDraft(found));
+      setStudyDraft(caseStudies[found.id] ?? buildDefaultCaseStudyForCard(found));
+    }
   };
 
-  const openEditModal = (
-    item: PortfolioShowcaseItem,
-    initialTab: "card" | "details" = "card"
+  const selectCmsTarget = (
+    target: Exclude<ActiveTarget, { kind: "portfolio-card" }>
   ) => {
-    setEditorMode("edit");
-    setEditorTab(initialTab);
-    setDraft(itemToDraft(item));
-    setCaseStudyDraft(caseStudies[item.id] ?? buildDefaultCaseStudyForCard(item));
-    setTagInput("");
-    setEditorError(null);
+    setConfirmDeleteId(null);
+    setConfirmReset(false);
+    setStatusBanner(null);
+    setDrawerOpen(false);
+    setActiveTarget(target);
   };
 
   const uploadMediaAsset = async (
@@ -256,7 +353,7 @@ export default function AdminPortfolioView({
     applyUrl: (url: string) => void
   ) => {
     if (!file) return;
-    setEditorError(null);
+    setStatusBanner(null);
     setUploadingField(uploadKey);
 
     try {
@@ -276,219 +373,222 @@ export default function AdminPortfolioView({
       }
 
       applyUrl(data.url);
+      showToast("success", "Image uploaded cleanly to Hostinger MySQL.");
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Image upload failed.");
+      showToast("error", err instanceof Error ? err.message : "Image upload failed.");
     } finally {
       setUploadingField(null);
     }
   };
 
-  const handleUploadFile = async (
-    file: File | undefined,
-    targetField: "image" | "logoSrc"
-  ) => {
-    await uploadMediaAsset(file, targetField, (url) => {
-      setDraft((prev) => ({
-        ...prev,
-        [targetField]: url,
-        ...(targetField === "logoSrc" ? { logoMode: "original" } : {}),
-      }));
-      if (targetField === "image" && editorMode === "create") {
-        setCaseStudyDraft((prev) => ({
-          ...prev,
-          heroImage: url,
-          challengeImage: url,
-          implementationImage: url,
-          galleryImages: [url, url],
-        }));
+  const currentCmsSectionKey: SiteCmsSectionKey | null = useMemo(() => {
+    if (activeTarget.kind === "navbar") return "navbar";
+    if (activeTarget.kind === "footer") return "footer";
+    if (activeTarget.kind === "home") return activeTarget.sectionKey;
+    return null;
+  }, [activeTarget]);
+
+  const isDirty = useMemo(() => {
+    if (currentCmsSectionKey) {
+      return (
+        JSON.stringify(getSectionPayload(draftCms, currentCmsSectionKey)) !==
+        JSON.stringify(getSectionPayload(savedCms, currentCmsSectionKey))
+      );
+    }
+    if (activeTarget.kind === "portfolio-card") {
+      if (activeTarget.cardId === "new") return true;
+      const origItem = items.find((i) => i.id === activeTarget.cardId);
+      if (!origItem) return false;
+      const origStudy =
+        caseStudies[origItem.id] ?? buildDefaultCaseStudyForCard(origItem);
+      return (
+        JSON.stringify(cardDraft) !== JSON.stringify(itemToDraft(origItem)) ||
+        JSON.stringify(studyDraft) !== JSON.stringify(origStudy)
+      );
+    }
+    return false;
+  }, [
+    activeTarget,
+    cardDraft,
+    caseStudies,
+    currentCmsSectionKey,
+    draftCms,
+    items,
+    savedCms,
+    studyDraft,
+  ]);
+
+  const handleSaveCmsSection = async () => {
+    if (!currentCmsSectionKey || saving) return;
+    setSaving(true);
+    setStatusBanner(null);
+
+    try {
+      const payload = getSectionPayload(draftCms, currentCmsSectionKey);
+      const res = await fetch("/api/cms", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sectionKey: currentCmsSectionKey, payload }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        config?: SiteCmsConfig;
+        source?: "mysql" | "file" | "default";
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.config) {
+        throw new Error(data.error || "Unable to save section changes.");
       }
-    });
+
+      setSavedCms(data.config);
+      setDraftCms(data.config);
+      if (data.source) setDataSource(data.source);
+      notifyCmsUpdated(data.config, items);
+      showToast("success", "Changes saved and published live across the site.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Failed to save section.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleAddTag = () => {
-    const pieces = tagInput
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0 && s.length <= 48);
-    if (pieces.length === 0) return;
-
-    setDraft((prev) => {
-      const merged = Array.from(new Set([...prev.tags, ...pieces])).slice(0, 12);
-      return { ...prev, tags: merged };
-    });
-    setTagInput("");
+  const handleDiscardChanges = () => {
+    if (currentCmsSectionKey) {
+      setDraftCms(savedCms);
+      showToast("success", "Unsaved draft changes discarded.");
+      return;
+    }
+    if (activeTarget.kind === "portfolio-card") {
+      selectPortfolioCard(activeTarget.cardId);
+      showToast("success", "Reverted card changes.");
+    }
   };
 
-  const handleRemoveTag = (tagToRemove: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      tags: prev.tags.filter((t) => t !== tagToRemove),
-    }));
+  const handleResetCmsSection = async () => {
+    if (!currentCmsSectionKey || saving) return;
+    setSaving(true);
+    setConfirmReset(false);
+    try {
+      const res = await fetch("/api/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset", sectionKey: currentCmsSectionKey }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        config?: SiteCmsConfig;
+        source?: "mysql" | "file" | "default";
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.config) {
+        throw new Error(data.error || "Unable to reset section.");
+      }
+      setSavedCms(data.config);
+      setDraftCms(data.config);
+      if (data.source) setDataSource(data.source);
+      notifyCmsUpdated(data.config, items);
+      showToast("success", "Section restored to defaults and synced live.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Reset failed.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleSaveCard = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (saving || !editorMode) return;
-
+  const handleSavePortfolioCard = async () => {
+    if (saving || activeTarget.kind !== "portfolio-card") return;
     if (
-      !draft.brand.trim() ||
-      !draft.title.trim() ||
-      !draft.description.trim() ||
-      !draft.industry.trim() ||
-      !draft.deliverable.trim() ||
-      !draft.image.trim() ||
-      !draft.logoSrc.trim() ||
-      draft.tags.length === 0
+      !cardDraft.brand.trim() ||
+      !cardDraft.title.trim() ||
+      !cardDraft.description.trim() ||
+      !cardDraft.industry.trim() ||
+      !cardDraft.deliverable.trim() ||
+      !cardDraft.image.trim() ||
+      !cardDraft.logoSrc.trim() ||
+      cardDraft.tags.length === 0
     ) {
-      setEditorTab("card");
-      setEditorError("Please complete all required fields on the Card Summary tab.");
+      showToast(
+        "error",
+        "Please complete Brand, Title, Description, Industry, Deliverable, Images, and Tags under Portfolio Page Card Details."
+      );
       return;
     }
 
-    setEditorError(null);
     setSaving(true);
+    setStatusBanner(null);
 
     try {
-      const payload = {
-        ...draft,
-        logoAlt: draft.logoAlt.trim() || draft.brand.trim(),
-        caseStudy: {
-          ...caseStudyDraft,
-          brand: draft.brand.trim(),
-          industry: draft.industry.trim(),
-          bgColor: draft.bgColor,
-          tags: draft.tags,
-        },
-      };
+      const isCreate = activeTarget.cardId === "new";
+      const url = isCreate
+        ? "/api/portfolio"
+        : `/api/portfolio/${encodeURIComponent(cardDraft.id || activeTarget.cardId)}`;
+      const method = isCreate ? "POST" : "PATCH";
 
-      const isEdit = editorMode === "edit" && draft.id;
-      const endpoint = isEdit
-        ? `/api/portfolio/${encodeURIComponent(draft.id!)}`
-        : "/api/portfolio";
-      const method = isEdit ? "PATCH" : "POST";
-
-      const res = await fetch(endpoint, {
+      const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...cardDraft,
+          logoAlt: cardDraft.logoAlt.trim() || cardDraft.brand.trim(),
+          caseStudy: {
+            ...studyDraft,
+            brand: cardDraft.brand.trim(),
+            industry: cardDraft.industry.trim(),
+            bgColor: cardDraft.bgColor,
+            tags: cardDraft.tags,
+          },
+        }),
       });
+
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
+        item?: PortfolioShowcaseItem;
         items?: PortfolioShowcaseItem[];
         caseStudies?: Record<string, PortfolioCaseStudy>;
         source?: "mysql" | "file" | "default";
         error?: string;
       };
 
-      if (!res.ok || !data.ok || !Array.isArray(data.items)) {
-        throw new Error(data.error || "Unable to save project changes.");
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Unable to save portfolio card.");
       }
 
-      setItems(data.items);
-      if (data.caseStudies) setCaseStudies(data.caseStudies);
-      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
-      setEditorMode(null);
+      const nextItems = data.items ?? items;
+      const nextStudies = data.caseStudies ?? caseStudies;
+      setItems(nextItems);
+      setCaseStudies(nextStudies);
+      if (data.source) setDataSource(data.source);
+
+      if (data.item) {
+        setActiveTarget({ kind: "portfolio-card", cardId: data.item.id });
+        setCardDraft(itemToDraft(data.item));
+        setStudyDraft(
+          nextStudies[data.item.id] ?? buildDefaultCaseStudyForCard(data.item)
+        );
+      }
+
+      notifyCmsUpdated(savedCms, nextItems);
       showToast(
         "success",
-        isEdit
-          ? `Saved "${draft.brand}" card & More Details page.`
-          : `Published "${draft.brand}" card & More Details page.`
+        isCreate
+          ? "New portfolio card and details page created and published live!"
+          : "Portfolio card & More Details page saved and synced live!"
       );
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Failed to save project.");
+      showToast("error", err instanceof Error ? err.message : "Failed to save card.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleConfirmDelete = async () => {
-    if (!deleteTarget || saving) return;
-    setSaving(true);
-
-    try {
-      const res = await fetch(
-        `/api/portfolio/${encodeURIComponent(deleteTarget.id)}`,
-        { method: "DELETE" }
-      );
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        items?: PortfolioShowcaseItem[];
-        caseStudies?: Record<string, PortfolioCaseStudy>;
-        source?: "mysql" | "file" | "default";
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !Array.isArray(data.items)) {
-        throw new Error(data.error || "Failed to delete card.");
-      }
-
-      setItems(data.items);
-      if (data.caseStudies) setCaseStudies(data.caseStudies);
-      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
-      showToast("success", `Removed "${deleteTarget.brand}" and its detail page.`);
-      setDeleteTarget(null);
-    } catch (err) {
-      showToast(
-        "error",
-        err instanceof Error ? err.message : "Unable to remove project card."
-      );
-      setDeleteTarget(null);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleMoveCard = async (itemId: string, direction: -1 | 1) => {
-    if (busyOrder) return;
-    const idx = items.findIndex((it) => it.id === itemId);
-    const targetIdx = idx + direction;
-    if (idx === -1 || targetIdx < 0 || targetIdx >= items.length) return;
-
-    const reordered = [...items];
-    const [moved] = reordered.splice(idx, 1);
-    reordered.splice(targetIdx, 0, moved);
-
-    setBusyOrder(true);
-    setItems(reordered);
-
-    try {
-      const res = await fetch("/api/portfolio", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: reordered }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        items?: PortfolioShowcaseItem[];
-        caseStudies?: Record<string, PortfolioCaseStudy>;
-        source?: "mysql" | "file" | "default";
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !Array.isArray(data.items)) {
-        throw new Error(data.error || "Failed to save new card order.");
-      }
-      setItems(data.items);
-      if (data.caseStudies) setCaseStudies(data.caseStudies);
-      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
-      showToast("success", `Moved "${moved.brand}" to position ${targetIdx + 1}.`);
-    } catch (err) {
-      await refreshItemsFromServer();
-      showToast(
-        "error",
-        err instanceof Error ? err.message : "Could not reorder cards."
-      );
-    } finally {
-      setBusyOrder(false);
-    }
-  };
-
-  const handleResetDefaults = async () => {
+  const handleDeletePortfolioCard = async (cardId: string) => {
     if (saving) return;
     setSaving(true);
+    setConfirmDeleteId(null);
+
     try {
-      const res = await fetch("/api/portfolio", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "reset" }),
+      const res = await fetch(`/api/portfolio/${encodeURIComponent(cardId)}`, {
+        method: "DELETE",
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -497,998 +597,797 @@ export default function AdminPortfolioView({
         source?: "mysql" | "file" | "default";
         error?: string;
       };
-      if (!res.ok || !data.ok || !Array.isArray(data.items)) {
-        throw new Error(data.error || "Reset failed.");
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Unable to delete portfolio card.");
       }
-      setItems(data.items);
-      if (data.caseStudies) setCaseStudies(data.caseStudies);
-      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
-      setConfirmReset(false);
-      showToast("success", "Restored default 10-brand showcase cards and detail pages.");
+
+      const nextItems = data.items ?? items.filter((i) => i.id !== cardId);
+      const nextStudies = data.caseStudies ?? caseStudies;
+      setItems(nextItems);
+      setCaseStudies(nextStudies);
+      if (data.source) setDataSource(data.source);
+
+      if (nextItems[0]) {
+        selectPortfolioCard(nextItems[0].id);
+      } else {
+        selectPortfolioCard("new");
+      }
+
+      notifyCmsUpdated(savedCms, nextItems);
+      showToast("success", "Portfolio card deleted cleanly.");
     } catch (err) {
-      setConfirmReset(false);
-      showToast("error", err instanceof Error ? err.message : "Failed to reset cards.");
+      showToast("error", err instanceof Error ? err.message : "Delete failed.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(items, null, 2) + "\n"], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `techforbs-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-    showToast("success", "Exported JSON backup of all portfolio cards.");
-  };
-
-  const handleImportJson = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const raw = await file.text();
-      const parsed = JSON.parse(raw) as unknown;
-      if (!Array.isArray(parsed)) {
-        throw new Error("Backup JSON must be an array of portfolio cards.");
-      }
-
-      const res = await fetch("/api/portfolio", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: parsed }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        items?: PortfolioShowcaseItem[];
-        caseStudies?: Record<string, PortfolioCaseStudy>;
-        source?: "mysql" | "file" | "default";
-        error?: string;
+  const headerMeta = useMemo(() => {
+    if (activeTarget.kind === "navbar") {
+      return {
+        crumb: "Global Chrome / Header",
+        title: "Navbar Navigation & CTA",
+        visible: draftCms.navbar.visible,
+        setVisible: (visible: boolean) =>
+          setDraftCms((prev) => ({ ...prev, navbar: { ...prev.navbar, visible } })),
       };
-      if (!res.ok || !data.ok || !Array.isArray(data.items)) {
-        throw new Error(data.error || "Import validation failed.");
-      }
-      setItems(data.items);
-      if (data.caseStudies) setCaseStudies(data.caseStudies);
-      setDataSource(data.source ?? (databaseConfigured ? "mysql" : "file"));
-      showToast("success", `Imported ${data.items.length} portfolio cards.`);
-    } catch (err) {
-      showToast("error", err instanceof Error ? err.message : "Invalid JSON backup file.");
     }
-  };
+    if (activeTarget.kind === "footer") {
+      return {
+        crumb: "Global Chrome / Footer",
+        title: "Footer Columns & Legal Info",
+        visible: draftCms.footer.visible,
+        setVisible: (visible: boolean) =>
+          setDraftCms((prev) => ({ ...prev, footer: { ...prev.footer, visible } })),
+      };
+    }
+    if (activeTarget.kind === "home") {
+      const info = HOME_SECTION_MENU.find((s) => s.key === activeTarget.sectionKey)!;
+      const subKey = activeTarget.sectionKey.slice(5) as keyof SiteCmsConfig["home"];
+      return {
+        crumb: `Home Page / Section ${info.code}`,
+        title: info.label,
+        visible: draftCms.home[subKey].visible,
+        setVisible: (visible: boolean) =>
+          setDraftCms((prev) => ({
+            ...prev,
+            home: {
+              ...prev.home,
+              [subKey]: { ...prev.home[subKey], visible },
+            },
+          })),
+      };
+    }
+    const isNew = activeTarget.cardId === "new";
+    return {
+      crumb: isNew ? "Portfolio Page / Create Card" : `Portfolio Page / ${cardDraft.brand || "Brand Card"}`,
+      title: isNew
+        ? "Create New Portfolio Card & Case Study"
+        : `${cardDraft.brand || "Portfolio Brand"}`,
+      visible: cardDraft.visible,
+      setVisible: (visible: boolean) => setCardDraft((prev) => ({ ...prev, visible })),
+    };
+  }, [activeTarget, cardDraft, draftCms]);
 
+  // ---------------------------------------------------------------------------
+  // AUTHENTICATION SCREEN (Exclusive Palette)
+  // ---------------------------------------------------------------------------
   if (!authenticated) {
     return (
-      <div className="tf-admin-login-shell">
-        <div className="tf-admin-login-glow" aria-hidden="true" />
-        <div className="tf-admin-login-card">
-          <div className="tf-admin-login-brand">
-            <img
-              src="/images/brand/techforbs-logo-white.png"
-              alt="TechForbs"
-              width={180}
-              height={27}
-              className="tf-admin-login-logo"
-            />
-            <span className="tf-admin-badge">Portfolio CMS</span>
-          </div>
+      <div className="tf-admin-shell">
+        <div className="tf-adm-login-wrap">
+          <div className="tf-adm-login-card">
+            <span className="tf-adm-login-badge">
+              <span className="tf-adm-db-dot" />
+              TechForbs Editorial CMS Studio
+            </span>
 
-          <h1 className="tf-admin-login-title">Portfolio Admin Studio</h1>
-          <p className="tf-admin-login-desc">
-            Sign in with your administrator password to add, edit, reorder, or remove project
-            cards shown on <code>/portfolio</code>.
-          </p>
+            <h1 className="tf-adm-login-title">Sign In to Manage Site</h1>
+            <p className="tf-adm-login-sub">
+              Edit Navbar, all Home sections, Portfolio showcase cards, More Details pages, and Footer synced with Hostinger MySQL.
+            </p>
 
-          {!configured && (
-            <div className="tf-admin-alert is-warning" role="alert">
-              <strong>Setup needed:</strong> Add <code>ADMIN_PASSWORD</code> to your server
-              environment variables to enable login.
-            </div>
-          )}
+            {!configured && (
+              <div className="tf-adm-banner is-error" style={{ marginBottom: "16px" }}>
+                Admin password is not configured (`ADMIN_PASSWORD` missing).
+              </div>
+            )}
 
-          {authError && (
-            <div className="tf-admin-alert is-error" role="alert">
-              {authError}
-            </div>
-          )}
+            <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              <div className="tf-adm-field">
+                <label className="tf-adm-label" htmlFor="adm-login-password">
+                  Administrator Passcode
+                </label>
+                <input
+                  id="adm-login-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter admin password"
+                  className="tf-adm-input"
+                  autoComplete="current-password"
+                />
+              </div>
 
-          <form onSubmit={handleLogin} className="tf-admin-login-form">
-            <label htmlFor="tf-admin-password" className="tf-admin-label">
-              Admin Password
-            </label>
-            <div className="tf-admin-password-wrap">
-              <input
-                id="tf-admin-password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
-                autoComplete="current-password"
-                required
-                className="tf-admin-input"
-              />
+              {authError && (
+                <div className="tf-adm-banner is-error" role="alert">
+                  {authError}
+                </div>
+              )}
+
               <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="tf-admin-eye-btn"
+                type="submit"
+                disabled={authLoading || !configured}
+                className="tf-adm-btn-primary"
+                style={{ width: "100%", padding: "11px 16px" }}
               >
-                {showPassword ? "Hide" : "Show"}
+                {authLoading ? "Verifying Session..." : "Unlock CMS Studio"}
               </button>
+            </form>
+
+            <div style={{ marginTop: "20px", textAlign: "center" }}>
+              <Link href="/" className="tf-adm-hint" style={{ textDecoration: "underline", color: "#BC9D71" }}>
+                ← Return to TechForbs Website
+              </Link>
             </div>
-
-            <button
-              type="submit"
-              disabled={authLoading || !configured}
-              className="button tf-admin-submit-btn"
-            >
-              {authLoading ? "Verifying..." : "Unlock Studio"}
-            </button>
-          </form>
-
-          <div className="tf-admin-login-links">
-            <Link href="/portfolio" className="tf-admin-link">
-              View /portfolio ↗
-            </Link>
-            <Link href="/" className="tf-admin-link">
-              Back to Website
-            </Link>
           </div>
         </div>
       </div>
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // AUTHENTICATED ADMIN WORKSPACE
+  // ---------------------------------------------------------------------------
   return (
-    <div className="tf-admin-page">
-      {/* Top Studio Navigation */}
-      <header className="tf-admin-header">
-        <div className="container tf-pf-container tf-admin-header__inner">
-          <div className="tf-admin-header__brand">
-            <Link href="/" className="tf-admin-header__logo-link" title="TechForbs Home">
-              <img
-                src="/images/brand/techforbs-logo-white.png"
-                alt="TechForbs"
-                width={156}
-                height={24}
-              />
-            </Link>
-            <span className="tf-admin-badge">Portfolio Admin</span>
-            <span className="tf-admin-source-pill">
-              {dataSource === "mysql"
-                ? "MySQL Database"
-                : dataSource === "file"
-                  ? "Live Saved Data"
-                  : "Default Seed"}{" "}
-              • {items.length} Cards
-            </span>
-            <span
-              className={cx(
-                "tf-admin-cdn-pill",
-                databaseConfigured ? "is-ready" : "is-missing"
-              )}
-            >
-              {databaseConfigured ? "MySQL Connected" : "MySQL Env Needed"}
-            </span>
+    <div className="tf-admin-shell">
+      <div className="tf-adm-layout">
+        {/* Mobile Backdrop */}
+        <div
+          className={`tf-adm-drawer-backdrop ${drawerOpen ? "is-open" : ""}`}
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+
+        {/* LEFT SIDEBAR (#42331F Walnut + #876940 Brass + #BC9D71 Sand) */}
+        <aside className={`tf-adm-sidebar ${drawerOpen ? "is-open" : ""}`}>
+          <div className="tf-adm-brand-bar">
+            <div className="tf-adm-brand-lockup">
+              <div className="tf-adm-brand-mark">TF</div>
+              <div>
+                <div className="tf-adm-brand-name">TechForbs CMS</div>
+                <div className="tf-adm-brand-role">Editorial Site Studio</div>
+              </div>
+            </div>
           </div>
 
-          <div className="tf-admin-header__actions">
+          <div className="tf-adm-db-pill" title="Active Data Persistence Layer">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
+              <span className="tf-adm-db-dot" />
+              <span>
+                {dataSource === "mysql"
+                  ? "Hostinger MySQL Live"
+                  : databaseConfigured
+                  ? "MySQL Configured"
+                  : "Local JSON Fallback"}
+              </span>
+            </span>
+            <span style={{ color: "#BC9D71", fontWeight: 700, fontSize: "10.5px" }}>SYNC</span>
+          </div>
+
+          <nav className="tf-adm-nav-scroll" aria-label="Site Content Explorer">
+            {/* 1. NAVBAR */}
+            <div className={`tf-adm-group ${activeTarget.kind === "navbar" ? "is-active-group" : ""}`}>
+              <button
+                type="button"
+                onClick={() => selectCmsTarget({ kind: "navbar" })}
+                className={`tf-adm-group-head ${activeTarget.kind === "navbar" ? "is-selected" : ""}`}
+              >
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="5" rx="1.5" />
+                    <path d="M3 14h18M3 19h12" />
+                  </svg>
+                  <span>Navbar</span>
+                </span>
+                <span
+                  className={`tf-adm-vis-dot ${!draftCms.navbar.visible ? "is-hidden" : ""}`}
+                  title={draftCms.navbar.visible ? "Published" : "Hidden"}
+                />
+              </button>
+            </div>
+
+            {/* 2. HOME PAGE (Expandable 10 Sections) */}
+            <div className={`tf-adm-group ${activeTarget.kind === "home" ? "is-active-group" : ""}`}>
+              <button
+                type="button"
+                onClick={() => setHomeDropdownOpen((o) => !o)}
+                className={`tf-adm-group-head ${activeTarget.kind === "home" ? "is-selected" : ""}`}
+                aria-expanded={homeDropdownOpen}
+              >
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                  </svg>
+                  <span>Home Page</span>
+                </span>
+                <svg
+                  className={`tf-adm-chevron ${homeDropdownOpen ? "is-open" : ""}`}
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
+                </svg>
+              </button>
+
+              {homeDropdownOpen && (
+                <div className="tf-adm-sublist">
+                  {HOME_SECTION_MENU.map((sec) => {
+                    const active =
+                      activeTarget.kind === "home" && activeTarget.sectionKey === sec.key;
+                    const vis = getCmsVisibility(draftCms, sec.key);
+                    return (
+                      <button
+                        key={sec.key}
+                        type="button"
+                        onClick={() => selectCmsTarget({ kind: "home", sectionKey: sec.key })}
+                        className={`tf-adm-subbtn ${active ? "is-active" : ""}`}
+                      >
+                        <span className="tf-adm-subbtn-label">
+                          {sec.code} · {sec.label}
+                        </span>
+                        <span
+                          className={`tf-adm-vis-dot ${!vis ? "is-hidden" : ""}`}
+                          title={vis ? "Published" : "Hidden"}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 3. PORTFOLIO PAGE (Expandable Brand Cards + More Details) */}
+            <div className={`tf-adm-group ${activeTarget.kind === "portfolio-card" ? "is-active-group" : ""}`}>
+              <button
+                type="button"
+                onClick={() => setPortfolioDropdownOpen((o) => !o)}
+                className={`tf-adm-group-head ${activeTarget.kind === "portfolio-card" ? "is-selected" : ""}`}
+                aria-expanded={portfolioDropdownOpen}
+              >
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M3 10h18M9 10v10" />
+                  </svg>
+                  <span>Portfolio Page ({items.length})</span>
+                </span>
+                <svg
+                  className={`tf-adm-chevron ${portfolioDropdownOpen ? "is-open" : ""}`}
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
+                </svg>
+              </button>
+
+              {portfolioDropdownOpen && (
+                <div className="tf-adm-sublist">
+                  <button
+                    type="button"
+                    onClick={() => selectPortfolioCard("new")}
+                    className={`tf-adm-add-card-nav ${
+                      activeTarget.kind === "portfolio-card" && activeTarget.cardId === "new"
+                        ? "is-active"
+                        : ""
+                    }`}
+                  >
+                    <span>+ Add New Brand Card</span>
+                  </button>
+
+                  {items.map((item) => {
+                    const active =
+                      activeTarget.kind === "portfolio-card" && activeTarget.cardId === item.id;
+                    const vis = item.visible !== false;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => selectPortfolioCard(item.id)}
+                        className={`tf-adm-subbtn ${active ? "is-active" : ""}`}
+                      >
+                        <span className="tf-adm-subbtn-label">{item.brand}</span>
+                        <span
+                          className={`tf-adm-vis-dot ${!vis ? "is-hidden" : ""}`}
+                          title={vis ? "Published" : "Hidden"}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 4. FOOTER */}
+            <div className={`tf-adm-group ${activeTarget.kind === "footer" ? "is-active-group" : ""}`}>
+              <button
+                type="button"
+                onClick={() => selectCmsTarget({ kind: "footer" })}
+                className={`tf-adm-group-head ${activeTarget.kind === "footer" ? "is-selected" : ""}`}
+              >
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="16" rx="1.5" />
+                    <path d="M3 15h18" />
+                  </svg>
+                  <span>Footer</span>
+                </span>
+                <span
+                  className={`tf-adm-vis-dot ${!draftCms.footer.visible ? "is-hidden" : ""}`}
+                  title={draftCms.footer.visible ? "Published" : "Hidden"}
+                />
+              </button>
+            </div>
+          </nav>
+
+          <div className="tf-adm-sidebar-foot">
             <Link
-              href="/portfolio"
+              href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="tf-admin-btn-secondary"
+              className="tf-adm-btn-brass tf-adm-is-sm"
             >
-              View Live /portfolio ↗
+              Preview Site ↗
             </Link>
-            <button
-              type="button"
-              onClick={handleExportJson}
-              className="tf-admin-btn-secondary"
-            >
-              Export JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => importFileRef.current?.click()}
-              className="tf-admin-btn-secondary"
-            >
-              Import JSON
-            </button>
-            <input
-              ref={importFileRef}
-              type="file"
-              accept="application/json,.json"
-              className="sr-only"
-              onChange={(e) => {
-                void handleImportJson(e.target.files?.[0]);
-                e.currentTarget.value = "";
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="tf-admin-btn-secondary"
-            >
-              Reset Defaults
-            </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="tf-admin-btn-ghost"
+              className="tf-adm-btn-secondary tf-adm-is-sm"
             >
               Sign Out
             </button>
           </div>
-        </div>
-      </header>
+        </aside>
 
-      <main className="container tf-pf-container tf-admin-main">
-        {statusBanner && (
-          <div
-            className={cx(
-              "tf-admin-alert tf-admin-banner",
-              statusBanner.type === "error" ? "is-error" : "is-success"
-            )}
-            role="status"
-          >
-            <span>{statusBanner.text}</span>
-            <button
-              type="button"
-              className="tf-admin-alert__close"
-              onClick={() => setStatusBanner(null)}
-              aria-label="Dismiss message"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {/* Controls Bar */}
-        <section className="tf-admin-controls">
-          <div className="tf-admin-search-wrap">
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search brand, headline, description, caption, or capsule tag..."
-              className="tf-admin-input"
-              aria-label="Search portfolio projects"
-            />
-          </div>
-
-          <div className="tf-admin-filters">
-            <button
-              type="button"
-              className={cx("tf-pf-filter-chip", filterCat === "all" && "is-active")}
-              onClick={() => setFilterCat("all")}
-            >
-              All ({items.length})
-            </button>
-            {CATEGORY_OPTIONS.map((opt) => (
+        {/* RIGHT FOCUSED CANVAS (#2F4665 Navy + #5075AA Cobalt) */}
+        <main className="tf-adm-main">
+          <header className="tf-adm-topbar">
+            <div className="tf-adm-topbar-left">
               <button
-                key={opt.value}
                 type="button"
-                className={cx("tf-pf-filter-chip", filterCat === opt.value && "is-active")}
-                onClick={() => setFilterCat(opt.value)}
+                className="tf-adm-mobile-menu-btn"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open section navigation"
               >
-                {opt.label}
+                ☰
               </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="button tf-admin-add-btn"
-          >
-            + Add New Card
-          </button>
-        </section>
-
-        {/* Cards Management Grid */}
-        {visibleItems.length === 0 ? (
-          <div className="tf-pf-empty">
-            <p>No portfolio cards match your current filter.</p>
-            <button
-              type="button"
-              className="tf-admin-btn-secondary"
-              onClick={() => {
-                setFilterCat("all");
-                setSearchQuery("");
-              }}
-            >
-              Clear Filters
-            </button>
-          </div>
-        ) : (
-          <section className="tf-admin-cards-grid" aria-label="Managed portfolio cards">
-            {visibleItems.map((item) => {
-              const globalIndex = items.findIndex((it) => it.id === item.id);
-              return (
-                <article key={item.id} className="tf-admin-card">
-                  <div className="tf-admin-card__media" style={{ backgroundColor: item.bgColor }}>
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="tf-admin-card__img"
-                    />
-                    <div className="tf-admin-card__overlay" />
-                    <div className="tf-admin-card__top">
-                      <div className="tf-pf-card__logo-pill">
-                        <img
-                          src={item.logoSrc}
-                          alt={item.logoAlt}
-                          className={cx(
-                            "tf-pf-card__logo-img",
-                            item.logoMode === "original" && "is-original"
-                          )}
-                        />
-                      </div>
-                      <span className="tf-pf-card__index-badge">
-                        {String(globalIndex + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="tf-admin-card__body">
-                    <div className="tf-pf-card__meta">
-                      <span className="tf-pf-card__industry">{item.industry}</span>
-                      <span className="tf-pf-card__dot" aria-hidden="true" />
-                      <span className="tf-pf-card__deliverable">{item.deliverable}</span>
-                    </div>
-
-                    <h2 className="tf-admin-card__title">{item.title}</h2>
-                    <p className="tf-admin-card__desc">{item.description}</p>
-
-                    <div className="tf-pf-card__tags">
-                      {item.tags.map((tag) => (
-                        <span key={tag} className="cms-tag tf-pf-card__tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="tf-admin-card__actions">
-                      <div className="tf-admin-order-btns">
-                        <button
-                          type="button"
-                          disabled={busyOrder || globalIndex === 0}
-                          onClick={() => void handleMoveCard(item.id, -1)}
-                          title="Move card earlier"
-                          className="tf-admin-icon-btn"
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyOrder || globalIndex === items.length - 1}
-                          onClick={() => void handleMoveCard(item.id, 1)}
-                          title="Move card later"
-                          className="tf-admin-icon-btn"
-                        >
-                          ↓
-                        </button>
-                      </div>
-
-                      <div className="tf-admin-crud-btns">
-                        <Link
-                          href={`/portfolio/${item.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="tf-admin-btn-secondary is-compact"
-                          title="Preview live More Details page"
-                        >
-                          View ↗
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(item, "card")}
-                          className="tf-admin-btn-secondary is-compact"
-                        >
-                          Edit Card
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(item, "details")}
-                          className="tf-admin-btn-secondary is-compact"
-                        >
-                          Details
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(item)}
-                          className="tf-admin-btn-danger is-compact"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </section>
-        )}
-      </main>
-
-      {/* Add / Edit Project Card Modal */}
-      {editorMode && (
-        <div
-          className="tf-admin-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="tf-admin-modal-title"
-        >
-          <div className="tf-admin-modal">
-            <div className="tf-admin-modal__header">
               <div>
-                <h2 id="tf-admin-modal-title" className="tf-admin-modal__title">
-                  {editorMode === "create"
-                    ? "Add New Portfolio Card & Details Page"
-                    : `Edit Project — ${draft.brand || "Project"}`}
-                </h2>
-                <p className="tf-admin-modal__sub">
-                  Changes publish directly to MySQL and update both <code>/portfolio</code> and{" "}
-                  <code>/portfolio/{draft.id || "slug"}</code>.
-                </p>
+                <div className="tf-adm-crumb">{headerMeta.crumb}</div>
+                <h1 className="tf-adm-page-title">{headerMeta.title}</h1>
               </div>
-              <button
-                type="button"
-                className="tf-admin-modal__close"
-                onClick={() => setEditorMode(null)}
-                aria-label="Close editor"
-              >
-                ×
-              </button>
             </div>
 
-            <div className="tf-admin-tabs" role="tablist" aria-label="Editor sections">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={editorTab === "card"}
-                onClick={() => setEditorTab("card")}
-                className={cx("tf-admin-tab-btn", editorTab === "card" && "is-active")}
-              >
-                01 · Portfolio Card Summary
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={editorTab === "details"}
-                onClick={() => setEditorTab("details")}
-                className={cx("tf-admin-tab-btn", editorTab === "details" && "is-active")}
-              >
-                02 · More Details Page (/portfolio/{draft.id || "new"})
-              </button>
-            </div>
+            <div className="tf-adm-topbar-actions">
+              {isDirty && (
+                <span className="tf-adm-dirty-pill">
+                  <span className="tf-adm-db-dot" />
+                  Unsaved changes
+                </span>
+              )}
 
-            {editorError && (
-              <div className="tf-admin-alert is-error" role="alert">
-                {editorError}
-              </div>
-            )}
+              <PublishTogglePill
+                visible={headerMeta.visible}
+                onChange={headerMeta.setVisible}
+                publishedLabel="Publish on Site"
+                hiddenLabel="Hidden"
+              />
 
-            <form
-              onSubmit={handleSaveCard}
-              noValidate
-              className={
-                editorTab === "card" ? "tf-admin-modal__grid" : "tf-admin-modal__details-form"
-              }
-            >
-              {editorTab === "details" ? (
-                <div className="tf-admin-details-shell">
-                  <CaseStudyDetailsEditor
-                    study={caseStudyDraft}
-                    onChange={setCaseStudyDraft}
-                    uploadingKey={uploadingField}
-                    onUploadAsset={uploadMediaAsset}
-                  />
-                  <div className="tf-admin-modal__footer tf-admin-details-footer">
+              {isDirty && (
+                <button
+                  type="button"
+                  onClick={handleDiscardChanges}
+                  className="tf-adm-btn-secondary tf-adm-is-sm"
+                >
+                  Discard
+                </button>
+              )}
+
+              {currentCmsSectionKey && (
+                confirmReset ? (
+                  <div style={{ display: "flex", gap: "6px" }}>
                     <button
                       type="button"
-                      onClick={() => setEditorMode(null)}
-                      className="tf-admin-btn-secondary"
+                      onClick={handleResetCmsSection}
+                      className="tf-adm-btn-danger tf-adm-is-sm"
+                    >
+                      Confirm Reset
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="tf-adm-btn-ghost tf-adm-is-sm"
                     >
                       Cancel
                     </button>
-                    <button
-                      type="submit"
-                      disabled={saving || uploadingField !== null}
-                      className="button tf-admin-save-btn"
-                    >
-                      {saving
-                        ? "Saving..."
-                        : editorMode === "create"
-                          ? "Publish Card & Details"
-                          : "Save Card & Details"}
-                    </button>
                   </div>
-                </div>
-              ) : (
-                <>
-              {/* Left: All Editable Fields */}
-              <div className="tf-admin-form-col">
-                <div className="tf-admin-field-row two-col">
-                  <div className="tf-admin-field">
-                    <label className="tf-admin-label" htmlFor="tf-field-brand">
-                      Brand / Client Name *
-                    </label>
-                    <input
-                      id="tf-field-brand"
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={draft.brand}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          brand: e.target.value,
-                          logoAlt:
-                            !prev.logoAlt || prev.logoAlt === prev.brand
-                              ? e.target.value
-                              : prev.logoAlt,
-                        }))
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="tf-adm-btn-ghost tf-adm-is-sm"
+                  >
+                    Reset Default
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={
+                  activeTarget.kind === "portfolio-card"
+                    ? handleSavePortfolioCard
+                    : handleSaveCmsSection
+                }
+                className="tf-adm-btn-primary"
+              >
+                {saving
+                  ? "Saving..."
+                  : activeTarget.kind === "portfolio-card"
+                  ? activeTarget.cardId === "new"
+                    ? "Create & Publish Card"
+                    : "Save Card & Details"
+                  : "Save & Publish Live"}
+              </button>
+            </div>
+          </header>
+
+          <div className="tf-adm-canvas">
+            {statusBanner && (
+              <div
+                role="status"
+                className={`tf-adm-banner ${statusBanner.type === "error" ? "is-error" : ""}`}
+              >
+                {statusBanner.text}
+              </div>
+            )}
+
+            {activeTarget.kind === "navbar" && (
+              <NavbarEditor
+                value={draftCms.navbar}
+                onChange={(navbar) => setDraftCms((prev) => ({ ...prev, navbar }))}
+                uploadingKey={uploadingField}
+                onUploadAsset={uploadMediaAsset}
+              />
+            )}
+
+            {activeTarget.kind === "footer" && (
+              <FooterEditor
+                value={draftCms.footer}
+                onChange={(footer) => setDraftCms((prev) => ({ ...prev, footer }))}
+                uploadingKey={uploadingField}
+                onUploadAsset={uploadMediaAsset}
+              />
+            )}
+
+            {activeTarget.kind === "home" && (
+              <HomeSectionEditors
+                sectionKey={activeTarget.sectionKey}
+                home={draftCms.home}
+                onChange={(home) => setDraftCms((prev) => ({ ...prev, home }))}
+                uploadingKey={uploadingField}
+                onUploadAsset={uploadMediaAsset}
+                onJumpToPortfolio={() => {
+                  setPortfolioDropdownOpen(true);
+                  if (items[0]) {
+                    selectPortfolioCard(items[0].id);
+                  } else {
+                    selectPortfolioCard("new");
+                  }
+                }}
+              />
+            )}
+
+            {activeTarget.kind === "portfolio-card" && (
+              <div className="tf-admin-stack">
+                {/* BAND 01: PORTFOLIO PAGE CARD DETAILS */}
+                <AdminBandHeader
+                  eyebrow="Showcase Card · Home Carousel & Portfolio Page Grid"
+                  title="Portfolio Page Card Details"
+                  rightSlot={
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                      <a
+                        href="#more-details-page-change"
+                        className="tf-adm-btn-secondary tf-adm-is-sm"
+                      >
+                        Jump to More Details ↓
+                      </a>
+                      {activeTarget.cardId !== "new" && cardDraft.id && (
+                        <Link
+                          href={`/portfolio/${cardDraft.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tf-adm-btn-brass tf-adm-is-sm"
+                        >
+                          Preview Details Page ↗
+                        </Link>
+                      )}
+                      {activeTarget.cardId !== "new" &&
+                        cardDraft.id &&
+                        (confirmDeleteId === cardDraft.id ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePortfolioCard(cardDraft.id!)}
+                              className="tf-adm-btn-danger tf-adm-is-sm"
+                            >
+                              Confirm Delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="tf-adm-btn-ghost tf-adm-is-sm"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(cardDraft.id!)}
+                            className="tf-adm-btn-danger tf-adm-is-sm"
+                          >
+                            Delete Card
+                          </button>
+                        ))}
+                    </div>
+                  }
+                />
+
+                <AdminCard
+                  title="Portfolio Card Core Info & Media"
+                  subtitle="These fields drive both the Homepage Carousel slide and the /portfolio brand index card."
+                  rightAction={
+                    <PublishTogglePill
+                      visible={cardDraft.visible}
+                      onChange={(visible) =>
+                        setCardDraft((prev) => ({ ...prev, visible }))
+                      }
+                    />
+                  }
+                >
+                  <div className="tf-adm-grid-2">
+                    <AdminField
+                      id="pf-card-brand"
+                      label="Brand Name *"
+                      value={cardDraft.brand}
+                      onChange={(brand) =>
+                        setCardDraft((prev) => ({ ...prev, brand }))
                       }
                       placeholder="e.g. ALLMAX Nutrition"
-                      className="tf-admin-input"
-                    />
-                  </div>
-
-                  <div className="tf-admin-field">
-                    <label className="tf-admin-label" htmlFor="tf-field-category">
-                      Filter Category *
-                    </label>
-                    <select
-                      id="tf-field-category"
-                      value={draft.category}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          category: e.target.value as PortfolioShowcaseCategory,
-                        }))
-                      }
-                      className="tf-admin-input"
-                    >
-                      {CATEGORY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="tf-admin-field-row two-col">
-                  <div className="tf-admin-field">
-                    <label className="tf-admin-label" htmlFor="tf-field-industry">
-                      Eyebrow Industry Caption *
-                    </label>
-                    <input
-                      id="tf-field-industry"
-                      type="text"
-                      required
-                      maxLength={100}
-                      value={draft.industry}
-                      onChange={(e) =>
-                        setDraft((prev) => ({ ...prev, industry: e.target.value }))
-                      }
-                      placeholder="e.g. Sports Nutrition"
-                      className="tf-admin-input"
-                    />
-                  </div>
-
-                  <div className="tf-admin-field">
-                    <label className="tf-admin-label" htmlFor="tf-field-deliverable">
-                      Cyan Highlight Caption *
-                    </label>
-                    <input
-                      id="tf-field-deliverable"
-                      type="text"
-                      required
                       maxLength={120}
-                      value={draft.deliverable}
-                      onChange={(e) =>
-                        setDraft((prev) => ({ ...prev, deliverable: e.target.value }))
+                    />
+                    <AdminField
+                      id="pf-card-title"
+                      label="Card Headline Title *"
+                      value={cardDraft.title}
+                      onChange={(title) =>
+                        setCardDraft((prev) => ({ ...prev, title }))
                       }
-                      placeholder="e.g. Shopify Plus Scale Architecture"
-                      className="tf-admin-input"
+                      placeholder="e.g. High-Performance Sports Nutrition"
+                      maxLength={180}
                     />
-                  </div>
-                </div>
-
-                <div className="tf-admin-field">
-                  <label className="tf-admin-label" htmlFor="tf-field-title">
-                    Card Headline Title *
-                  </label>
-                  <input
-                    id="tf-field-title"
-                    type="text"
-                    required
-                    maxLength={180}
-                    value={draft.title}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, title: e.target.value }))
-                    }
-                    placeholder="e.g. ALLMAX: High-Performance Sports Nutrition"
-                    className="tf-admin-input"
-                  />
-                </div>
-
-                <div className="tf-admin-field">
-                  <label className="tf-admin-label" htmlFor="tf-field-desc">
-                    Description Text * ({draft.description.length}/600)
-                  </label>
-                  <textarea
-                    id="tf-field-desc"
-                    required
-                    maxLength={600}
-                    rows={3}
-                    value={draft.description}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, description: e.target.value }))
-                    }
-                    placeholder="Describe the engineering challenge, architecture, and business outcome..."
-                    className="tf-admin-input tf-admin-textarea"
-                  />
-                </div>
-
-                {/* Showcase Image + Backdrop */}
-                <div className="tf-admin-upload-box">
-                  <div className="tf-admin-upload-box__head">
-                    <label className="tf-admin-label" htmlFor="tf-field-image">
-                      Showcase Card Image *
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => showcaseFileRef.current?.click()}
-                      disabled={uploadingField === "image"}
-                      className="tf-admin-btn-secondary is-compact"
-                    >
-                      {uploadingField === "image" ? "Uploading..." : "Upload Image"}
-                    </button>
-                    <input
-                      ref={showcaseFileRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-                      className="sr-only"
-                      onChange={(e) => {
-                        void handleUploadFile(e.target.files?.[0], "image");
-                        e.currentTarget.value = "";
-                      }}
-                    />
-                  </div>
-                  <div className="tf-admin-field-row image-row">
-                    <input
-                      id="tf-field-image"
-                      type="text"
-                      required
-                      value={draft.image}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          image: e.target.value,
-                        }))
-                      }
-                      placeholder="/images/portfolio/01-allmax.webp or /api/portfolio/media/..."
-                      className="tf-admin-input"
-                    />
-                    <div className="tf-admin-color-wrap" title="Backdrop fill color">
-                      <input
-                        type="color"
-                        aria-label="Backdrop color picker"
-                        value={/^#[0-9a-fA-F]{6}$/.test(draft.bgColor) ? draft.bgColor : "#13141f"}
-                        onChange={(e) =>
-                          setDraft((prev) => ({ ...prev, bgColor: e.target.value }))
-                        }
-                        className="tf-admin-color-input"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Brand Logo Image + Style */}
-                <div className="tf-admin-upload-box">
-                  <div className="tf-admin-upload-box__head">
-                    <label className="tf-admin-label" htmlFor="tf-field-logo">
-                      Brand Logo Image *
-                    </label>
-                    <div className="tf-admin-logo-controls">
+                    <div className="tf-adm-field">
+                      <label className="tf-adm-label" htmlFor="pf-card-cat">
+                        Category *
+                      </label>
                       <select
-                        aria-label="Choose existing brand logo preset"
-                        value=""
-                        onChange={(e) => {
-                          const picked = BRAND_LOGOS.find((b) => b.src === e.target.value);
-                          if (picked) {
-                            setDraft((prev) => ({
-                              ...prev,
-                              logoSrc: picked.src,
-                              logoAlt: picked.alt,
-                              logoMode: "white-filter",
-                            }));
-                          }
-                        }}
-                        className="tf-admin-preset-select"
+                        id="pf-card-cat"
+                        value={cardDraft.category}
+                        onChange={(e) =>
+                          setCardDraft((prev) => ({
+                            ...prev,
+                            category: e.target.value as PortfolioShowcaseCategory,
+                          }))
+                        }
+                        className="tf-adm-select"
                       >
-                        <option value="">Existing logos...</option>
-                        {BRAND_LOGOS.map((b) => (
-                          <option key={b.src} value={b.src}>
-                            {b.name}
+                        {CATEGORY_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
                           </option>
                         ))}
                       </select>
-                      <button
-                        type="button"
-                        onClick={() => logoFileRef.current?.click()}
-                        disabled={uploadingField === "logoSrc"}
-                        className="tf-admin-btn-secondary is-compact"
-                      >
-                        {uploadingField === "logoSrc" ? "Uploading..." : "Upload Logo"}
-                      </button>
                     </div>
-                    <input
-                      ref={logoFileRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml"
-                      className="sr-only"
-                      onChange={(e) => {
-                        void handleUploadFile(e.target.files?.[0], "logoSrc");
-                        e.currentTarget.value = "";
-                      }}
-                    />
-                  </div>
-                  <div className="tf-admin-field-row two-col">
-                    <input
-                      id="tf-field-logo"
-                      type="text"
-                      required
-                      value={draft.logoSrc}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          logoSrc: e.target.value,
-                        }))
+                    <AdminField
+                      id="pf-card-ind"
+                      label="Industry Label *"
+                      value={cardDraft.industry}
+                      onChange={(industry) =>
+                        setCardDraft((prev) => ({ ...prev, industry }))
                       }
-                      placeholder="/images/clients/allmax-white.png"
-                      className="tf-admin-input"
+                      placeholder="e.g. Sports Nutrition"
+                      maxLength={100}
                     />
-                    <select
-                      aria-label="Logo color treatment"
-                      value={draft.logoMode}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          logoMode:
-                            e.target.value === "original" ? "original" : "white-filter",
-                        }))
+                    <AdminField
+                      id="pf-card-deliv"
+                      label="Deliverable Highlight *"
+                      value={cardDraft.deliverable}
+                      onChange={(deliverable) =>
+                        setCardDraft((prev) => ({ ...prev, deliverable }))
                       }
-                      className="tf-admin-input"
-                    >
-                      <option value="white-filter">Auto Pure-White Logo</option>
-                      <option value="original">Keep Original Logo Colors</option>
-                    </select>
+                      placeholder="e.g. Shopify Plus Scale Architecture"
+                      maxLength={120}
+                    />
+                    <div className="tf-adm-field">
+                      <label className="tf-adm-label" htmlFor="pf-card-bghex">
+                        Card Surface Accent Color
+                      </label>
+                      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <input
+                          type="color"
+                          value={cardDraft.bgColor}
+                          onChange={(e) =>
+                            setCardDraft((prev) => ({ ...prev, bgColor: e.target.value }))
+                          }
+                          aria-label="Pick accent background color"
+                          style={{
+                            width: "42px",
+                            height: "38px",
+                            padding: "2px",
+                            borderRadius: "8px",
+                            border: "1px solid #876940",
+                            background: "#251c10",
+                            cursor: "pointer",
+                          }}
+                        />
+                        <input
+                          id="pf-card-bghex"
+                          type="text"
+                          value={cardDraft.bgColor}
+                          onChange={(e) =>
+                            setCardDraft((prev) => ({ ...prev, bgColor: e.target.value }))
+                          }
+                          className="tf-adm-input"
+                          placeholder="#13141f"
+                        />
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                {/* Capsule Texts Editor */}
-                <div className="tf-admin-upload-box">
-                  <label className="tf-admin-label" htmlFor="tf-field-tag-input">
-                    Capsule Texts / Tags * ({draft.tags.length}/12)
-                  </label>
-                  <div className="tf-admin-tag-input-row">
-                    <input
-                      id="tf-field-tag-input"
-                      type="text"
-                      value={tagInput}
-                      onChange={(e) => setTagInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddTag();
+                  <AdminTextArea
+                    id="pf-card-desc"
+                    label="Showcase Card Summary Description *"
+                    value={cardDraft.description}
+                    onChange={(description) =>
+                      setCardDraft((prev) => ({ ...prev, description }))
+                    }
+                    rows={3}
+                    maxLength={600}
+                  />
+
+                  <div className="tf-adm-grid-2">
+                    <AdminImageField
+                      id="pf-card-image"
+                      label="Showcase Card Visual Image *"
+                      value={cardDraft.image}
+                      uploadKey="pf-card-image"
+                      uploadingKey={uploadingField}
+                      onUploadAsset={uploadMediaAsset}
+                      onChange={(url) => {
+                        setCardDraft((prev) => ({ ...prev, image: url }));
+                        if (activeTarget.cardId === "new") {
+                          setStudyDraft((prev) => ({
+                            ...prev,
+                            heroImage: url,
+                            challengeImage: url,
+                            implementationImage: url,
+                            galleryImages: [url, url],
+                          }));
                         }
                       }}
-                      placeholder="Type capsule label (e.g. Shopify Plus) and click Add"
-                      className="tf-admin-input"
                     />
-                    <button
-                      type="button"
-                      onClick={handleAddTag}
-                      className="tf-admin-btn-secondary"
-                    >
-                      Add
-                    </button>
+                    <AdminImageField
+                      id="pf-card-logo"
+                      label="Brand Logo Image *"
+                      value={cardDraft.logoSrc}
+                      uploadKey="pf-card-logo"
+                      uploadingKey={uploadingField}
+                      onUploadAsset={uploadMediaAsset}
+                      onChange={(url) =>
+                        setCardDraft((prev) => ({
+                          ...prev,
+                          logoSrc: url,
+                          logoMode: "original",
+                        }))
+                      }
+                    />
                   </div>
 
-                  <div className="tf-admin-capsules-list">
-                    {draft.tags.map((tag) => (
-                      <span key={tag} className="cms-tag tf-admin-capsule-chip">
-                        <span>{tag}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveTag(tag)}
-                          aria-label={`Remove tag ${tag}`}
-                          className="tf-admin-capsule-remove"
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Live Preview */}
-              <div className="tf-admin-preview-col">
-                <div className="tf-admin-preview-label">LIVE /portfolio PREVIEW</div>
-
-                {/* Selector Pill Preview */}
-                <div className="tf-pf-logo-card is-active tf-admin-preview-logo-card">
-                  <span className="tf-pf-logo-card__num">01</span>
-                  <div className="tf-pf-logo-card__img-wrap">
-                    {draft.logoSrc && (
-                      <img
-                        src={draft.logoSrc}
-                        alt={draft.logoAlt || draft.brand || "Brand logo"}
-                        className={cx(
-                          "tf-pf-logo-card__img",
-                          draft.logoMode === "original" && "is-original"
-                        )}
-                      />
-                    )}
-                  </div>
-                  <span className="tf-pf-logo-card__industry">
-                    {draft.industry || "Industry Caption"}
-                  </span>
-                </div>
-
-                {/* Full Showcase Card Preview */}
-                <div className="tf-pf-card is-active tf-admin-preview-card">
-                  <div
-                    className="tf-pf-card__media"
-                    style={{ backgroundColor: draft.bgColor }}
-                  >
-                    {draft.image && (
-                      <img
-                        src={draft.image}
-                        alt={draft.title || "Showcase preview"}
-                        className="tf-pf-card__img"
-                      />
-                    )}
-                    <div className="tf-pf-card__overlay" />
-                    <div className="tf-pf-card__top-bar">
-                      <div className="tf-pf-card__logo-pill">
-                        {draft.logoSrc && (
-                          <img
-                            src={draft.logoSrc}
-                            alt={draft.logoAlt || draft.brand || "Logo"}
-                            className={cx(
-                              "tf-pf-card__logo-img",
-                              draft.logoMode === "original" && "is-original"
-                            )}
-                          />
-                        )}
-                      </div>
-                      <span className="tf-pf-card__index-badge">01</span>
+                  <div className="tf-adm-grid-2">
+                    <div className="tf-adm-field">
+                      <label className="tf-adm-label" htmlFor="pf-card-logomode">
+                        Logo Rendering Style
+                      </label>
+                      <select
+                        id="pf-card-logomode"
+                        value={cardDraft.logoMode}
+                        onChange={(e) =>
+                          setCardDraft((prev) => ({
+                            ...prev,
+                            logoMode: e.target.value as "white-filter" | "original",
+                          }))
+                        }
+                        className="tf-adm-select"
+                      >
+                        <option value="white-filter">White Filter Overlay (Lighten)</option>
+                        <option value="original">Original Full-Color Logo</option>
+                      </select>
                     </div>
+                    <AdminField
+                      id="pf-card-logoalt"
+                      label="Brand Logo Alt Text"
+                      value={cardDraft.logoAlt}
+                      onChange={(logoAlt) =>
+                        setCardDraft((prev) => ({ ...prev, logoAlt }))
+                      }
+                      placeholder={cardDraft.brand || "Brand logo"}
+                    />
                   </div>
-                  <div className="tf-pf-card__body">
-                    <div className="tf-pf-card__meta">
-                      <span className="tf-pf-card__industry">
-                        {draft.industry || "Industry"}
+
+                  <AdminStringChips
+                    id="pf-card-tags"
+                    label="Showcase Capsule Tags *"
+                    values={cardDraft.tags}
+                    onChange={(tags) =>
+                      setCardDraft((prev) => ({ ...prev, tags }))
+                    }
+                    placeholder="Add tag (e.g. Shopify Plus)"
+                    maxItems={12}
+                  />
+                </AdminCard>
+
+                {/* BAND 02: CARD MORE DETAILS PAGE CHANGE */}
+                <div style={{ paddingTop: "10px" }}>
+                  <AdminBandHeader
+                    id="more-details-page-change"
+                    eyebrow={
+                      cardDraft.id
+                        ? `Route: /portfolio/${cardDraft.id}`
+                        : "Route: /portfolio/[new-slug]"
+                    }
+                    title="Card More Details Page Change"
+                    rightSlot={
+                      <span className="tf-adm-hint" style={{ color: "#e6d6bd" }}>
+                        All sections &amp; photography for this brand&apos;s case study detail page
                       </span>
-                      <span className="tf-pf-card__dot" aria-hidden="true" />
-                      <span className="tf-pf-card__deliverable">
-                        {draft.deliverable || "Deliverable Caption"}
-                      </span>
-                    </div>
-                    <h3 className="tf-pf-card__title">
-                      {draft.title || "Project Card Headline"}
-                    </h3>
-                    <p className="tf-pf-card__desc">
-                      {draft.description || "Project description appears here."}
-                    </p>
-                    <div className="tf-pf-card__tags">
-                      {draft.tags.map((tag) => (
-                        <span key={tag} className="cms-tag tf-pf-card__tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                    }
+                  />
                 </div>
 
-                <div className="tf-admin-modal__footer">
+                <CaseStudyDetailsEditor
+                  study={studyDraft}
+                  onChange={setStudyDraft}
+                  uploadingKey={uploadingField}
+                  onUploadAsset={uploadMediaAsset}
+                />
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "6px" }}>
                   <button
                     type="button"
-                    onClick={() => setEditorMode(null)}
-                    className="tf-admin-btn-secondary"
+                    disabled={saving}
+                    onClick={handleSavePortfolioCard}
+                    className="tf-adm-btn-primary"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving || uploadingField !== null}
-                    className="button tf-admin-save-btn"
-                  >
-                    {saving
-                      ? "Saving..."
-                      : editorMode === "create"
-                        ? "Publish Card & Details"
-                        : "Save Card & Details"}
+                    {saving ? "Saving..." : "Save Card & More Details Page"}
                   </button>
                 </div>
               </div>
-                </>
-              )}
-            </form>
+            )}
           </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div className="tf-admin-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="tf-admin-confirm-card">
-            <h3>Delete Project Card?</h3>
-            <p>
-              Remove <strong>{deleteTarget.brand}</strong> ({deleteTarget.title}) from the live{" "}
-              <code>/portfolio</code> showcase? This cannot be undone unless you have a JSON
-              backup.
-            </p>
-            <div className="tf-admin-confirm-actions">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="tf-admin-btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleConfirmDelete()}
-                className="tf-admin-btn-danger"
-              >
-                {saving ? "Deleting..." : "Confirm Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Reset Confirmation Modal */}
-      {confirmReset && (
-        <div className="tf-admin-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="tf-admin-confirm-card">
-            <h3>Restore Default 10 Cards?</h3>
-            <p>
-              This replaces all current <code>/portfolio</code> cards with the original 10 TechForbs
-              brand showcase cards.
-            </p>
-            <div className="tf-admin-confirm-actions">
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="tf-admin-btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleResetDefaults()}
-                className="tf-admin-btn-danger"
-              >
-                {saving ? "Resetting..." : "Restore Defaults"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+        </main>
+      </div>
     </div>
   );
 }

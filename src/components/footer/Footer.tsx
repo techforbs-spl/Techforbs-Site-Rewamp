@@ -1,14 +1,31 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { cx } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import type { CmsFooterConfig } from "@/data/siteCmsDefaults";
 
 export interface FooterProps {
   /** Extra class names appended to the <footer> element. */
   className?: string;
+  /** Optional explicit footer configuration override. */
+  config?: CmsFooterConfig;
 }
 
 /** Site footer: logo, navigation, social links and legal row. */
-export default function Footer({ className }: FooterProps = {}) {
+export default function Footer({ className, config }: FooterProps = {}) {
+  const { cms } = useSiteCms();
+  const footer = config ?? cms.footer;
+
+  if (!footer.visible && !config) {
+    return null;
+  }
+
+  const col1 = footer.column1Links.filter((link) => link.visible !== false);
+  const col2 = footer.column2Links.filter((link) => link.visible !== false);
+  const legal = footer.legalLinks.filter((link) => link.visible !== false);
+
   return (
     <footer className={cx("footer", className)}>
       <div className="container">
@@ -18,17 +35,17 @@ export default function Footer({ className }: FooterProps = {}) {
             <div className="footer_col">
               <div className="footer__logo">
                 <Link
-                  title="TechForbs"
+                  title={footer.logoAlt || "TechForbs"}
                   href="/"
                   className="footer__logo-link w-inline-block w--current"
                 >
                   <img
-                    src="/images/brand/techforbs-logo-white.webp"
+                    src={footer.logoSrc}
                     loading="lazy"
                     decoding="async"
                     width={220}
                     height={30}
-                    alt="TechForbs"
+                    alt={footer.logoAlt || "TechForbs"}
                     className="footer__logo-image"
                     style={{
                       height: "36px",
@@ -45,59 +62,52 @@ export default function Footer({ className }: FooterProps = {}) {
             <div className="footer_col">
               <div className="footer-top-right">
                 <div className="footer__nav">
-                  <ul role="list" className="footer__nav-list">
-                    <li className="footer__nav-item">
-                      <Link href="/portfolio" className="footer__nav-link">
-                        Portfolio
-                      </Link>
-                    </li>
-                    <li className="footer__nav-item">
-                      <Link href="/services/dedicated-team" className="footer__nav-link">
-                        Dedicated teams
-                      </Link>
-                    </li>
-                    <li className="footer__nav-item">
-                      <Link href="/services/web-design" className="footer__nav-link">
-                        Web design
-                      </Link>
-                    </li>
-                  </ul>
-                  <ul role="list" className="footer__nav-list">
-                    <li className="footer__nav-item">
-                      <Link href="/services/web-development" className="footer__nav-link">
-                        Web development
-                      </Link>
-                    </li>
-                    <li className="footer__nav-item">
-                      <Link href="/services/ai-automation" className="footer__nav-link">
-                        AI &amp; automation
-                      </Link>
-                    </li>
-                  </ul>
+                  {col1.length > 0 && (
+                    <ul role="list" className="footer__nav-list">
+                      {col1.map((item) => (
+                        <li key={item.id} className="footer__nav-item">
+                          <Link href={item.href} className="footer__nav-link">
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {col2.length > 0 && (
+                    <ul role="list" className="footer__nav-list">
+                      {col2.map((item) => (
+                        <li key={item.id} className="footer__nav-item">
+                          <Link href={item.href} className="footer__nav-link">
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
-                {/* Social Buttons with fixed 20px icon sizes */}
-                {/* CHANGE 08: Exactly ONE social icon: TechForbs LinkedIn Only */}
-                <div className="footer__socials">
-                  <a
-                    title="LinkedIn"
-                    href="https://in.linkedin.com/company/techforbs"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="button button_socials w-inline-block"
-                    aria-label="TechForbs on LinkedIn"
-                  >
-                    <img
-                      src="/images/ui/64e730fba5cb6fdbf9f1b2d9_icon-linkedin.svg"
-                      loading="lazy"
-                      width={20}
-                      height={20}
-                      alt="LinkedIn"
-                      className="button-socials-icon"
-                      style={{ width: "20px", height: "20px", display: "block" }}
-                    />
-                  </a>
-                </div>
+                {footer.socialVisible && (
+                  <div className="footer__socials">
+                    <a
+                      title={footer.socialLabel || "LinkedIn"}
+                      href={footer.socialUrl || "https://in.linkedin.com/company/techforbs"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="button button_socials w-inline-block"
+                      aria-label={footer.socialLabel || "TechForbs on LinkedIn"}
+                    >
+                      <img
+                        src={footer.socialIcon || "/images/ui/64e730fba5cb6fdbf9f1b2d9_icon-linkedin.svg"}
+                        loading="lazy"
+                        width={20}
+                        height={20}
+                        alt="Social"
+                        className="button-socials-icon"
+                        style={{ width: "20px", height: "20px", display: "block" }}
+                      />
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -105,49 +115,50 @@ export default function Footer({ className }: FooterProps = {}) {
           {/* Bottom Row: Address, Emblem, Rights, Policy Links */}
           <div className="footer_row">
             <div className="footer_col">
-              <p className="footer_address-text text-uppercase">
-                India (HQ) — E-1219, Ganesh Glory 11, S.G. Highway, Ahmedabad, Gujarat 382470
-              </p>
-              <p className="footer_address-text text-uppercase">
-                Global Client Delivery: US · UK · Canada · Australia · Europe
-              </p>
-              <p className="footer_address-text text-uppercase">
-                Email: info@techforbs.com &nbsp;|&nbsp; Direct: +91 971 401 9476
-              </p>
+              {footer.addressLine && (
+                <p className="footer_address-text text-uppercase">{footer.addressLine}</p>
+              )}
+              {footer.deliveryLine && (
+                <p className="footer_address-text text-uppercase">{footer.deliveryLine}</p>
+              )}
+              {footer.contactLine && (
+                <p className="footer_address-text text-uppercase">{footer.contactLine}</p>
+              )}
             </div>
             <div className="footer_col">
               <div className="footer__bottom-inner">
                 <div className="footer_emblem-rights">
-                  <div className="footer__emblem">
-                    <img
-                      src="/images/brand/techforbs-emblem.webp"
-                      loading="lazy"
-                      alt="TechForbs Favicon"
-                      width={28}
-                      height={18}
-                      style={{
-                        height: "18px",
-                        width: "auto",
-                        opacity: 0.95,
-                        display: "inline-block",
-                        verticalAlign: "middle",
-                      }}
-                    />
-                  </div>
-                  <div className="footer__rights">
-                    <div className="footer_address-text">
-                      © 2026 TechForbs. All rights reserved
+                  {footer.emblemSrc && (
+                    <div className="footer__emblem">
+                      <img
+                        src={footer.emblemSrc}
+                        loading="lazy"
+                        alt="TechForbs Favicon"
+                        width={28}
+                        height={18}
+                        style={{
+                          height: "18px",
+                          width: "auto",
+                          opacity: 0.95,
+                          display: "inline-block",
+                          verticalAlign: "middle",
+                        }}
+                      />
                     </div>
+                  )}
+                  <div className="footer__rights">
+                    <div className="footer_address-text">{footer.copyrightText}</div>
                   </div>
                 </div>
-                <div className="footer__bottom-links">
-                  <Link href="/privacy" className="footer__bottom-link">
-                    Privacy
-                  </Link>
-                  <Link href="/terms" className="footer__bottom-link">
-                    Terms of use
-                  </Link>
-                </div>
+                {legal.length > 0 && (
+                  <div className="footer__bottom-links">
+                    {legal.map((item) => (
+                      <Link key={item.id} href={item.href} className="footer__bottom-link">
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { AdminPortfolioView } from "@/components";
+import { getDefaultSiteCmsConfig } from "@/data/siteCmsDefaults";
 import { ADMIN_COOKIE_NAME, isAdminConfigured, verifySessionToken } from "@/lib/adminAuth";
+import { readSiteCmsConfig } from "@/lib/cmsStore";
 import { isMysqlConfigured } from "@/lib/mysql";
 import { readAllPortfolioCaseStudies, readPortfolioShowcase } from "@/lib/portfolioStore";
 import { buildPageMetadata } from "@/lib/seo";
+import "./admin.css";
 
 export const dynamic = "force-dynamic";
 
@@ -30,12 +33,16 @@ export default async function AdminPage() {
         initialAuthenticated={false}
         initialItems={[]}
         initialCaseStudies={{}}
+        initialCmsConfig={getDefaultSiteCmsConfig()}
         initialSource="default"
       />
     );
   }
 
-  const { items, source } = await readPortfolioShowcase();
+  const [{ items, source }, { config: cmsConfig }] = await Promise.all([
+    readPortfolioShowcase(),
+    readSiteCmsConfig(),
+  ]);
   const caseStudies = await readAllPortfolioCaseStudies(items);
   return (
     <AdminPortfolioView
@@ -44,6 +51,7 @@ export default async function AdminPage() {
       initialAuthenticated={true}
       initialItems={items}
       initialCaseStudies={caseStudies}
+      initialCmsConfig={cmsConfig}
       initialSource={source}
     />
   );

@@ -4,9 +4,10 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
-import { PORTFOLIO_DATA, type PortfolioItem } from "@/data/siteData";
+import { type PortfolioItem } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import PortfolioCard from "./PortfolioCard";
 
 const PortfolioCasesSlider = dynamic(() => import("./PortfolioCasesSlider"), {
@@ -36,10 +37,12 @@ export default function PortfolioCases({
   id = "why-we",
   className,
   title = "Winning with us: our clients' success",
-  items = PORTFOLIO_DATA,
+  items: explicitItems,
   portfolioHref = "/portfolio",
   viewAllLabel = "View all",
 }: PortfolioCasesProps = {}) {
+  const { publishedPortfolioItems } = useSiteCms();
+  const items = (explicitItems ?? publishedPortfolioItems).filter((i) => i.visible !== false);
   const sectionRef = useRef<HTMLElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
   const [manualEnable, setManualEnable] = useState(false);

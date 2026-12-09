@@ -1,10 +1,12 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { unstable_cache } from "next/cache";
 import {
   PORTFOLIO_SHOWCASE_DATA,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
+import { collectCmsAssetUrls, readSiteCmsConfig } from "@/lib/cmsStore";
 import {
   buildDefaultCaseStudyForCard,
   DEFAULT_DIRECTOR_AVATAR,
@@ -97,6 +99,7 @@ export function validatePortfolioItemInput(
   const categoryRaw =
     typeof input.category === "string" ? input.category.trim() : "ecommerce";
   const logoModeRaw = input.logoMode === "original" ? "original" : "white-filter";
+  const visible = typeof input.visible === "boolean" ? input.visible : true;
 
   if (!brand || brand.length > 120) {
     return { ok: false, error: "Brand name is required (max 120 characters)." };
@@ -170,6 +173,7 @@ export function validatePortfolioItemInput(
       category,
       deliverable,
       logoMode: logoModeRaw,
+      visible,
     },
   };
 }
@@ -328,10 +332,23 @@ export async function readPortfolioShowcase(): Promise<{
   }
 
   return {
-    items: PORTFOLIO_SHOWCASE_DATA.map((item) => ({ ...item, logoMode: "white-filter" })),
+    items: PORTFOLIO_SHOWCASE_DATA.map((item) => ({
+      ...item,
+      logoMode: "white-filter",
+      visible: true,
+    })),
     source: "default",
   };
 }
+
+export const getCachedPortfolioShowcase = unstable_cache(
+  async () => readPortfolioShowcase(),
+  ["portfolio-showcase-v1"],
+  {
+    tags: ["portfolio", "site-cms"],
+    revalidate: 60,
+  }
+);
 
 export async function writePortfolioShowcase(
   items: PortfolioShowcaseItem[]
@@ -545,6 +562,14 @@ export async function removeOrphanedUploadIfUnused(
     for (const url of collectCaseStudyAssetUrls(study)) {
       stillUsed.add(url);
     }
+  }
+  try {
+    const { config: cms } = await readSiteCmsConfig();
+    for (const url of collectCmsAssetUrls(cms)) {
+      stillUsed.add(url);
+    }
+  } catch {
+    // Ignore CMS lookup failure during asset cleanup
   }
 
   const uploadsDir = getPortfolioUploadsDir();

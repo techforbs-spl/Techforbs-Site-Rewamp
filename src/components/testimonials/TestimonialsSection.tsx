@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { STACKED_TESTIMONIALS, type StackedTestimonial } from "@/data/siteData";
+import { type StackedTestimonial } from "@/data/siteData";
 import { useIsClient } from "@/hooks/useIsClient";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 export interface TestimonialsSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -28,32 +29,41 @@ export interface TestimonialsSectionProps extends SectionBaseProps {
  *    - Bottom-stacked bunch completely eliminated.
  * 4. Choreography: Cycles every 2.8s (or on click/arrow), moving Left -> Center -> Right in an infinite circular conveyor.
  */
-export default function TestimonialsSection({
-  id = "testimonials-section",
-  className,
-  label = "TESTIMONIALS",
-  title = "What our clients are saying... verified feedback",
-  testimonials = STACKED_TESTIMONIALS,
-}: TestimonialsSectionProps = {}) {
+export default function TestimonialsSection(props: TestimonialsSectionProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsTesti = cms.home.testimonials;
+  const hasExplicit = Boolean(props.label || props.title || props.testimonials);
+
+  const id = props.id ?? "testimonials-section";
+  const className = props.className;
+  const label = props.label ?? cmsTesti.label;
+  const title = props.title ?? cmsTesti.title;
+  const testimonials = (props.testimonials ?? cmsTesti.items).filter(
+    (t) => t.visible !== false
+  );
+
   const sectionRef = useRef<HTMLElement | null>(null);
   const deckRef = useRef<HTMLDivElement | null>(null);
   const mounted = useIsClient();
   const nearViewport = useNearViewport(sectionRef, "550px 0px");
 
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [rawActiveIndex, setActiveIndex] = useState(0);
   const [hasTransitioned, setHasTransitioned] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const pointerStartX = useRef<number | null>(null);
   const pointerStartTime = useRef<number | null>(null);
 
   const total = testimonials.length;
+  const activeIndex = total > 0 ? Math.min(rawActiveIndex, total - 1) : 0;
 
   const nextSlide = useCallback(() => {
+    if (total <= 0) return;
     setHasTransitioned(true);
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
   const prevSlide = useCallback(() => {
+    if (total <= 0) return;
     setHasTransitioned(true);
     setActiveIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
@@ -65,7 +75,7 @@ export default function TestimonialsSection({
 
   // Auto-advance every 2.8s only once section is near viewport (pauses on hover)
   useEffect(() => {
-    if (!mounted || !nearViewport || isHovered) return;
+    if (!mounted || !nearViewport || isHovered || total <= 1) return;
     const interval = setInterval(() => {
       setHasTransitioned(true);
       setActiveIndex((prev) => (prev + 1) % total);
@@ -151,6 +161,10 @@ export default function TestimonialsSection({
     pointerStartX.current = null;
     pointerStartTime.current = null;
   };
+
+  if (!hasExplicit && (!cmsTesti.visible || total === 0)) {
+    return null;
+  }
 
   const handleCardClick = (offset: number) => {
     if (offset === 1) {

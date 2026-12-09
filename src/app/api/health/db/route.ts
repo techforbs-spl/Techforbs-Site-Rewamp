@@ -28,6 +28,7 @@ export async function GET() {
           portfolio_case_studies: status.caseStudyCount,
           portfolio_media: status.mediaCount,
           contact_submissions: status.contactCount,
+          site_cms_sections: status.cmsSectionCount,
         },
       },
       { headers: { "Cache-Control": "no-store" } }

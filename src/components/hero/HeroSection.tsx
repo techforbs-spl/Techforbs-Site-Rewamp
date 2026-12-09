@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 const Hero3DCanvas = dynamic(() => import("./Hero3DCanvas"), { ssr: false });
 
@@ -92,19 +93,31 @@ export interface HeroSectionProps extends SectionBaseProps {
  * Home hero: 60% Left Typography / 40% Right 3D Shopify Stage with
  * clean left-extended polygonal architectural stage background.
  */
-export default function HeroSection({
-  id,
-  className,
-  words = DEFAULT_WORDS,
-  rotatingWords = DEFAULT_ROTATING_WORDS,
-  rotateInterval = 2400,
-  srHeadline,
-  backgroundImage = "/images/hero/hero-section-image-extended.webp",
-  backgroundAlt = "TechForbs: Stores built to convert",
-  supportingText = "Scale your e-commerce platform with precision engineering, headless Shopify architectures, and enterprise development.",
-  ctaHref = "#contact-section",
-  animateHeader = true,
-}: HeroSectionProps = {}) {
+export default function HeroSection(props: HeroSectionProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsHero = cms.home.hero;
+  const hasExplicit = Boolean(props.words || props.rotatingWords || props.backgroundImage);
+
+  const id = props.id;
+  const className = props.className;
+  const words: [string, string, string] = props.words ?? [
+    cmsHero.word1 || DEFAULT_WORDS[0],
+    cmsHero.word2 || DEFAULT_WORDS[1],
+    cmsHero.word3 || DEFAULT_WORDS[2],
+  ];
+  const rotatingWords = props.rotatingWords ?? (cmsHero.rotatingWords.length > 0 ? cmsHero.rotatingWords : DEFAULT_ROTATING_WORDS);
+  const rotateInterval = props.rotateInterval ?? cmsHero.rotateInterval ?? 2400;
+  const srHeadline = props.srHeadline ?? cmsHero.srHeadline;
+  const backgroundImage = props.backgroundImage ?? cmsHero.backgroundImage ?? "/images/hero/hero-section-image-extended.webp";
+  const mobileBackgroundImage = cmsHero.mobileBackgroundImage ?? "/images/hero/hero-section-mobile.webp";
+  const backgroundAlt = props.backgroundAlt ?? cmsHero.backgroundAlt ?? "TechForbs: Stores built to convert";
+  const supportingText =
+    props.supportingText ??
+    cmsHero.supportingText ??
+    "Scale your e-commerce platform with precision engineering, headless Shopify architectures, and enterprise development.";
+  const ctaHref = props.ctaHref ?? cmsHero.ctaHref ?? "#contact-section";
+  const animateHeader = props.animateHeader ?? true;
+
   const sectionRef = useRef<HTMLElement>(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [wordVisible, setWordVisible] = useState(true);
@@ -160,6 +173,10 @@ export default function HeroSection({
 
   void animateHeader;
 
+  if (!hasExplicit && !cmsHero.visible) {
+    return null;
+  }
+
   return (
     <section ref={sectionRef} id={id} className={cx("section--hero", className)} style={{ backgroundColor: "#101010" }}>
       <div className="hero__content" style={{ backgroundColor: "#101010" }}>
@@ -181,8 +198,15 @@ export default function HeroSection({
         >
           {/* Extended Clean Hero Background Artwork */}
           <picture>
-            <source media="(max-width: 767px)" srcSet="/images/hero/hero-section-mobile.webp" type="image/webp" />
-            <source srcSet="/images/hero/hero-section-image-extended.webp" type="image/webp" />
+            <source
+              media="(max-width: 767px)"
+              srcSet={mobileBackgroundImage}
+              {...(mobileBackgroundImage.endsWith(".webp") ? { type: "image/webp" } : {})}
+            />
+            <source
+              srcSet={backgroundImage}
+              {...(backgroundImage.endsWith(".webp") ? { type: "image/webp" } : {})}
+            />
             <img
               src={backgroundImage}
               loading="eager"

@@ -43,6 +43,12 @@ interface PortfolioRow extends RowDataPacket {
   industry: string;
   deliverable: string;
   tags_json: string;
+  is_published?: number;
+}
+
+interface CmsSectionRow extends RowDataPacket {
+  section_key: string;
+  payload_json: string;
 }
 
 interface CaseStudyRow extends RowDataPacket {
@@ -85,6 +91,7 @@ const SCHEMA_STATEMENTS = [
     industry VARCHAR(120) NOT NULL,
     deliverable VARCHAR(140) NOT NULL,
     tags_json TEXT NOT NULL,
+    is_published TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_portfolio_sort (sort_order)
@@ -112,6 +119,11 @@ const SCHEMA_STATEMENTS = [
     error_detail VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_contact_created (created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS site_cms_sections (
+    section_key VARCHAR(64) NOT NULL PRIMARY KEY,
+    payload_json LONGTEXT NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
@@ -210,6 +222,19 @@ export async function ensureMysqlSchema(pool: Pool = getPool()): Promise<void> {
       for (const stmt of SCHEMA_STATEMENTS) {
         await pool.query(stmt);
       }
+      // Idempotent column migration for existing portfolio_projects tables on Hostinger
+      const [colRows] = await pool.query<CountRow[]>(
+        `SELECT COUNT(*) AS total
+         FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'portfolio_projects'
+           AND COLUMN_NAME = 'is_published'`
+      );
+      if (Number(colRows[0]?.total ?? 0) === 0) {
+        await pool.query(
+          "ALTER TABLE portfolio_projects ADD COLUMN is_published TINYINT(1) NOT NULL DEFAULT 1 AFTER tags_json"
+        );
+      }
     })().catch((err) => {
       globalThis.__techforbsMysqlSchemaReady = undefined;
       throw err;
@@ -257,6 +282,7 @@ function mapRowToItem(row: PortfolioRow): PortfolioShowcaseItem {
     industry: row.industry,
     deliverable: row.deliverable,
     tags: tags.length > 0 ? tags : ["Web Development"],
+    visible: row.is_published === undefined ? true : Number(row.is_published) !== 0,
   };
 }
 
@@ -270,8 +296,8 @@ async function insertShowcaseItems(
       `INSERT INTO portfolio_projects (
         id, sort_order, brand, title, description, image, image_public_id,
         bg_color, logo_src, logo_public_id, logo_alt, logo_mode, category,
-        industry, deliverable, tags_json
-      ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
+        industry, deliverable, tags_json, is_published
+      ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`,
       [
         item.id,
         i,
@@ -287,6 +313,7 @@ async function insertShowcaseItems(
         item.industry,
         item.deliverable,
         JSON.stringify(item.tags),
+        item.visible === false ? 0 : 1,
       ]
     );
   }
@@ -329,7 +356,7 @@ export async function readPortfolioFromMysql(): Promise<PortfolioShowcaseItem[] 
   const [rows] = await pool.query<PortfolioRow[]>(
     `SELECT id, sort_order, brand, title, description, image,
             bg_color, logo_src, logo_alt, logo_mode, category,
-            industry, deliverable, tags_json
+            industry, deliverable, tags_json, is_published
      FROM portfolio_projects
      ORDER BY sort_order ASC, created_at ASC`
   );
@@ -545,12 +572,69 @@ export async function recordContactSubmission(entry: {
   }
 }
 
+export async function readSiteCmsSectionsFromMysql(): Promise<Record<string, unknown> | null> {
+  if (!isMysqlConfigured()) return null;
+  const pool = getPool();
+  await ensureMysqlSchema(pool);
+
+  const [rows] = await pool.query<CmsSectionRow[]>(
+    "SELECT section_key, payload_json FROM site_cms_sections"
+  );
+  const result: Record<string, unknown> = {};
+  for (const row of rows) {
+    try {
+      result[row.section_key] = JSON.parse(row.payload_json) as unknown;
+    } catch {
+      // Ignore malformed row
+    }
+  }
+  return result;
+}
+
+export async function writeSiteCmsSectionsToMysql(
+  entries: Array<{ sectionKey: string; payload: unknown }>
+): Promise<void> {
+  if (entries.length === 0) return;
+  const pool = getPool();
+  await ensureMysqlSchema(pool);
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    for (const entry of entries) {
+      await conn.query(
+        `INSERT INTO site_cms_sections (section_key, payload_json)
+         VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE payload_json = VALUES(payload_json)`,
+        [entry.sectionKey, JSON.stringify(entry.payload)]
+      );
+    }
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback().catch(() => undefined);
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function deleteSiteCmsSectionsFromMysql(sectionKey?: string): Promise<void> {
+  if (!isMysqlConfigured()) return;
+  const pool = getPool();
+  await ensureMysqlSchema(pool);
+  if (sectionKey) {
+    await pool.query("DELETE FROM site_cms_sections WHERE section_key = ?", [sectionKey]);
+  } else {
+    await pool.query("DELETE FROM site_cms_sections");
+  }
+}
+
 export async function verifyMysqlHealth(): Promise<{
   connected: boolean;
   portfolioCount: number;
   caseStudyCount: number;
   mediaCount: number;
   contactCount: number;
+  cmsSectionCount: number;
 }> {
   const portfolioItems = await readPortfolioFromMysql();
   const caseStudies = await readAllCaseStudiesFromMysql();
@@ -561,11 +645,15 @@ export async function verifyMysqlHealth(): Promise<{
   const [contactRows] = await pool.query<CountRow[]>(
     "SELECT COUNT(*) AS total FROM contact_submissions"
   );
+  const [cmsRows] = await pool.query<CountRow[]>(
+    "SELECT COUNT(*) AS total FROM site_cms_sections"
+  );
   return {
     connected: true,
     portfolioCount: portfolioItems ? portfolioItems.length : 0,
     caseStudyCount: caseStudies ? Object.keys(caseStudies).length : 0,
     mediaCount: Number(mediaRows[0]?.total ?? 0),
     contactCount: Number(contactRows[0]?.total ?? 0),
+    cmsSectionCount: Number(cmsRows[0]?.total ?? 0),
   };
 }

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import { SiteCmsProvider } from "@/components/cms/SiteCmsContext";
+import { getCachedSiteCmsConfig } from "@/lib/cmsStore";
+import { getCachedPortfolioShowcase } from "@/lib/portfolioStore";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import "@/styles/webflow.css";
@@ -58,15 +61,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [{ config: cmsConfig }, { items: portfolioItems }] = await Promise.all([
+    getCachedSiteCmsConfig(),
+    getCachedPortfolioShowcase(),
+  ]);
+
   return (
     <html lang="en" className={`dark ${sora.variable}`}>
       <body suppressHydrationWarning className="bg-[#101010] text-white font-sans antialiased">
-        {children}
+        <SiteCmsProvider initialCms={cmsConfig} initialPortfolio={portfolioItems}>
+          {children}
+        </SiteCmsProvider>
         {GA_MEASUREMENT_ID ? <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} /> : null}
       </body>
     </html>

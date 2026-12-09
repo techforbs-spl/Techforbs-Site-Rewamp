@@ -20,5 +20,6 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function PortfolioPage() {
   const { items } = await readPortfolioShowcase();
-  return <PortfolioPageView items={items} />;
+  const visibleItems = items.filter((item) => item.visible !== false);
+  return <PortfolioPageView items={visibleItems} />;
 }

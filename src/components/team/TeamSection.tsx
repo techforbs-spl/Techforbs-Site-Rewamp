@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useRef, useEffect, useState, useCallback } from "react";
+import React, { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 const TOTAL_TEAM_IMAGES = 32;
 
@@ -23,9 +24,9 @@ const INITIAL_SLOTS: SlotIndexMap = {
   "5b": 5,
 };
 
-function buildSequence(startFrom: number): number[] {
+function buildSequence(startFrom: number, total: number): number[] {
   const arr: number[] = [];
-  for (let i = startFrom; i < TOTAL_TEAM_IMAGES; i += 1) {
+  for (let i = startFrom; i < total; i += 1) {
     arr.push(i);
   }
   return arr;
@@ -158,61 +159,81 @@ export interface TeamSectionProps extends SectionBaseProps {
  * states and steps sequentially through all 32 team photos without repeats
  * until every photo has been displayed once.
  */
-export default function TeamSection({
-  id = "team-section",
-  className,
-  label = "Our Team",
-  headingPrefix = "Meet our",
-  headingHighlight = "expert team",
-  caption = "25+ dedicated full-stack engineers & specialists",
-  quote = "“We engineer robust, high-converting digital flagships. Our focus is absolute technical quality, speed to delivery, and building systems that scale seamlessly with your growth.”",
-}: TeamSectionProps = {}) {
+export default function TeamSection(props: TeamSectionProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsTeam = cms.home.team;
+  const hasExplicit = Boolean(
+    props.label || props.headingPrefix || props.headingHighlight || props.caption || props.quote
+  );
+
+  const id = props.id ?? "team-section";
+  const className = props.className;
+  const label = props.label ?? cmsTeam.label;
+  const headingPrefix = props.headingPrefix ?? cmsTeam.headingPrefix;
+  const headingHighlight = props.headingHighlight ?? cmsTeam.headingHighlight;
+  const caption = props.caption ?? cmsTeam.caption;
+  const quote = props.quote ?? cmsTeam.quote;
+
+  const gallery = useMemo(() => {
+    const activeImages = cmsTeam.images
+      .filter((img) => img.visible !== false)
+      .map((img) => img.src);
+    return activeImages.length > 0 ? activeImages : [...TEAM_CAROUSEL_IMAGES];
+  }, [cmsTeam.images]);
+  const totalPhotos = gallery.length;
+
   const sectionRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const ovalPathRef = useRef<SVGPathElement | null>(null);
 
   const [slots, setSlots] = useState<SlotIndexMap>(INITIAL_SLOTS);
   const slotsRef = useRef<SlotIndexMap>(INITIAL_SLOTS);
-  const queueRef = useRef<number[]>(buildSequence(6));
+  const queueRef = useRef<number[]>(buildSequence(Math.min(6, totalPhotos), totalPhotos));
   const nearViewport = useNearViewport(sectionRef, "600px 0px");
 
-  const advanceSlot = useCallback((slotKey: SlotKey) => {
-    const currentSlots = slotsRef.current;
-    const activeOtherValues = new Set(
-      (Object.entries(currentSlots) as [SlotKey, number][])
-        .filter(([k]) => k !== slotKey)
-        .map(([, v]) => v)
-    );
+  const getPhoto = (idx: number) => gallery[((idx % totalPhotos) + totalPhotos) % totalPhotos];
 
-    if (queueRef.current.length === 0) {
-      queueRef.current = buildSequence(0);
-    }
+  const advanceSlot = useCallback(
+    (slotKey: SlotKey) => {
+      if (totalPhotos <= 1) return;
+      const currentSlots = slotsRef.current;
+      const activeOtherValues = new Set(
+        (Object.entries(currentSlots) as [SlotKey, number][])
+          .filter(([k]) => k !== slotKey)
+          .map(([, v]) => v % totalPhotos)
+      );
 
-    let pickPos = queueRef.current.findIndex((idx) => !activeOtherValues.has(idx));
-    if (pickPos === -1) {
-      queueRef.current = buildSequence(0);
-      pickPos = queueRef.current.findIndex((idx) => !activeOtherValues.has(idx));
-      if (pickPos === -1) pickPos = 0;
-    }
+      if (queueRef.current.length === 0) {
+        queueRef.current = buildSequence(0, totalPhotos);
+      }
 
-    const [nextImgIdx] = queueRef.current.splice(pickPos, 1);
-    const updated: SlotIndexMap = { ...currentSlots, [slotKey]: nextImgIdx };
-    slotsRef.current = updated;
-    setSlots(updated);
+      let pickPos = queueRef.current.findIndex((idx) => !activeOtherValues.has(idx));
+      if (pickPos === -1) {
+        queueRef.current = buildSequence(0, totalPhotos);
+        pickPos = queueRef.current.findIndex((idx) => !activeOtherValues.has(idx));
+        if (pickPos === -1) pickPos = 0;
+      }
 
-    // Warm browser cache for upcoming unseen photos
-    const upcoming = queueRef.current.slice(0, 4);
-    for (const idx of upcoming) {
-      void prefetchImage(TEAM_CAROUSEL_IMAGES[idx]);
-    }
-  }, []);
+      const [nextImgIdx] = queueRef.current.splice(pickPos, 1);
+      const safeIdx = typeof nextImgIdx === "number" ? nextImgIdx : 0;
+      const updated: SlotIndexMap = { ...currentSlots, [slotKey]: safeIdx };
+      slotsRef.current = updated;
+      setSlots(updated);
+
+      const upcoming = queueRef.current.slice(0, 4);
+      for (const idx of upcoming) {
+        if (gallery[idx]) void prefetchImage(gallery[idx]);
+      }
+    },
+    [gallery, totalPhotos]
+  );
 
   useEffect(() => {
     if (!nearViewport) return;
-    for (let i = 4; i < 16; i += 1) {
-      void prefetchImage(TEAM_CAROUSEL_IMAGES[i]);
+    for (let i = 4; i < Math.min(16, totalPhotos); i += 1) {
+      if (gallery[i]) void prefetchImage(gallery[i]);
     }
-  }, [nearViewport]);
+  }, [nearViewport, gallery, totalPhotos]);
 
   useEffect(() => {
     if (!nearViewport || !sectionRef.current) return;
@@ -351,7 +372,7 @@ export default function TeamSection({
           }
 
           if (slotsRef.current === INITIAL_SLOTS) {
-            queueRef.current = buildSequence(4);
+            queueRef.current = buildSequence(Math.min(4, totalPhotos), totalPhotos);
           }
 
           const mobileOrder: SlotKey[] = ["2a", "3", "4", "5a"];
@@ -374,7 +395,11 @@ export default function TeamSection({
       cancelled = true;
       revertFn?.();
     };
-  }, [nearViewport, advanceSlot]);
+  }, [nearViewport, advanceSlot, totalPhotos]);
+
+  if (!hasExplicit && !cmsTeam.visible) {
+    return null;
+  }
 
   return (
     <section ref={sectionRef} id={id} className={cx("section--team", className)}>
@@ -457,11 +482,11 @@ export default function TeamSection({
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
                       <CrossfadeTeamPic
-                        src={TEAM_CAROUSEL_IMAGES[slots["2a"]]}
+                        src={getPhoto(slots["2a"])}
                         alt="TechForbs Engineering Team"
                       />
                       <CrossfadeTeamPic
-                        src={TEAM_CAROUSEL_IMAGES[slots["2b"]]}
+                        src={getPhoto(slots["2b"])}
                         alt="TechForbs Team Discussion"
                       />
                     </div>
@@ -471,7 +496,7 @@ export default function TeamSection({
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
                       <CrossfadeTeamPic
-                        src={TEAM_CAROUSEL_IMAGES[slots["3"]]}
+                        src={getPhoto(slots["3"])}
                         alt="TechForbs Developers Collaborating"
                       />
                     </div>
@@ -481,7 +506,7 @@ export default function TeamSection({
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
                       <CrossfadeTeamPic
-                        src={TEAM_CAROUSEL_IMAGES[slots["4"]]}
+                        src={getPhoto(slots["4"])}
                         alt="TechForbs Team Culture"
                       />
                     </div>
@@ -491,11 +516,11 @@ export default function TeamSection({
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
                       <CrossfadeTeamPic
-                        src={TEAM_CAROUSEL_IMAGES[slots["5a"]]}
+                        src={getPhoto(slots["5a"])}
                         alt="TechForbs Solution Architects"
                       />
                       <CrossfadeTeamPic
-                        src={TEAM_CAROUSEL_IMAGES[slots["5b"]]}
+                        src={getPhoto(slots["5b"])}
                         alt="TechForbs Studio Life"
                       />
                     </div>

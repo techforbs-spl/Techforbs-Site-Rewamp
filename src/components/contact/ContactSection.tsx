@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import ContactMarquee from "./ContactMarquee";
 
 const FALLBACK_RECAPTCHA_SITE_KEY = "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
@@ -85,31 +86,45 @@ export interface ContactSectionProps extends SectionBaseProps {
 /**
  * Global Delivery Hubs item rendered in both desktop and mobile contact info blocks.
  */
-function GlobalDeliveryHubList({ textClassName }: { textClassName?: string }) {
+function GlobalDeliveryHubList({
+  textClassName,
+  partnerBadge,
+  partnerName,
+  partnerDesc,
+  partnerUrl,
+  partnerFlag,
+}: {
+  textClassName?: string;
+  partnerBadge: string;
+  partnerName: string;
+  partnerDesc: string;
+  partnerUrl: string;
+  partnerFlag: string;
+}) {
   return (
     <ul role="list" className="contact__info-list">
       <li className="contact__info-item contact__info-item--partner">
         <a
-          href="https://digicio.ca/"
+          href={partnerUrl || "https://digicio.ca/"}
           target="_blank"
           rel="noopener noreferrer"
           className="contact__partner-link"
-          title="Visit Digicio - Enterprise Digital & Transformation"
+          title={`Visit ${partnerName} - ${partnerDesc}`}
         >
           <div className="contact__partner-badge-row">
-            <span className="contact__partner-badge">Partner</span>
+            <span className="contact__partner-badge">{partnerBadge}</span>
           </div>
           <img
-            src="/images/ui/flag-ca.svg"
+            src={partnerFlag || "/images/ui/flag-ca.svg"}
             loading="lazy"
-            alt="Canada - DIGICIO Enterprise Digital & Transformation"
+            alt={`${partnerName} - ${partnerDesc}`}
             className="contact__info-item-icon contact__info-item-icon--partner contact__partner-flag"
           />
           <strong className={cx("contact__info-item-text contact__partner-name", textClassName)}>
-            DIGICIO
+            {partnerName}
           </strong>
           <span className={cx("contact__info-item-text contact__partner-desc", textClassName)}>
-            Enterprise Digital &amp; Transformation
+            {partnerDesc}
           </span>
         </a>
       </li>
@@ -119,19 +134,20 @@ function GlobalDeliveryHubList({ textClassName }: { textClassName?: string }) {
 
 /**
  * "Contact Us" — office details beside the enquiry form.
- *
- * Animation: the left and right columns rise 35px with a 0.15s stagger when
- * the section reaches 80% of the viewport, and reverse when scrolled back out.
  */
-export default function ContactSection({
-  id = "contact-section",
-  className,
-  label = "CONTACT US",
-  title,
-  subtitle,
-  fieldIdPrefix = "contact",
-  onSubmit,
-}: ContactSectionProps = {}) {
+export default function ContactSection(props: ContactSectionProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsContact = cms.home.contact;
+  const hasExplicit = Boolean(props.label || props.title || props.subtitle);
+
+  const id = props.id ?? "contact-section";
+  const className = props.className;
+  const label = props.label ?? cmsContact.label;
+  const title = props.title ?? (cmsContact.title || undefined);
+  const subtitle = props.subtitle ?? (cmsContact.subtitle || undefined);
+  const fieldIdPrefix = props.fieldIdPrefix ?? "contact";
+  const onSubmit = props.onSubmit;
+
   const sectionRef = useRef<HTMLElement | null>(null);
   const nearViewport = useNearViewport(sectionRef, "550px 0px");
   const siteKeyRef = useRef<string>(BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY);
@@ -304,6 +320,12 @@ export default function ContactSection({
     }
   };
 
+  if (!hasExplicit && !cmsContact.visible) {
+    return null;
+  }
+
+  const titleLines = title ? title.split(/\r?\n/) : [];
+
   return (
     <section
       ref={sectionRef}
@@ -313,7 +335,7 @@ export default function ContactSection({
     >
       <div className="contact__inner">
         <img
-          src="/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"
+          src={cmsContact.backgroundImage || "/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"}
           loading="lazy"
           alt=""
           aria-hidden="true"
@@ -328,8 +350,13 @@ export default function ContactSection({
             </div>
             <div className="contact__heading-main">
               <h3 className="contact-section__title title_regular">
-                {title ? (
-                  title
+                {titleLines.length > 0 ? (
+                  titleLines.map((line, i) => (
+                    <React.Fragment key={i}>
+                      {i > 0 && <br />}
+                      {line}
+                    </React.Fragment>
+                  ))
                 ) : (
                   <>
                     Let’s build your <br />
@@ -354,7 +381,7 @@ export default function ContactSection({
             <div className="contact__info-row">
               <div className="contact__info-col">
                 <div className="contact__info-title">
-                  <p className="contact__info-col-title">GLOBAL HEADQUARTERS</p>
+                  <p className="contact__info-col-title">{cmsContact.hqHeading}</p>
                 </div>
                 <ul role="list" className="contact__info-list">
                   <li className="contact__info-item">
@@ -365,9 +392,9 @@ export default function ContactSection({
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text">
-                      INDIA (HQ), GUJARAT 382470
+                      {cmsContact.hqLocation}
                       <br />
-                      E-1219, Ganesh Glory 11, S.G. Highway, Ahmedabad
+                      {cmsContact.hqAddress}
                     </p>
                   </li>
                   <li className="contact__info-item">
@@ -378,9 +405,9 @@ export default function ContactSection({
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text">
-                      DIRECT CONTACT
+                      {cmsContact.directHeading}
                       <br />
-                      +91 971 401 9476
+                      {cmsContact.phone}
                     </p>
                   </li>
                 </ul>
@@ -388,17 +415,23 @@ export default function ContactSection({
 
               <div className="contact__info-col">
                 <div className="contact__info-title">
-                  <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
+                  <p className="contact__info-col-title">{cmsContact.deliveryHeading}</p>
                 </div>
-                <GlobalDeliveryHubList />
+                <GlobalDeliveryHubList
+                  partnerBadge={cmsContact.partnerBadge}
+                  partnerName={cmsContact.partnerName}
+                  partnerDesc={cmsContact.partnerDesc}
+                  partnerUrl={cmsContact.partnerUrl}
+                  partnerFlag={cmsContact.partnerFlag}
+                />
               </div>
             </div>
 
             <a
-              href="mailto:info@techforbs.com?subject=Contact"
+              href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
               className="contact__info-email w-inline-block"
             >
-              <div className="contact__info-item-text">INFO@TECHFORBS.COM</div>
+              <div className="contact__info-item-text">{cmsContact.email}</div>
             </a>
           </div>
         </div>
@@ -408,10 +441,8 @@ export default function ContactSection({
           <div className="contact__form-wrapper w-form">
             <form onSubmit={handleSubmit} className="contact__form">
               <div className="contact__form-title">
-                <p className="body-bigger weight-600">Get in touch</p>
-                <p className="contact__form-title-subtext">
-                  OUR TEAM WILL RESPOND TO YOU WITHIN 1 BUSINESS DAY
-                </p>
+                <p className="body-bigger weight-600">{cmsContact.formTitle}</p>
+                <p className="contact__form-title-subtext">{cmsContact.formSubtitle}</p>
               </div>
 
               <label htmlFor={`${fieldIdPrefix}-name`} className="hidden">
@@ -476,7 +507,7 @@ export default function ContactSection({
                   disabled={submitting}
                   className="button is-contact w-button"
                 >
-                  {submitting ? "Sending..." : "Submit request"}
+                  {submitting ? "Sending..." : cmsContact.submitButtonLabel}
                 </button>
               </div>
             </form>
@@ -487,7 +518,7 @@ export default function ContactSection({
             <div className="contact__info-row">
               <div className="contact__info-col">
                 <div className="contact__info-title">
-                  <p className="contact__info-col-title">GLOBAL HEADQUARTERS</p>
+                  <p className="contact__info-col-title">{cmsContact.hqHeading}</p>
                 </div>
                 <ul role="list" className="contact__info-list">
                   <li className="contact__info-item">
@@ -498,9 +529,9 @@ export default function ContactSection({
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text text-uppercase body-smaller weight-600">
-                      INDIA (HQ), GUJARAT 382470
+                      {cmsContact.hqLocation}
                       <br />
-                      <strong>E-1219, Ganesh Glory 11, S.G. Highway, Ahmedabad</strong>
+                      <strong>{cmsContact.hqAddress}</strong>
                     </p>
                   </li>
                   <li className="contact__info-item">
@@ -511,26 +542,35 @@ export default function ContactSection({
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text text-uppercase body-smaller weight-600">
-                      DIRECT CONTACT
+                      {cmsContact.directHeading}
                       <br />
-                      <strong>+91 971 401 9476 &nbsp;|&nbsp; info@techforbs.com</strong>
+                      <strong>
+                        {cmsContact.phone} &nbsp;|&nbsp; {cmsContact.email}
+                      </strong>
                     </p>
                   </li>
                 </ul>
               </div>
               <div className="contact__info-col">
                 <div className="contact__info-title">
-                  <p className="contact__info-col-title">GLOBAL DELIVERY HUBS</p>
+                  <p className="contact__info-col-title">{cmsContact.deliveryHeading}</p>
                 </div>
-                <GlobalDeliveryHubList textClassName="text-uppercase body-smaller weight-600" />
+                <GlobalDeliveryHubList
+                  textClassName="text-uppercase body-smaller weight-600"
+                  partnerBadge={cmsContact.partnerBadge}
+                  partnerName={cmsContact.partnerName}
+                  partnerDesc={cmsContact.partnerDesc}
+                  partnerUrl={cmsContact.partnerUrl}
+                  partnerFlag={cmsContact.partnerFlag}
+                />
               </div>
             </div>
             <a
-              href="mailto:info@techforbs.com?subject=Contact"
+              href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
               className="contact__info-email w-inline-block"
             >
               <div className="weight-600 body-smaller color-white-70 text-uppercase contact__info-email-">
-                INFO@TECHFORBS.COM
+                {cmsContact.email}
               </div>
             </a>
           </div>
@@ -538,7 +578,7 @@ export default function ContactSection({
       </div>
 
       {/* Marquee Ribbon Ticker */}
-      <ContactMarquee />
+      <ContactMarquee text={cmsContact.marqueeText} />
 
       {/* Thank You Confirmation Popup */}
       {showThankYouModal &&

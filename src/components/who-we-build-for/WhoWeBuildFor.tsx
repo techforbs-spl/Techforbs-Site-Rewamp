@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { BUILD_FOR_CARDS, type BuildForCard } from "@/data/siteData";
+import { type BuildForCard } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 export interface WhoWeBuildForProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -29,16 +30,27 @@ const AUDIENCE_STATES = [
  * Scroll-synced kinetic audience text in left heading & paragraph,
  * driven 1-to-1 by the active sticky card on the right column.
  */
-export default function WhoWeBuildFor({
-  id = "build-for-section",
-  className,
-  label = "Who We Build For",
-  title = "Empowering global brands with scalable IT solutions",
-  cards = BUILD_FOR_CARDS,
-}: WhoWeBuildForProps = {}) {
+export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsBf = cms.home.buildFor;
+  const hasExplicit = Boolean(props.label || props.title || props.description || props.cards);
+
+  const id = props.id ?? "build-for-section";
+  const className = props.className;
+  const label = props.label ?? cmsBf.label;
+  const title = props.title ?? cmsBf.title;
+  const rawCards = props.cards ?? cmsBf.cards;
+  const cards = rawCards.filter((c) => c.visible !== false);
+
   const sectionRef = useRef<HTMLElement>(null);
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
   const nearViewport = useNearViewport(sectionRef, "200px 0px");
+
+  const audienceStates = cards.map((card, idx) => ({
+    key: card.id || `audience-${idx}`,
+    heading: card.kineticHeading || AUDIENCE_STATES[idx]?.heading || `for ${card.title}.`,
+    para: card.kineticPara || AUDIENCE_STATES[idx]?.para || card.title,
+  }));
 
   useEffect(() => {
     if (!nearViewport || typeof window === "undefined") return;
@@ -165,9 +177,17 @@ export default function WhoWeBuildFor({
       cancelled = true;
       revertFn?.();
     };
-  }, [nearViewport]);
+  }, [nearViewport, cards.length]);
 
-  const activeAudience = AUDIENCE_STATES[activeAudienceIndex] || AUDIENCE_STATES[0];
+  if (!hasExplicit && (!cmsBf.visible || cards.length === 0)) {
+    return null;
+  }
+
+  const activeAudience = audienceStates[activeAudienceIndex] || audienceStates[0] || {
+    key: "default",
+    heading: "",
+    para: "your business",
+  };
 
   return (
     <section ref={sectionRef} id={id} className={cx("section--build-for", className)}>
@@ -186,7 +206,7 @@ export default function WhoWeBuildFor({
               <h2 className="h2 is-56 build-for__heading">
                 <span className="build-for__heading-base">{title}</span>{" "}
                 <span className="build-for__dynamic-slot" aria-live="polite">
-                  {AUDIENCE_STATES.map((item, idx) => (
+                  {audienceStates.map((item, idx) => (
                     <span
                       key={item.key}
                       className={cx(
@@ -205,11 +225,17 @@ export default function WhoWeBuildFor({
             <div className="max-w-760">
               <div className="build_rich-text w-richtext">
                 <p className="build-for__description">
-                  Every stage comes with different priorities, constraints, and opportunities. We tailor the technology, team, and delivery approach for{" "}
-                  <span className="build-for__para-slot">
-                    <span className="build-for__para-highlight">{activeAudience.para}</span>
-                  </span>{" "}
-                  to help you move forward with confidence.
+                  {props.description ? (
+                    props.description
+                  ) : (
+                    <>
+                      {cmsBf.descriptionPrefix}{" "}
+                      <span className="build-for__para-slot">
+                        <span className="build-for__para-highlight">{activeAudience.para}</span>
+                      </span>{" "}
+                      {cmsBf.descriptionSuffix}
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -219,7 +245,7 @@ export default function WhoWeBuildFor({
           <div className="build-for__inner-right">
             {cards.map((card, idx) => (
               <div
-                key={card.title}
+                key={card.id || `${card.title}-${idx}`}
                 className="build-for__card-slot"
                 data-card-index={idx}
                 style={{ "--card-index": idx, zIndex: idx + 1 } as React.CSSProperties}
@@ -231,6 +257,7 @@ export default function WhoWeBuildFor({
                     <div className="build-for__card-head-left">
                       <Image
                         loading="lazy"
+                        unoptimized={!card.icon.startsWith("/images/")}
                         src={card.icon}
                         alt={card.title}
                         width={28}
@@ -245,6 +272,7 @@ export default function WhoWeBuildFor({
                   </div>
                   <Image
                     loading="lazy"
+                    unoptimized={!card.image.startsWith("/images/")}
                     src={card.image}
                     alt={card.title}
                     width={1114}

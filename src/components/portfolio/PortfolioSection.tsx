@@ -3,9 +3,10 @@
 import React, { useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
-import { PORTFOLIO_DATA, type PortfolioItem } from "@/data/siteData";
+import { type PortfolioItem } from "@/data/siteData";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useNearViewport } from "@/hooks/useNearViewport";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import PortfolioCard from "./PortfolioCard";
 
 const PortfolioSectionSlider = dynamic(() => import("./PortfolioSectionSlider"), {
@@ -23,12 +24,16 @@ export interface PortfolioSectionProps extends SectionBaseProps {
  * "Portfolio" — hand-drawn circle around the heading plus an autoplaying
  * Swiper of case-study cards loaded lazily once scrolled near the viewport.
  */
-export default function PortfolioSection({
-  id = "portfolio-section",
-  className,
-  label = "Portfolio",
-  items = PORTFOLIO_DATA,
-}: PortfolioSectionProps = {}) {
+export default function PortfolioSection(props: PortfolioSectionProps = {}) {
+  const { cms, publishedPortfolioItems } = useSiteCms();
+  const cmsPf = cms.home.portfolio;
+  const hasExplicit = Boolean(props.label || props.items);
+
+  const id = props.id ?? "portfolio-section";
+  const className = props.className;
+  const label = props.label ?? cmsPf.label;
+  const items = (props.items ?? publishedPortfolioItems).filter((i) => i.visible !== false);
+
   const swiperRef = useRef<SwiperType | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const circlePathRef = useRef<SVGPathElement>(null);
@@ -90,6 +95,10 @@ export default function PortfolioSection({
     };
   }, [nearViewport]);
 
+  if (!hasExplicit && (!cmsPf.visible || items.length === 0)) {
+    return null;
+  }
+
   return (
     <section
       ref={sectionRef}
@@ -111,9 +120,9 @@ export default function PortfolioSection({
                 </div>
                 <div className="portfolio__heading-title is-homepage">
                   <h2 className="title_regular">
-                    From designs to{" "}
+                    {cmsPf.headingPrefix}{" "}
                     <span className="portfolio-circle-wrap relative inline-block text-[#00e5ff] px-2 py-0.5 whitespace-nowrap">
-                      pixel perfect
+                      {cmsPf.headingHighlight}
                       <span
                         data-wf--title-circle--variant="base"
                         className="title-circle service-hero_circle"
@@ -149,7 +158,7 @@ export default function PortfolioSection({
                         </svg>
                       </span>
                     </span>{" "}
-                    web
+                    {cmsPf.headingSuffix}
                   </h2>
                 </div>
               </div>

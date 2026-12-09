@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
-import { SOLUTIONS, type SolutionCategory } from "@/data/siteData";
+import { type SolutionCategory } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 export type { ServiceSubpoint, SolutionCategory } from "@/data/siteData";
 export { SOLUTIONS } from "@/data/siteData";
@@ -22,14 +23,19 @@ export interface SolutionsSectionProps extends SectionBaseProps {
  * Precision Fidelity Pass #18: What We Do (Solutions)
  * Pinned Scroll-Driven 6-Card Sequencer & 1-to-1 Left Tab Synchronization.
  */
-export default function SolutionsSection({
-  id = "solutions-section",
-  className,
-  label = "What We Do",
-  title = "Full-cycle web development and automation in one place",
-  solutions = SOLUTIONS,
-}: SolutionsSectionProps = {}) {
-  const [activeTab, setActiveTab] = useState(0);
+export default function SolutionsSection(props: SolutionsSectionProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsSol = cms.home.solutions;
+  const hasExplicit = Boolean(props.label || props.title || props.solutions);
+
+  const id = props.id ?? "solutions-section";
+  const className = props.className;
+  const label = props.label ?? cmsSol.label;
+  const title = props.title ?? cmsSol.title;
+  const solutions = (props.solutions ?? cmsSol.categories).filter((c) => c.visible !== false);
+
+  const [rawActiveTab, setActiveTab] = useState(0);
+  const activeTab = solutions.length > 0 ? Math.min(rawActiveTab, solutions.length - 1) : 0;
   const sectionRef = useRef<HTMLElement>(null);
   const scrollTriggerRef = useRef<ScrollTriggerType | null>(null);
   const nearViewport = useNearViewport(sectionRef, "650px 0px");
@@ -118,6 +124,10 @@ export default function SolutionsSection({
       }
     }
   };
+
+  if (!hasExplicit && (!cmsSol.visible || solutions.length === 0)) {
+    return null;
+  }
 
   return (
     <section ref={sectionRef} id={id} className={cx("section--solutions", className)}>

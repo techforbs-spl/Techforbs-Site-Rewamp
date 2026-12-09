@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { PORTFOLIO_SHOWCASE_DATA, type PortfolioShowcaseItem } from "@/data/siteData";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
@@ -52,6 +52,9 @@ function storageErrorResponse(error: unknown) {
 
 function revalidatePortfolioRoutes(slug?: string) {
   try {
+    revalidateTag("portfolio", { expire: 0 });
+    revalidateTag("site-cms", { expire: 0 });
+    revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/portfolio");
     if (slug) revalidatePath(`/portfolio/${slug}`);

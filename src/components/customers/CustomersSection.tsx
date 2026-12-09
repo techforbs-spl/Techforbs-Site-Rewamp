@@ -3,9 +3,10 @@
 import React, { useRef, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
-import { CUSTOMERS_CARDS, type CustomerCard } from "@/data/siteData";
+import { type CustomerCard } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 const CustomersSlider = dynamic(() => import("./CustomersSlider"), {
   ssr: false,
@@ -22,12 +23,16 @@ export interface CustomersSectionProps extends SectionBaseProps {
  * "Our Customers" — heading with an animated strikethrough plus a Swiper
  * carousel of customer cards loaded dynamically when approaching the viewport.
  */
-export default function CustomersSection({
-  id = "customers-section",
-  className,
-  label = "Our Customers",
-  cards = CUSTOMERS_CARDS,
-}: CustomersSectionProps = {}) {
+export default function CustomersSection(props: CustomersSectionProps = {}) {
+  const { cms } = useSiteCms();
+  const cmsCust = cms.home.customers;
+  const hasExplicit = Boolean(props.label || props.cards);
+
+  const id = props.id ?? "customers-section";
+  const className = props.className;
+  const label = props.label ?? cmsCust.label;
+  const cards = (props.cards ?? cmsCust.cards).filter((c) => c.visible !== false);
+
   const swiperRef = useRef<SwiperType | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const strikethroughRef = useRef<HTMLDivElement>(null);
@@ -83,6 +88,10 @@ export default function CustomersSection({
     };
   }, [nearViewport]);
 
+  if (!hasExplicit && !cmsCust.visible) {
+    return null;
+  }
+
   return (
     <section ref={sectionRef} id={id} className={cx("section--customers", className)}>
       <div className="section__pattern customers__pattern w-embed">
@@ -110,16 +119,18 @@ export default function CustomersSection({
               </div>
               <div className="customers__title title_regular">
                 <div className="customers__title-row">
-                  <div>The wonderful</div>
+                  <div>{cmsCust.titleLine1}</div>
                   <div className="customers__title-strikethrough">
-                    <div>companies</div>
+                    <div>{cmsCust.strikethroughWord}</div>
                     <div ref={strikethroughRef} className="customers__title-line"></div>
                   </div>
                   <div>
-                    people<span className="mobile-words">&nbsp;we</span>
+                    {cmsCust.titleLine2.replace(/\s*we$/i, "")}
+                    <span className="mobile-words">&nbsp;we</span>
                   </div>
                   <div>
-                    <span className="desktop-words">we </span>work with
+                    <span className="desktop-words">we </span>
+                    {cmsCust.titleLine3}
                   </div>
                 </div>
               </div>

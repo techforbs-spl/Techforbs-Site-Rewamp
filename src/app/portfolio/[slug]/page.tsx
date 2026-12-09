@@ -58,7 +58,7 @@ export default async function PortfolioCaseStudyPage({
   return (
     <PortfolioCaseStudyView
       study={resolved.study}
-      moreCases={resolved.moreCases}
+      moreCases={resolved.moreCases.filter((item) => item.visible !== false)}
     />
   );
 }

@@ -8,6 +8,7 @@ import {
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
 import { cx } from "@/components/types";
+import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import Navbar from "@/components/navigation/Navbar";
 import PortfolioCard from "@/components/portfolio/PortfolioCard";
 import BrandLogos from "@/components/brand-logos/BrandLogos";
@@ -28,6 +29,7 @@ export interface PortfolioPageViewProps {
 export default function PortfolioPageView({
   items: initialItems = PORTFOLIO_SHOWCASE_DATA,
 }: PortfolioPageViewProps = {}) {
+  const { publishedPortfolioItems } = useSiteCms();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const circlePathRef = useRef<SVGPathElement | null>(null);
@@ -36,7 +38,18 @@ export default function PortfolioPageView({
   const centerWindowRef = useRef<HTMLDivElement | null>(null);
   const rightWindowRef = useRef<HTMLDivElement | null>(null);
 
-  const [items, setItems] = useState<PortfolioShowcaseItem[]>(initialItems);
+  const [remoteItemsOverride, setRemoteItemsOverride] = useState<PortfolioShowcaseItem[] | null>(
+    null
+  );
+  const items = useMemo(() => {
+    if (remoteItemsOverride) {
+      return remoteItemsOverride.filter((item) => item.visible !== false);
+    }
+    if (publishedPortfolioItems && publishedPortfolioItems.length > 0) {
+      return publishedPortfolioItems;
+    }
+    return initialItems.filter((item) => item.visible !== false);
+  }, [initialItems, publishedPortfolioItems, remoteItemsOverride]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -96,7 +109,7 @@ export default function PortfolioPageView({
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { ok?: boolean; items?: PortfolioShowcaseItem[] } | null) => {
         if (!cancelled && data?.ok && Array.isArray(data.items) && data.items.length > 0) {
-          setItems(data.items);
+          setRemoteItemsOverride(data.items);
         }
       })
       .catch(() => undefined);
