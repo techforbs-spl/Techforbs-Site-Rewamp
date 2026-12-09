@@ -950,7 +950,7 @@ export default function HomeSectionEditors({
                       id: `testi-${Date.now()}`,
                       name: "Client Executive",
                       company: "Partner Brand",
-                      avatar: "/images/testimonials/brad.jpg",
+                      avatar: "/images/testimonials/avatar-male.svg",
                       logo: "/images/testimonials/logos/allmax-nutrition.png",
                       pullQuote: "Fast delivery and enterprise code quality",
                       fullQuote:

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="none" role="img" aria-label="Male user profile icon">
+  <circle cx="28" cy="28" r="28" fill="#0D1E33" />
+  <circle cx="28" cy="28" r="27" stroke="#00BEFF" stroke-opacity="0.28" stroke-width="1.5" />
+  <circle cx="28" cy="21" r="6.75" fill="#00BEFF" />
+  <path
+    d="M15.5 39.25C15.5 33.75 21.1 30.25 28 30.25C34.9 30.25 40.5 33.75 40.5 39.25C40.5 40.9 39.15 42.25 37.5 42.25H18.5C16.85 42.25 15.5 40.9 15.5 39.25Z"
+    fill="#00BEFF"
+  />
+</svg>

@@ -676,12 +676,39 @@ export const HOME_FAQS: FaqItem[] = [
   },
 ];
 
+const LEGACY_TESTIMONIAL_AVATAR_MAP: Record<string, string> = {
+  "/images/testimonials/dr-james-meschino.jpg": "/images/testimonials/avatar-male.svg",
+  "/images/testimonials/brad.jpg": "/images/testimonials/avatar-male.svg",
+  "/images/testimonials/robert-whitehead.jpg": "/images/testimonials/avatar-male.svg",
+  "/images/testimonials/adeeva-team.jpg": "/images/testimonials/avatar-team.svg",
+  "/images/testimonials/gima-dr.jpg": "/images/testimonials/avatar-team.svg",
+  "/images/testimonials/bodhi-founder.jpg": "/images/testimonials/avatar-female.svg",
+};
+
+/**
+ * Maps legacy human headshot paths to minimal vector profile icons by client identity.
+ */
+export function resolveTestimonialAvatar(avatar: string, name = ""): string {
+  const mapped = LEGACY_TESTIMONIAL_AVATAR_MAP[avatar];
+  if (mapped) return mapped;
+  if (avatar && !/\.(jpe?g|png|webp)$/i.test(avatar)) return avatar;
+
+  const normalized = name.trim().toLowerCase();
+  if (/(team|academy|group|studio|inc\b|company|health)/.test(normalized)) {
+    return "/images/testimonials/avatar-team.svg";
+  }
+  if (/(bodhi|sarah|emily|rachel|priya|ananya|jessica|laura|sophia)/.test(normalized)) {
+    return "/images/testimonials/avatar-female.svg";
+  }
+  return "/images/testimonials/avatar-male.svg";
+}
+
 export const STACKED_TESTIMONIALS: StackedTestimonial[] = [
   {
     id: "dr-james-meschino",
     name: "Dr. James Meschino",
     company: "Meschino Health",
-    avatar: "/images/testimonials/dr-james-meschino.jpg",
+    avatar: "/images/testimonials/avatar-male.svg",
     logo: "/images/testimonials/logos/meschino-health.png",
     pullQuote: "The fastest way to scale our digital health platform",
     fullQuote:
@@ -691,7 +718,7 @@ export const STACKED_TESTIMONIALS: StackedTestimonial[] = [
     id: "brad",
     name: "Brad",
     company: "Allmax Nutrition",
-    avatar: "/images/testimonials/brad.jpg",
+    avatar: "/images/testimonials/avatar-male.svg",
     logo: "/images/testimonials/logos/allmax-nutrition.png",
     pullQuote: "Built for high-volume global store conversions",
     fullQuote:
@@ -701,7 +728,7 @@ export const STACKED_TESTIMONIALS: StackedTestimonial[] = [
     id: "robert-whitehead",
     name: "Robert Whitehead",
     company: "Whitehead Consulting",
-    avatar: "/images/testimonials/robert-whitehead.jpg",
+    avatar: "/images/testimonials/avatar-male.svg",
     logo: "/images/testimonials/logos/whitehead-consulting.png",
     pullQuote: "A reliable partner for complex web engineering",
     fullQuote:
@@ -711,7 +738,7 @@ export const STACKED_TESTIMONIALS: StackedTestimonial[] = [
     id: "adeeva-team",
     name: "Adeeva Nutrition Team",
     company: "Adeeva Health",
-    avatar: "/images/testimonials/adeeva-team.jpg",
+    avatar: "/images/testimonials/avatar-team.svg",
     logo: "/images/testimonials/logos/adeeva.png",
     pullQuote: "Seamless store migration and faster performance",
     fullQuote:
@@ -721,7 +748,7 @@ export const STACKED_TESTIMONIALS: StackedTestimonial[] = [
     id: "gima-academy",
     name: "GIMA Academy",
     company: "Global Integrative Medicine",
-    avatar: "/images/testimonials/gima-dr.jpg",
+    avatar: "/images/testimonials/avatar-team.svg",
     logo: "/images/testimonials/logos/gima.png",
     pullQuote: "Custom learning and commerce unified in one place",
     fullQuote:
@@ -731,7 +758,7 @@ export const STACKED_TESTIMONIALS: StackedTestimonial[] = [
     id: "bodhi-health",
     name: "Bodhi Health",
     company: "Bodhi Health Inc.",
-    avatar: "/images/testimonials/bodhi-founder.jpg",
+    avatar: "/images/testimonials/avatar-female.svg",
     logo: "/images/testimonials/logos/bodhi.png",
     pullQuote: "Exceptional craftsmanship and ongoing support",
     fullQuote:

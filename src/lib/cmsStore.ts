@@ -11,6 +11,7 @@ import {
   type SiteCmsConfig,
   type SiteCmsSectionKey,
 } from "@/data/siteCmsDefaults";
+import { resolveTestimonialAvatar } from "@/data/siteData";
 import {
   deleteSiteCmsSectionsFromMysql,
   isMysqlConfigured,
@@ -345,11 +346,12 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         .map((entry, idx) => {
           const o = asObj(entry);
           const fb = d.home.testimonials.items[idx] ?? d.home.testimonials.items[0];
+          const resolvedName = str(o.name, fb.name, 100);
           return {
             id: str(o.id, `testi-${idx + 1}`, 64),
-            name: str(o.name, fb.name, 100),
+            name: resolvedName,
             company: str(o.company, fb.company, 120),
-            avatar: assetStr(o.avatar, fb.avatar),
+            avatar: resolveTestimonialAvatar(assetStr(o.avatar, fb.avatar), resolvedName),
             logo: assetStr(o.logo, fb.logo),
             pullQuote: str(o.pullQuote, fb.pullQuote, 240),
             fullQuote: str(o.fullQuote, fb.fullQuote, 900),

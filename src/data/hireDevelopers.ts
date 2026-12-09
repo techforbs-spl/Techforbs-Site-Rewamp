@@ -169,20 +169,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Hire a Shopify developer on an hourly basis and enjoy full flexibility. Ideal for short-term tasks, optimizations, or on-demand updates, this model lets you pay as you go. You get complete control over hours, weekly billing, and full code ownership without long-term commitment.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Engage a full-time Shopify expert dedicated entirely to your project. Perfect for businesses that need consistent development, store management, or SEO scaling. Your developer works as an extension of your team, aligned with your workflow and time zone.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Build and scale faster with a dedicated Shopify team tailored to your goals. This model includes developers, designers, and QA specialists for complete eCommerce solutions. Ideal for growing businesses or enterprise stores that require long-term support and strategic execution.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -356,20 +356,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Hire WooCommerce developers on-demand for store updates, performance tuning, or plugin setup. Flexible billing and no long-term obligations.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Need full-time support? Get a dedicated WooCommerce expert aligned with your business hours and priorities.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Launch and scale fast with a team of developers, designers, and QA engineers. Ideal for large builds and feature-rich eCommerce solutions.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -546,20 +546,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Hire a WordPress developer on-demand. Ideal for short-term changes, plugin tweaks, or page design updates. You control the hours and pay-as-you-go.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Assign a full-time WordPress developer to your project. Perfect for businesses needing continuous development, blog/content updates, or eCommerce enhancements.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Need a complete WordPress team? Get access to designers, developers, SEO specialists, and QA for holistic development and post-launch scaling.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -735,20 +735,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Hire PHP developers on an hourly basis to handle urgent bug fixes, performance tuning, or small enhancements. You retain full control of hours, budget, and tasks.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Assign a full-time PHP programmer to your project. Ideal for ongoing application maintenance, CMS-based development, or product scaling.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Engage a full PHP team including backend developers, DevOps engineers, QA, and PMs for enterprise projects with complex architectures and high concurrency demands.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -924,20 +924,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Hire UI/UX designers on-demand for tasks like redesigning, landing page optimization, or mobile responsiveness fixes. Ideal for fast-moving product teams.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Have a full-time UI/UX expert aligned with your sprint cycles, roadmap, and stakeholder reviews. Perfect for scaling design ops and agile delivery.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Assemble a UI/UX squad including researchers, designers, and design leads to cover every stage of your design lifecycle from discovery to delivery.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -1107,20 +1107,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Engage React specialists hourly for UI upgrades, Core Web Vitals tuning, component refactoring, or urgent frontend delivery while keeping full budget control.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Assign a full-time React & Next.js developer embedded into your daily Slack, Jira, and PR workflows for sustained product velocity.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Scale faster with a managed squad pairing senior React developers, backend API engineers, UI/UX designers, and QA testers for major releases.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -1295,20 +1295,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Tap senior Node.js expertise hourly for API integrations, database query tuning, memory profiling, or microservice fixes with zero long-term lock-in.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Embed a full-time Node.js engineer directly into your engineering sprint cadence for continuous SaaS backend and integration delivery.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Deploy a managed pod pairing Node.js backend architects with React frontend devs, DevOps, and QA for complete end-to-end systems.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },
@@ -1483,20 +1483,20 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           name: "Flexible Hours",
           description:
             "Book Laravel developers hourly for module upgrades, query optimization, billing integrations, or targeted troubleshooting under transparent billing.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
         {
           name: "Dedicated Resource",
           description:
             "Assign a senior full-time Laravel developer who works directly inside your project sprints to build features, APIs, and admin workflows.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
           featured: true,
         },
         {
           name: "Hire Team",
           description:
             "Engage an end-to-end Laravel engineering team combining senior backend developers, frontend engineers, QA analysts, and project leadership.",
-          ctaLabel: "Plans & Pricing",
+          ctaLabel: "Talk to an Expert",
         },
       ],
     },

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { type StackedTestimonial } from "@/data/siteData";
+import { resolveTestimonialAvatar, type StackedTestimonial } from "@/data/siteData";
 import { useIsClient } from "@/hooks/useIsClient";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
@@ -380,7 +380,7 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                   <div className="testimonials-deck-header">
                     <div className="testimonials-deck-author">
                       <img
-                        src={t.avatar}
+                        src={resolveTestimonialAvatar(t.avatar, t.name)}
                         alt={t.name}
                         width={56}
                         height={56}
