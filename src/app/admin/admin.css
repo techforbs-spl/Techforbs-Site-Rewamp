@@ -1,33 +1,33 @@
 /* ============================================================================
- * TechForbs Editorial CMS Studio — Exclusive Palette
- * Strict 5-color system scoped exclusively to .tf-admin-shell (/admin only):
- *   --adm-walnut: #42331F  (Sidebar base & architectural warm frames)
- *   --adm-brass:  #876940  (Hairlines, structural borders, badges)
- *   --adm-sand:   #BC9D71  (Editorial accents, active labels, status highlights)
- *   --adm-navy:   #2F4665  (Main workspace canvas & elevated panels)
- *   --adm-cobalt: #5075AA  (Primary actions, focus rings, interactive controls)
+ * TechForbs Editorial CMS Studio — Clean White & Blue Light Theme
+ * Strictly scoped to .tf-admin-shell (/admin route only).
+ * Harmonizes with TechForbs Brand Blue (#0077FF / #00BEFF) in an airy light UI.
  * ========================================================================== */
 
 .tf-admin-shell {
-  --adm-walnut-deep: #251c10;
-  --adm-walnut: #42331f;
-  --adm-walnut-hover: #534128;
-  --adm-brass: #876940;
-  --adm-brass-soft: rgba(135, 105, 64, 0.34);
-  --adm-sand: #bc9d71;
-  --adm-sand-bright: #e6d6bd;
-  --adm-cream: #f5efe6;
-  --adm-navy-canvas: #1f3046;
-  --adm-navy: #2f4665;
-  --adm-navy-elev: #375174;
-  --adm-cobalt: #5075aa;
-  --adm-cobalt-hover: #6289c2;
-  --adm-danger: #c75b53;
-  --adm-danger-bg: rgba(199, 91, 83, 0.14);
+  --adm-bg-canvas: #f4f7fb;
+  --adm-surface: #ffffff;
+  --adm-surface-subtle: #f8fafc;
+  --adm-surface-hover: #f1f5f9;
+  --adm-border: #e2e8f0;
+  --adm-border-strong: #cbd5e1;
+  --adm-border-blue: #bfdbfe;
+  --adm-ink: #0f172a;
+  --adm-ink-body: #1e293b;
+  --adm-ink-muted: #475569;
+  --adm-ink-faint: #64748b;
+  --adm-blue: #0077ff;
+  --adm-blue-strong: #0062d6;
+  --adm-blue-cyan: #00beff;
+  --adm-blue-tint: #eff6ff;
+  --adm-blue-tint-hover: #dbeafe;
+  --adm-danger: #dc2626;
+  --adm-danger-bg: #fef2f2;
+  --adm-danger-border: #fecaca;
 
   min-height: 100vh;
-  background-color: var(--adm-navy-canvas);
-  color: var(--adm-cream);
+  background-color: var(--adm-bg-canvas);
+  color: var(--adm-ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -39,20 +39,20 @@
   box-sizing: border-box;
 }
 
-/* ---------- Scrollbars inside Admin ---------- */
+/* ---------- Subtle Scrollbars ---------- */
 .tf-admin-shell ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 .tf-admin-shell ::-webkit-scrollbar-track {
-  background: rgba(31, 48, 70, 0.55);
+  background: var(--adm-surface-subtle);
 }
 .tf-admin-shell ::-webkit-scrollbar-thumb {
-  background: var(--adm-brass);
+  background: var(--adm-border-strong);
   border-radius: 999px;
 }
 .tf-admin-shell ::-webkit-scrollbar-thumb:hover {
-  background: var(--adm-sand);
+  background: #94a3b8;
 }
 
 /* ---------- Login Gateway ---------- */
@@ -62,21 +62,21 @@
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(880px 520px at 14% 12%, rgba(80, 117, 170, 0.24), transparent 62%),
-    radial-gradient(740px 460px at 88% 88%, rgba(135, 105, 64, 0.22), transparent 60%),
-    linear-gradient(145deg, #1b293b 0%, #251c10 100%);
+    radial-gradient(880px 520px at 14% 10%, rgba(0, 190, 255, 0.12), transparent 60%),
+    radial-gradient(760px 480px at 88% 90%, rgba(0, 119, 255, 0.10), transparent 60%),
+    linear-gradient(160deg, #ffffff 0%, #f1f6fd 100%);
 }
 
 .tf-adm-login-card {
   width: 100%;
   max-width: 440px;
-  background: linear-gradient(168deg, var(--adm-navy) 0%, #243750 100%);
-  border: 1px solid var(--adm-brass);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
   border-radius: 16px;
   padding: 36px 32px;
   box-shadow:
-    0 28px 64px rgba(14, 19, 28, 0.65),
-    inset 0 1px 0 rgba(188, 157, 113, 0.22);
+    0 20px 50px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 .tf-adm-login-badge {
@@ -87,11 +87,11 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  background: var(--adm-walnut);
-  border: 1px solid var(--adm-brass);
-  color: var(--adm-sand);
+  background: var(--adm-blue-tint);
+  border: 1px solid var(--adm-border-blue);
+  color: var(--adm-blue-strong);
   margin-bottom: 18px;
 }
 
@@ -99,15 +99,14 @@
   margin: 0 0 8px;
   font-size: 24px;
   font-weight: 700;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
   letter-spacing: -0.02em;
 }
 
 .tf-adm-login-sub {
   margin: 0 0 24px;
   font-size: 14px;
-  color: var(--adm-sand-bright);
-  opacity: 0.85;
+  color: var(--adm-ink-muted);
 }
 
 /* ---------- Studio Two-Column Shell ---------- */
@@ -117,22 +116,22 @@
   min-height: 100vh;
 }
 
-/* ---------- Left Sidebar (#42331F Walnut + #876940 Brass + #BC9D71 Sand) ---------- */
+/* ---------- Left Sidebar (Clean Crisp White & Sky Blue) ---------- */
 .tf-adm-sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
-  background: linear-gradient(180deg, #322616 0%, var(--adm-walnut) 42%, #2b2013 100%);
-  border-right: 1px solid var(--adm-brass);
+  background: var(--adm-surface);
+  border-right: 1px solid var(--adm-border);
   display: flex;
   flex-direction: column;
   z-index: 30;
-  box-shadow: 6px 0 28px rgba(17, 13, 8, 0.35);
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
 }
 
 .tf-adm-brand-bar {
   padding: 18px 18px 16px;
-  border-bottom: 1px solid var(--adm-brass-soft);
+  border-bottom: 1px solid var(--adm-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -150,20 +149,20 @@
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: linear-gradient(135deg, var(--adm-brass) 0%, var(--adm-sand) 100%);
-  color: var(--adm-walnut-deep);
+  background: linear-gradient(135deg, var(--adm-blue) 0%, var(--adm-blue-cyan) 100%);
+  color: #ffffff;
   font-weight: 800;
   font-size: 14px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 119, 255, 0.25);
 }
 
 .tf-adm-brand-name {
   font-size: 14px;
   font-weight: 700;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -171,30 +170,31 @@
 .tf-adm-brand-role {
   font-size: 11px;
   font-weight: 500;
-  color: var(--adm-sand);
-  letter-spacing: 0.03em;
+  color: var(--adm-blue-strong);
+  letter-spacing: 0.02em;
 }
 
 .tf-adm-db-pill {
   margin: 12px 16px 6px;
   padding: 8px 11px;
   border-radius: 9px;
-  background: rgba(37, 28, 16, 0.72);
-  border: 1px solid var(--adm-brass-soft);
+  background: var(--adm-blue-tint);
+  border: 1px solid var(--adm-border-blue);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 11.5px;
-  color: var(--adm-sand-bright);
+  font-weight: 600;
+  color: var(--adm-ink-body);
 }
 
 .tf-adm-db-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--adm-sand);
-  box-shadow: 0 0 0 3px rgba(188, 157, 113, 0.22);
+  background: var(--adm-blue);
+  box-shadow: 0 0 0 3px rgba(0, 190, 255, 0.24);
   flex-shrink: 0;
 }
 
@@ -211,14 +211,15 @@
 .tf-adm-group {
   flex-shrink: 0;
   border-radius: 10px;
-  background: rgba(37, 28, 16, 0.36);
-  border: 1px solid rgba(135, 105, 64, 0.22);
+  background: var(--adm-surface-subtle);
+  border: 1px solid var(--adm-border);
   overflow: hidden;
 }
 
 .tf-adm-group.is-active-group {
-  border-color: var(--adm-brass);
-  background: rgba(37, 28, 16, 0.56);
+  border-color: var(--adm-border-blue);
+  background: var(--adm-surface);
+  box-shadow: 0 2px 10px rgba(0, 119, 255, 0.05);
 }
 
 .tf-adm-group-head {
@@ -230,22 +231,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tf-adm-group-head:hover {
-  background: rgba(135, 105, 64, 0.2);
+  background: var(--adm-blue-tint);
 }
 
 .tf-adm-group-head.is-selected {
-  background: linear-gradient(90deg, rgba(188, 157, 113, 0.22) 0%, rgba(135, 105, 64, 0.08) 100%);
-  color: var(--adm-sand);
-  border-left: 3px solid var(--adm-sand);
+  background: var(--adm-blue-tint);
+  color: var(--adm-blue-strong);
+  border-left: 3px solid var(--adm-blue);
   padding-left: 9px;
 }
 
@@ -259,14 +260,14 @@
 .tf-adm-group-ico {
   width: 16px;
   height: 16px;
-  color: var(--adm-sand);
+  color: var(--adm-blue);
   flex-shrink: 0;
 }
 
 .tf-adm-chevron {
   width: 15px;
   height: 15px;
-  color: var(--adm-sand);
+  color: var(--adm-ink-faint);
   transition: transform 0.18s ease;
   flex-shrink: 0;
 }
@@ -278,8 +279,9 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 4px 8px 10px;
-  border-top: 1px solid rgba(135, 105, 64, 0.2);
+  padding: 6px 8px 10px;
+  background: var(--adm-surface);
+  border-top: 1px solid var(--adm-border);
 }
 
 .tf-adm-subbtn {
@@ -295,22 +297,29 @@
   gap: 8px;
   font-size: 12.5px;
   font-weight: 500;
-  color: rgba(245, 239, 230, 0.82);
+  color: var(--adm-ink-muted);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .tf-adm-subbtn:hover {
-  background: rgba(135, 105, 64, 0.24);
-  color: var(--adm-cream);
+  background: var(--adm-surface-hover);
+  color: var(--adm-ink);
 }
 
 .tf-adm-subbtn.is-active {
-  background: var(--adm-cobalt);
+  background: var(--adm-blue);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 3px 10px rgba(24, 37, 56, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 119, 255, 0.22);
+}
+
+.tf-adm-subbtn.is-active .tf-adm-vis-dot {
+  background: #ffffff;
+}
+.tf-adm-subbtn.is-active .tf-adm-vis-dot.is-hidden {
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
 .tf-adm-subbtn-label {
@@ -324,21 +333,22 @@
   height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--adm-sand);
+  background: var(--adm-blue);
 }
 .tf-adm-vis-dot.is-hidden {
   background: transparent;
-  border: 1.5px solid rgba(188, 157, 113, 0.55);
+  border: 1.5px solid #94a3b8;
 }
 
 .tf-adm-add-card-nav {
-  margin-top: 4px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
   width: 100%;
   padding: 7px 10px;
   border-radius: 7px;
-  border: 1px dashed var(--adm-brass);
-  background: rgba(80, 117, 170, 0.16);
-  color: var(--adm-sand-bright);
+  border: 1px dashed var(--adm-blue);
+  background: var(--adm-blue-tint);
+  color: var(--adm-blue-strong);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -346,31 +356,34 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.tf-adm-add-card-nav:hover {
-  background: rgba(80, 117, 170, 0.32);
-  border-color: var(--adm-sand);
+.tf-adm-add-card-nav:hover,
+.tf-adm-add-card-nav.is-active {
+  background: var(--adm-blue);
+  color: #ffffff;
+  border-style: solid;
 }
 
 .tf-adm-sidebar-foot {
   padding: 12px 14px 16px;
-  border-top: 1px solid var(--adm-brass-soft);
+  border-top: 1px solid var(--adm-border);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
   align-items: center;
+  background: var(--adm-surface-subtle);
 }
 
-/* ---------- Main Canvas Area (#2F4665 Navy + #5075AA Cobalt) ---------- */
+/* ---------- Main Canvas Area (Light White + Cool Blue) ---------- */
 .tf-adm-main {
   display: flex;
   flex-direction: column;
   min-width: 0;
   background:
-    radial-gradient(960px 440px at 82% -8%, rgba(80, 117, 170, 0.18), transparent 64%),
-    linear-gradient(180deg, #1d2d43 0%, #243751 100%);
+    radial-gradient(960px 420px at 88% -8%, rgba(0, 190, 255, 0.08), transparent 62%),
+    var(--adm-bg-canvas);
 }
 
 .tf-adm-topbar {
@@ -378,10 +391,10 @@
   top: 0;
   z-index: 20;
   padding: 14px 28px;
-  background: rgba(27, 42, 62, 0.98);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(135, 105, 64, 0.45);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--adm-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -401,27 +414,27 @@
   width: 38px;
   height: 38px;
   border-radius: 9px;
-  border: 1px solid var(--adm-brass);
-  background: var(--adm-walnut);
-  color: var(--adm-sand);
+  border: 1px solid var(--adm-border-strong);
+  background: var(--adm-surface);
+  color: var(--adm-ink);
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
 
 .tf-adm-crumb {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--adm-sand);
+  color: var(--adm-blue-strong);
 }
 
 .tf-adm-page-title {
   margin: 2px 0 0;
   font-size: 20px;
   font-weight: 700;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
   letter-spacing: -0.02em;
 }
 
@@ -440,9 +453,9 @@
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 600;
-  background: rgba(66, 51, 31, 0.86);
-  border: 1px solid var(--adm-sand);
-  color: var(--adm-sand-bright);
+  background: var(--adm-blue-tint);
+  border: 1px solid var(--adm-border-blue);
+  color: var(--adm-blue-strong);
 }
 
 .tf-adm-canvas {
@@ -457,13 +470,13 @@
 
 /* ---------- Editorial Cards & Fields ---------- */
 .tf-adm-card {
-  background: linear-gradient(175deg, var(--adm-navy) 0%, #283c57 100%);
-  border: 1px solid rgba(135, 105, 64, 0.42);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
   border-radius: 14px;
   padding: 22px 24px;
   box-shadow:
-    0 12px 30px rgba(13, 21, 32, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 8px 24px rgba(15, 23, 42, 0.03);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -475,7 +488,7 @@
   justify-content: space-between;
   gap: 14px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(135, 105, 64, 0.34);
+  border-bottom: 1px solid var(--adm-border);
   flex-wrap: wrap;
 }
 
@@ -483,14 +496,14 @@
   margin: 0;
   font-size: 15.5px;
   font-weight: 700;
-  color: var(--adm-sand-bright);
+  color: var(--adm-ink);
   letter-spacing: -0.01em;
 }
 
 .tf-adm-card-sub {
   margin: 3px 0 0;
   font-size: 12.5px;
-  color: rgba(245, 239, 230, 0.72);
+  color: var(--adm-ink-muted);
 }
 
 .tf-adm-band-header {
@@ -501,24 +514,25 @@
   gap: 16px;
   padding: 16px 20px;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--adm-walnut) 0%, #374e70 100%);
-  border: 1px solid var(--adm-brass);
+  background: linear-gradient(90deg, var(--adm-blue-tint) 0%, #ffffff 100%);
+  border: 1px solid var(--adm-border-blue);
+  border-left: 4px solid var(--adm-blue);
   flex-wrap: wrap;
 }
 
 .tf-adm-band-eyebrow {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--adm-sand);
+  color: var(--adm-blue-strong);
 }
 
 .tf-adm-band-title {
   margin: 2px 0 0;
   font-size: 18px;
   font-weight: 700;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
 }
 
 .tf-adm-grid-2 {
@@ -542,41 +556,42 @@
 .tf-adm-label {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--adm-sand-bright);
+  letter-spacing: 0.01em;
+  color: var(--adm-ink-body);
 }
 
 .tf-adm-hint {
   font-size: 11.5px;
-  color: rgba(245, 239, 230, 0.65);
+  color: var(--adm-ink-muted);
 }
 
 .tf-adm-input,
 .tf-adm-select,
 .tf-adm-textarea {
   width: 100%;
-  background: rgba(23, 36, 54, 0.78);
-  border: 1px solid rgba(135, 105, 64, 0.45);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border-strong);
   border-radius: 9px;
   padding: 9px 12px;
   font-size: 13.5px;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
   font-family: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .tf-adm-input::placeholder,
 .tf-adm-textarea::placeholder {
-  color: rgba(230, 214, 189, 0.42);
+  color: var(--adm-ink-faint);
+  opacity: 0.7;
 }
 
 .tf-adm-input:focus,
 .tf-adm-select:focus,
 .tf-adm-textarea:focus {
   outline: none;
-  background: rgba(20, 31, 47, 0.96);
-  border-color: var(--adm-cobalt);
-  box-shadow: 0 0 0 3px rgba(80, 117, 170, 0.32);
+  background: #ffffff;
+  border-color: var(--adm-blue);
+  box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.14);
 }
 
 .tf-adm-textarea {
@@ -601,64 +616,64 @@
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
-  transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   white-space: nowrap;
 }
 
 .tf-adm-btn-primary {
-  background: var(--adm-cobalt);
-  border-color: rgba(188, 157, 113, 0.35);
+  background: linear-gradient(135deg, var(--adm-blue) 0%, var(--adm-blue-strong) 100%);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(17, 29, 46, 0.36);
+  box-shadow: 0 4px 12px rgba(0, 119, 255, 0.24);
 }
 .tf-adm-btn-primary:hover:not(:disabled) {
-  background: var(--adm-cobalt-hover);
+  background: linear-gradient(135deg, #006be6 0%, #0054b8 100%);
   transform: translateY(-1px);
 }
 
 .tf-adm-btn-brass {
-  background: var(--adm-walnut);
-  border-color: var(--adm-brass);
-  color: var(--adm-sand-bright);
+  background: var(--adm-blue-tint);
+  border-color: var(--adm-border-blue);
+  color: var(--adm-blue-strong);
 }
 .tf-adm-btn-brass:hover:not(:disabled) {
-  background: var(--adm-walnut-hover);
-  border-color: var(--adm-sand);
+  background: var(--adm-blue-tint-hover);
+  border-color: #93c5fd;
 }
 
 .tf-adm-btn-secondary {
-  background: rgba(25, 39, 58, 0.85);
-  border-color: rgba(135, 105, 64, 0.55);
-  color: var(--adm-cream);
+  background: var(--adm-surface);
+  border-color: var(--adm-border-strong);
+  color: var(--adm-ink-body);
 }
 .tf-adm-btn-secondary:hover:not(:disabled) {
-  background: rgba(80, 117, 170, 0.25);
-  border-color: var(--adm-sand);
+  background: var(--adm-surface-hover);
+  border-color: #94a3b8;
 }
 
 .tf-adm-btn-danger {
   background: var(--adm-danger-bg);
-  border-color: rgba(199, 91, 83, 0.48);
-  color: #f9b5b0;
+  border-color: var(--adm-danger-border);
+  color: var(--adm-danger);
 }
 .tf-adm-btn-danger:hover:not(:disabled) {
-  background: rgba(199, 91, 83, 0.26);
+  background: #fee2e2;
 }
 
 .tf-adm-btn-ghost {
   background: transparent;
-  border-color: rgba(135, 105, 64, 0.38);
-  color: var(--adm-sand-bright);
+  border-color: var(--adm-border);
+  color: var(--adm-ink-muted);
 }
 .tf-adm-btn-ghost:hover:not(:disabled) {
-  background: rgba(135, 105, 64, 0.2);
+  background: var(--adm-surface-hover);
+  color: var(--adm-ink);
 }
 
 .tf-adm-btn-primary:disabled,
 .tf-adm-btn-secondary:disabled,
 .tf-adm-btn-brass:disabled,
 .tf-adm-btn-danger:disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
@@ -673,8 +688,8 @@
   display: inline-flex;
   padding: 3px;
   border-radius: 9px;
-  background: rgba(24, 18, 11, 0.85);
-  border: 1px solid var(--adm-brass);
+  background: var(--adm-surface-hover);
+  border: 1px solid var(--adm-border);
 }
 
 .tf-adm-vis-opt {
@@ -685,24 +700,25 @@
   font-weight: 600;
   cursor: pointer;
   background: transparent;
-  color: rgba(230, 214, 189, 0.72);
+  color: var(--adm-ink-muted);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tf-adm-vis-opt.is-pub-active {
-  background: var(--adm-cobalt);
+  background: var(--adm-blue);
   color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 119, 255, 0.28);
 }
 
 .tf-adm-vis-opt.is-hide-active {
-  background: var(--adm-walnut-hover);
-  color: var(--adm-sand);
+  background: #475569;
+  color: #ffffff;
 }
 
-/* ---------- Item Repeaters & Accordions ---------- */
+/* ---------- Item Repeaters ---------- */
 .tf-adm-item-row {
-  background: rgba(24, 37, 56, 0.72);
-  border: 1px solid rgba(135, 105, 64, 0.36);
+  background: var(--adm-surface-subtle);
+  border: 1px solid var(--adm-border);
   border-radius: 11px;
   padding: 15px 16px;
   display: flex;
@@ -717,7 +733,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(135, 105, 64, 0.24);
+  border-bottom: 1px solid var(--adm-border);
 }
 
 .tf-adm-item-num {
@@ -726,7 +742,7 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--adm-sand);
+  color: var(--adm-ink);
 }
 
 .tf-adm-item-controls {
@@ -738,8 +754,8 @@
 
 /* ---------- Media Upload Box ---------- */
 .tf-adm-upload-box {
-  background: rgba(21, 33, 50, 0.75);
-  border: 1px dashed var(--adm-brass);
+  background: var(--adm-surface-subtle);
+  border: 1px dashed var(--adm-border-strong);
   border-radius: 10px;
   padding: 12px 14px;
   display: flex;
@@ -760,14 +776,15 @@
   gap: 12px;
 }
 
+/* Dark preview matte keeps white brand logos & SVGs clearly legible */
 .tf-adm-thumb {
   width: 72px;
   height: 48px;
   padding: 4px;
   border-radius: 7px;
   object-fit: contain;
-  background: var(--adm-walnut-deep);
-  border: 1px solid var(--adm-brass);
+  background: #0f172a;
+  border: 1px solid var(--adm-border-strong);
   flex-shrink: 0;
 }
 
@@ -798,16 +815,16 @@
   padding: 5px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 500;
-  background: var(--adm-walnut);
-  border: 1px solid var(--adm-brass);
-  color: var(--adm-sand-bright);
+  font-weight: 600;
+  background: var(--adm-blue-tint);
+  border: 1px solid var(--adm-border-blue);
+  color: var(--adm-blue-strong);
 }
 
 .tf-adm-chip button {
   background: none;
   border: none;
-  color: var(--adm-sand);
+  color: var(--adm-blue-strong);
   cursor: pointer;
   font-size: 14px;
   line-height: 1;
@@ -819,15 +836,15 @@
   padding: 11px 16px;
   border-radius: 10px;
   font-size: 13px;
-  font-weight: 500;
-  border: 1px solid var(--adm-brass);
-  background: rgba(66, 51, 31, 0.9);
-  color: var(--adm-sand-bright);
+  font-weight: 600;
+  border: 1px solid var(--adm-border-blue);
+  background: var(--adm-blue-tint);
+  color: var(--adm-blue-strong);
 }
 .tf-adm-banner.is-error {
-  border-color: var(--adm-danger);
-  background: rgba(102, 34, 30, 0.85);
-  color: #ffd4d0;
+  border-color: var(--adm-danger-border);
+  background: var(--adm-danger-bg);
+  color: var(--adm-danger);
 }
 
 /* ---------- CaseStudyDetailsEditor Compatibility Classes ---------- */
@@ -837,10 +854,11 @@
   gap: 18px;
 }
 .tf-admin-section-card {
-  background: rgba(24, 37, 56, 0.65);
-  border: 1px solid rgba(135, 105, 64, 0.35);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
   border-radius: 12px;
   padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -849,7 +867,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: var(--adm-sand);
+  color: var(--adm-blue-strong);
   letter-spacing: 0.01em;
 }
 .tf-admin-section-head-row {
@@ -866,24 +884,24 @@
 .tf-admin-label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--adm-sand-bright);
+  color: var(--adm-ink-body);
 }
 .tf-admin-input,
 .tf-admin-textarea {
   width: 100%;
-  background: rgba(20, 31, 47, 0.82);
-  border: 1px solid rgba(135, 105, 64, 0.45);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border-strong);
   border-radius: 8px;
   padding: 8px 11px;
   font-size: 13px;
-  color: var(--adm-cream);
+  color: var(--adm-ink);
   font-family: inherit;
 }
 .tf-admin-input:focus,
 .tf-admin-textarea:focus {
   outline: none;
-  border-color: var(--adm-cobalt);
-  box-shadow: 0 0 0 3px rgba(80, 117, 170, 0.28);
+  border-color: var(--adm-blue);
+  box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.14);
 }
 .tf-admin-grid-2 {
   display: grid;
@@ -891,8 +909,8 @@
   gap: 12px;
 }
 .tf-admin-upload-box {
-  background: rgba(20, 31, 47, 0.72);
-  border: 1px dashed var(--adm-brass);
+  background: var(--adm-surface-subtle);
+  border: 1px dashed var(--adm-border-strong);
   border-radius: 9px;
   padding: 10px 12px;
   display: flex;
@@ -916,14 +934,14 @@
   padding: 3px;
   border-radius: 6px;
   object-fit: contain;
-  background: var(--adm-walnut-deep);
-  border: 1px solid var(--adm-brass);
+  background: #0f172a;
+  border: 1px solid var(--adm-border-strong);
   flex-shrink: 0;
 }
 .tf-admin-btn-secondary {
-  background: var(--adm-walnut);
-  border: 1px solid var(--adm-brass);
-  color: var(--adm-sand-bright);
+  background: var(--adm-blue-tint);
+  border: 1px solid var(--adm-border-blue);
+  color: var(--adm-blue-strong);
   padding: 7px 12px;
   border-radius: 7px;
   font-size: 12px;
@@ -931,12 +949,12 @@
   cursor: pointer;
 }
 .tf-admin-btn-secondary:hover:not(:disabled) {
-  background: var(--adm-walnut-hover);
+  background: var(--adm-blue-tint-hover);
 }
 .tf-admin-btn-danger {
   background: var(--adm-danger-bg);
-  border: 1px solid rgba(199, 91, 83, 0.48);
-  color: #f9b5b0;
+  border: 1px solid var(--adm-danger-border);
+  color: var(--adm-danger);
   padding: 5px 10px;
   border-radius: 6px;
   font-size: 12px;
@@ -960,15 +978,16 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--adm-walnut);
-  border: 1px solid var(--adm-brass);
-  color: var(--adm-sand-bright);
+  background: var(--adm-blue-tint);
+  border: 1px solid var(--adm-border-blue);
+  color: var(--adm-blue-strong);
   font-size: 12px;
+  font-weight: 600;
 }
 .tf-admin-tag-chip button {
   background: none;
   border: none;
-  color: var(--adm-sand);
+  color: var(--adm-blue-strong);
   cursor: pointer;
   font-weight: 700;
 }
@@ -1001,6 +1020,7 @@
     width: 296px;
     transform: translateX(-105%);
     transition: transform 0.22s ease;
+    box-shadow: 10px 0 36px rgba(15, 23, 42, 0.14);
   }
   .tf-adm-sidebar.is-open {
     transform: translateX(0);
@@ -1009,7 +1029,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(15, 22, 33, 0.72);
+    background: rgba(15, 23, 42, 0.36);
     z-index: 25;
   }
   .tf-adm-topbar {

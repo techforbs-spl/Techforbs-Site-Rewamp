@@ -727,7 +727,7 @@ export default function AdminPortfolioView({
             </form>
 
             <div style={{ marginTop: "20px", textAlign: "center" }}>
-              <Link href="/" className="tf-adm-hint" style={{ textDecoration: "underline", color: "#BC9D71" }}>
+              <Link href="/" className="tf-adm-hint" style={{ textDecoration: "underline", color: "#0066CC", fontWeight: 500 }}>
                 ← Return to TechForbs Website
               </Link>
             </div>
@@ -750,7 +750,7 @@ export default function AdminPortfolioView({
           aria-hidden="true"
         />
 
-        {/* LEFT SIDEBAR (#42331F Walnut + #876940 Brass + #BC9D71 Sand) */}
+        {/* LEFT SIDEBAR (Clean White & Blue Light Rail) */}
         <aside className={`tf-adm-sidebar ${drawerOpen ? "is-open" : ""}`}>
           <div className="tf-adm-brand-bar">
             <div className="tf-adm-brand-lockup">
@@ -773,7 +773,7 @@ export default function AdminPortfolioView({
                   : "Local JSON Fallback"}
               </span>
             </span>
-            <span style={{ color: "#BC9D71", fontWeight: 700, fontSize: "10.5px" }}>SYNC</span>
+            <span style={{ color: "#0066CC", fontWeight: 700, fontSize: "10.5px", letterSpacing: "0.04em" }}>SYNC</span>
           </div>
 
           <nav className="tf-adm-nav-scroll" aria-label="Site Content Explorer">
@@ -950,7 +950,7 @@ export default function AdminPortfolioView({
           </div>
         </aside>
 
-        {/* RIGHT FOCUSED CANVAS (#2F4665 Navy + #5075AA Cobalt) */}
+        {/* RIGHT FOCUSED CANVAS (Airy Light White & Blue Workspace) */}
         <main className="tf-adm-main">
           <header className="tf-adm-topbar">
             <div className="tf-adm-topbar-left">
@@ -1237,8 +1237,8 @@ export default function AdminPortfolioView({
                             height: "38px",
                             padding: "2px",
                             borderRadius: "8px",
-                            border: "1px solid #876940",
-                            background: "#251c10",
+                            border: "1px solid #CBD5E1",
+                            background: "#FFFFFF",
                             cursor: "pointer",
                           }}
                         />
@@ -1359,7 +1359,7 @@ export default function AdminPortfolioView({
                     }
                     title="Card More Details Page Change"
                     rightSlot={
-                      <span className="tf-adm-hint" style={{ color: "#e6d6bd" }}>
+                      <span className="tf-adm-hint">
                         All sections &amp; photography for this brand&apos;s case study detail page
                       </span>
                     }
