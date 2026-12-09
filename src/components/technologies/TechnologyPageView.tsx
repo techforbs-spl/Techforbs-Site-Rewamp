@@ -150,6 +150,7 @@ function renderCircledHeroTitle(lines: [string, string], circleIndex: number) {
           {renderWord(w, i)}
         </React.Fragment>
       ))}
+      {" "}
       <br />
       {lines[1].split(" ").map((w, i) => (
         <React.Fragment key={`l2-${i}`}>
