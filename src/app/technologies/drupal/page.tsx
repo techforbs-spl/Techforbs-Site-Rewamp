@@ -27,7 +27,7 @@ export default function TechPage() {
           
     <section className="tech-hero is-technology-page">
         <div className="tech-hero-gradient"></div>
-        <div className="tech-hero-inner v2"><img width="1424" loading="lazy" alt="Hero section banner" src="/images/technologies/666b014ad7b5c3afc1f26d6e_php-min.webp" className="tech-hero-bg" />
+        <div className="tech-hero-inner v2"><img width="1424" loading="lazy" alt="Drupal hero section banner" src="/images/technologies/laptop-drupal.webp" className="tech-hero-bg" />
             <div className="tech-hero-content">
                 <div className="tech-hero-title__wrap">
                     <div data-wf--title-circle--variant="base" className="title-circle service-hero_circle w-embed"><svg width="100%" height="100%" viewBox="0 0 453 89" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
