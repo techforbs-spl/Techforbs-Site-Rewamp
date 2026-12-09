@@ -10,7 +10,10 @@ export type HeroIconKind =
   | "compass"
   | "plug"
   | "layers"
-  | "bolt";
+  | "bolt"
+  | "react"
+  | "node"
+  | "laravel";
 
 export interface PortalTitleSegments {
   /** Regular leading text before the cyan accent span. */

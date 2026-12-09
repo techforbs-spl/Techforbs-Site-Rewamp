@@ -443,6 +443,324 @@ function UiUxMonument() {
 }
 
 /**
+ * 6. React: Sculpted 3D Glassy Disc Core + Tri-Axial Orbital Velocity Rings & Electron Nodes
+ */
+function ReactMonument() {
+  const p = "tf-re";
+  return (
+    <svg className="tf-hire-hero-monument" viewBox="0 0 560 520" fill="none" aria-hidden="true">
+      <SculptDefs idPrefix={p} />
+      <circle cx="315" cy="295" r="245" fill={`url(#${p}-glow)`} />
+
+      <g transform="translate(310 295) rotate(-8)" filter={`url(#${p}-shadow)`}>
+        {/* Deep Translucent Glass Backing Halo */}
+        <circle
+          cx="0"
+          cy="0"
+          r="192"
+          fill="rgba(0, 68, 184, 0.28)"
+          stroke="rgba(0, 210, 255, 0.25)"
+          strokeWidth="2.5"
+        />
+
+        {/* Orbit 1 (Horizontal Extruded Ring) */}
+        <g>
+          <ellipse
+            cx="0"
+            cy="10"
+            rx="198"
+            ry="74"
+            stroke={`url(#${p}-depth)`}
+            strokeWidth="20"
+            fill="none"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="198"
+            ry="74"
+            stroke={`url(#${p}-face)`}
+            strokeWidth="16"
+            fill="none"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="198"
+            ry="74"
+            stroke="#bff4ff"
+            strokeOpacity="0.65"
+            strokeWidth="2.5"
+            fill="none"
+          />
+        </g>
+
+        {/* Orbit 2 (+60deg Orbital Loop) */}
+        <g transform="rotate(60)">
+          <ellipse
+            cx="0"
+            cy="8"
+            rx="198"
+            ry="74"
+            stroke={`url(#${p}-depth)`}
+            strokeWidth="20"
+            fill="none"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="198"
+            ry="74"
+            stroke={`url(#${p}-face)`}
+            strokeWidth="16"
+            fill="none"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="198"
+            ry="74"
+            stroke="#c9f7ff"
+            strokeOpacity="0.7"
+            strokeWidth="2.5"
+            fill="none"
+          />
+        </g>
+
+        {/* Orbit 3 (-60deg Orbital Loop) */}
+        <g transform="rotate(-60)">
+          <ellipse
+            cx="0"
+            cy="8"
+            rx="198"
+            ry="74"
+            stroke={`url(#${p}-depth)`}
+            strokeWidth="20"
+            fill="none"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="198"
+            ry="74"
+            stroke={`url(#${p}-face)`}
+            strokeWidth="16"
+            fill="none"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="198"
+            ry="74"
+            stroke="#c9f7ff"
+            strokeOpacity="0.7"
+            strokeWidth="2.5"
+            fill="none"
+          />
+        </g>
+
+        {/* Center 3D Glossy Nucleus Sphere */}
+        <g filter={`url(#${p}-relief)`}>
+          <circle cx="8" cy="10" r="46" fill={`url(#${p}-depth)`} />
+          <circle cx="0" cy="0" r="46" fill={`url(#${p}-face)`} stroke="#cff8ff" strokeWidth="4.5" />
+          <ellipse cx="-14" cy="-16" rx="16" ry="9" transform="rotate(-30 -14 -16)" fill="#ffffff" fillOpacity="0.65" />
+        </g>
+
+        {/* Orbiting Electron Satellites */}
+        <circle cx="-192" cy="16" r="14" fill="#00e5ff" stroke="#ffffff" strokeWidth="3.5" />
+        <circle cx="102" cy="-166" r="13" fill="#3ad5ff" stroke="#ffffff" strokeWidth="3.5" />
+        <circle cx="96" cy="168" r="12" fill="#ffffff" stroke="#00a3ff" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 7. Node.js: Sculpted 3D Isometric Hexagon Runtime Core + Beveled JS Crest & Async Nodes
+ */
+function NodeMonument() {
+  const p = "tf-nd";
+  return (
+    <svg className="tf-hire-hero-monument" viewBox="0 0 560 520" fill="none" aria-hidden="true">
+      <SculptDefs idPrefix={p} />
+      <circle cx="315" cy="295" r="245" fill={`url(#${p}-glow)`} />
+
+      <g transform="translate(318 295) rotate(-9)" filter={`url(#${p}-shadow)`}>
+        {/* Deep 3D Side Shadow Layer */}
+        <path
+          d="M0 -202 L176 -101 V101 L0 202 L-176 101 V-101 Z"
+          fill={`url(#${p}-depth)`}
+          transform="translate(-24 26)"
+        />
+
+        {/* Main Front Sculpted Node Hexagon Shield */}
+        <path
+          d="M0 -202 L176 -101 V101 L0 202 L-176 101 V-101 Z"
+          fill={`url(#${p}-face)`}
+          stroke={`url(#${p}-rim)`}
+          strokeWidth="6"
+          strokeLinejoin="round"
+        />
+
+        {/* Inner Beveled Hex Cavern */}
+        <path
+          d="M0 -156 L136 -78 V78 L0 156 L-136 78 V-78 Z"
+          fill="#002b7a"
+          fillOpacity="0.6"
+          stroke="rgba(165, 240, 255, 0.55)"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+        />
+
+        {/* Specular Upper-Left Rim Glow */}
+        <path
+          d="M-156 -88 L0 -178 L154 -90"
+          stroke="rgba(255,255,255,0.52)"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Sculpted Architectural "JS" Isometric Ribbon */}
+        <g filter={`url(#${p}-relief)`}>
+          {/* J stroke */}
+          <path
+            d="M-26 -58 V32 C-26 58 -54 72 -78 58"
+            stroke="#cff8ff"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+          {/* S curve */}
+          <path
+            d="M84 -42 C72 -62 24 -64 24 -32 C24 2 90 2 90 36 C90 66 36 72 16 50"
+            stroke="#ffffff"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </g>
+
+        {/* Event-Loop Vertex Nodes */}
+        <circle cx="0" cy="-202" r="14" fill="#00e5ff" stroke="#ffffff" strokeWidth="3.5" />
+        <circle cx="176" cy="101" r="13" fill="#3ad5ff" stroke="#ffffff" strokeWidth="3.5" />
+        <circle cx="-176" cy="101" r="13" fill="#3ad5ff" stroke="#ffffff" strokeWidth="3.5" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 8. Laravel: Sculpted 3D Isometric Stacked Prism Architecture Inspired by Laravel Cube Frame
+ */
+function LaravelMonument() {
+  const p = "tf-lv";
+  return (
+    <svg className="tf-hire-hero-monument" viewBox="0 0 560 520" fill="none" aria-hidden="true">
+      <SculptDefs idPrefix={p} />
+      <circle cx="315" cy="295" r="245" fill={`url(#${p}-glow)`} />
+
+      <g transform="translate(308 292) rotate(-7)" filter={`url(#${p}-shadow)`}>
+        {/* Back Isometric Container Card */}
+        <path
+          d="M-190 -72 L-22 -166 L190 -46 L190 108 L18 202 L-190 86 Z"
+          fill={`url(#${p}-depth)`}
+          fillOpacity="0.65"
+          stroke="rgba(0, 210, 255, 0.36)"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+        />
+
+        {/* Elevated Left Tall Isometric Pillar */}
+        <g filter={`url(#${p}-relief)`}>
+          {/* Top diamond */}
+          <polygon
+            points="-136,-116 -64,-158 8,-116 -64,-74"
+            fill="#67e3ff"
+            stroke="#dffaff"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          {/* Left face */}
+          <polygon
+            points="-136,-116 -64,-74 -64,126 -136,84"
+            fill={`url(#${p}-face)`}
+            stroke={`url(#${p}-rim)`}
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          {/* Right face */}
+          <polygon
+            points="-64,-74 8,-116 8,84 -64,126"
+            fill={`url(#${p}-depth)`}
+            stroke="rgba(165, 240, 255, 0.55)"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Bottom Connecting Bridge Cube */}
+        <g filter={`url(#${p}-relief)`}>
+          <polygon
+            points="-64,42 18,-4 102,42 18,88"
+            fill="#47dcff"
+            stroke="#d4f9ff"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="-64,42 18,88 18,162 -64,116"
+            fill={`url(#${p}-face)`}
+            stroke={`url(#${p}-rim)`}
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="18,88 102,42 102,116 18,162"
+            fill={`url(#${p}-depth)`}
+            stroke="rgba(165, 240, 255, 0.5)"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Right Floating Module Cube */}
+        <g filter={`url(#${p}-relief)`}>
+          <polygon
+            points="58,-54 128,-94 198,-54 128,-14"
+            fill="#85ecff"
+            stroke="#ffffff"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="58,-54 128,-14 128,88 58,48"
+            fill={`url(#${p}-face)`}
+            stroke={`url(#${p}-rim)`}
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="128,-14 198,-54 198,48 128,88"
+            fill={`url(#${p}-depth)`}
+            stroke="rgba(165, 240, 255, 0.55)"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Glowing Framework Connection Trace */}
+        <circle cx="-64" cy="-158" r="10" fill="#ffffff" stroke="#00c3ff" strokeWidth="3.5" />
+        <circle cx="128" cy="-94" r="10" fill="#ffffff" stroke="#00c3ff" strokeWidth="3.5" />
+        <circle cx="18" cy="162" r="10" fill="#00e5ff" stroke="#ffffff" strokeWidth="3" />
+      </g>
+    </svg>
+  );
+}
+
+/**
  * Renders a completely distinct, role-specific 3D glossy emblem per Hire route.
  */
 export default function HireMonumentEmblem({ kind }: { kind: HeroIconKind }) {
@@ -455,6 +773,12 @@ export default function HireMonumentEmblem({ kind }: { kind: HeroIconKind }) {
       return <WordPressMonument />;
     case "design":
       return <UiUxMonument />;
+    case "react":
+      return <ReactMonument />;
+    case "node":
+      return <NodeMonument />;
+    case "laravel":
+      return <LaravelMonument />;
     default:
       return <PhpMonument />;
   }

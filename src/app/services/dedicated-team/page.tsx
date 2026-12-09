@@ -44,9 +44,9 @@ export default function DedicatedTeamPage() {
             <div className="tech-hero-gradient"></div>
             <div className="service-hero-inner">
               <img
-                src="/images/services/dedicated-team/dedicated-team-hero.png"
+                src="/images/services/web-development/web-dev-hero-blue.png"
                 loading="eager"
-                alt="Service Hero Background"
+                alt="Dedicated engineering team technology stack"
                 className="service-hero-bg"
               />
               <img

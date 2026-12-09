@@ -1017,4 +1017,568 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       badge: "Your Growth Is Our Priority",
     },
   },
+
+  "hire-react-developers": {
+    slug: "hire-react-developers",
+    metaTitle: "Hire React Developers | Next.js & Frontend Experts | TechForbs",
+    metaDescription:
+      "Hire dedicated React developers to build fast, interactive web applications, Next.js storefronts, and scalable design systems with TechForbs.",
+    keywords: [
+      "Hire React Developers",
+      "React.js Experts",
+      "Next.js Developers",
+      "Custom React Web Apps",
+      "TechForbs",
+    ],
+    hero: {
+      icon: "react",
+      kicker: "24–48 HR ONBOARDING · SENIOR REACT ENGINEERS",
+      titlePrefix: "Hire",
+      circledWord: "React",
+      titleSuffix: "Developers",
+      description:
+        "Hire experienced React developers to architect fast, conversion-focused interfaces, SSR Next.js platforms, and modular component systems tailored for scale. At TechForbs, our React engineers write clean TypeScript code tuned for peak Core Web Vitals.",
+      ctaLabel: "Hire React Developer",
+      roleTitle: "Senior React & Next.js Engineer",
+      experienceTag: "5–10+ Yrs React & TypeScript Exp.",
+      stackTags: ["React 19", "Next.js App Router", "TypeScript", "Core Web Vitals"],
+      focusLabel: "Interactive SPAs & Design Systems",
+    },
+    clientsHeading: "Our Clients",
+    overview: {
+      kicker: "REACT & NEXT.JS ENGINEERING",
+      heading: "Hire React Developers:",
+      subheading: "Ship Fast, Resilient Interfaces",
+      introParagraphs: [
+        "When you hire React developers from TechForbs, your product gains senior frontend engineers who understand state architecture, rendering efficiency, and conversion-focused UI craft. Our specialists deliver responsive web applications designed for smooth interactivity at scale.",
+        "Whether you are launching a SaaS dashboard, a headless eCommerce storefront, or an enterprise customer portal, our React team builds reusable, well-tested component libraries in TypeScript that keep engineering velocity high across every release.",
+      ],
+      benefitsLead:
+        "React pairs component modularity with exceptional ecosystem maturity for modern web products. Working with our dedicated React engineers gives your team:",
+      benefitsList: [
+        "Strict TypeScript component architecture",
+        "SSR & SSG optimization with Next.js",
+        "Predictable state management & data caching",
+        "WCAG-accessible, responsive UI systems",
+        "Automated UI & integration test coverage",
+      ],
+      expertiseParagraphs: [
+        "Our frontend specialists collaborate directly with your designers and backend engineers so design tokens, API contracts, and motion interactions translate cleanly into production code without visual drift.",
+        "From migrating legacy SPAs onto React 19 and Next.js App Router to cutting client bundle weight and eliminating layout shifts, TechForbs delivers full-cycle React engineering built for long-term maintainability.",
+      ],
+      capabilitiesList: [
+        "Custom React.js Web Applications",
+        "Next.js SSR & Headless Storefronts",
+        "Enterprise UI Design Systems",
+        "Legacy Frontend Migration & Upgrades",
+        "React Performance & Vitals Audits",
+      ],
+      closingParagraphs: [
+        "Ready to accelerate your frontend roadmap without recruiting delays? Our vetted React developers plug directly into your Git repositories, CI pipelines, and daily standups from week one.",
+        "Partner with TechForbs to hire senior React talent focused on speed, clean architecture, and measurable user engagement.",
+      ],
+    },
+    numbers: {
+      heading: "Techforbs In Numbers",
+      stats: [
+        { value: "14+", label: "Years of Experience" },
+        { value: "24+", label: "Satisfied Clients" },
+        { value: "98%", label: "Retention Rate" },
+        { value: "50+", label: "Projects Completed" },
+        { value: "10+", label: "Countries Served" },
+      ],
+    },
+    whyChoose: {
+      advantageKicker:
+        "The TechForbs Advantage: Your Trusted Partner for High-Speed React Apps",
+      heading: "Why Choose TechForbs to Build & Scale Your React Platform?",
+      paragraphs: [
+        "Modern React applications live or die by perceived speed and rendering discipline. At TechForbs, our engineers carefully structure server and client boundaries, code splitting, and media delivery so pages paint fast even on constrained mobile networks while scoring strongly across Core Web Vitals.",
+        "Beyond raw UI output, we enforce clean state isolation, typed API integrations, and thorough documentation so your internal team can extend every feature effortlessly. Choosing TechForbs means partnering with frontend specialists committed to reliability, SEO readiness, and frictionless user journeys.",
+      ],
+      ctaLabel: "Contact Us Today",
+    },
+    hiringModels: {
+      heading: "Top-Tier React Developers Hiring Model",
+      subtitle:
+        "Choose on-demand UI sprints, a dedicated full-time React engineer, or a complete product pod.",
+      models: [
+        {
+          name: "Flexible Hours",
+          description:
+            "Engage React specialists hourly for UI upgrades, Core Web Vitals tuning, component refactoring, or urgent frontend delivery while keeping full budget control.",
+          ctaLabel: "Plans & Pricing",
+        },
+        {
+          name: "Dedicated Resource",
+          description:
+            "Assign a full-time React & Next.js developer embedded into your daily Slack, Jira, and PR workflows for sustained product velocity.",
+          ctaLabel: "Plans & Pricing",
+          featured: true,
+        },
+        {
+          name: "Hire Team",
+          description:
+            "Scale faster with a managed squad pairing senior React developers, backend API engineers, UI/UX designers, and QA testers for major releases.",
+          ctaLabel: "Plans & Pricing",
+        },
+      ],
+    },
+    midCta: {
+      heading:
+        "Transform your interface roadmap with senior React engineers",
+      description:
+        "Launch responsive, modular React and Next.js products crafted for conversion and long-term speed.",
+      ctaLabel: "Contact us",
+    },
+    bottomCta: {
+      prefix: "Ready to scale with",
+      accent: "React",
+      suffix: "engineers?",
+    },
+    faqs: [
+      {
+        question: "Why hire React developers from TechForbs?",
+        answer:
+          "Our senior React engineers bring deep experience in TypeScript, Next.js, component design systems, and Web Vitals optimization—delivering production UI without onboarding drag.",
+      },
+      {
+        question: "Do your React developers also work with Next.js?",
+        answer:
+          "Yes. Our React talent builds SSR, SSG, ISR, and Server Component applications using Next.js App Router, REST/GraphQL APIs, and edge-ready deployments.",
+      },
+      {
+        question: "Which hiring model suits my React project best?",
+        answer:
+          "Choose Flexible Hours for targeted enhancements or audits, a Dedicated Resource for continuous sprint output, or Hire Team for full product delivery.",
+      },
+      {
+        question: "Can you migrate an older SPA or jQuery site to React?",
+        answer:
+          "Yes. We perform phased or complete migrations from legacy frontends to modern React + TypeScript with zero downtime and improved SEO indexability.",
+      },
+      {
+        question: "How do TechForbs React developers handle state and APIs?",
+        answer:
+          "We select lightweight, maintainable tools suited to your app—React Server Components, TanStack Query, Zustand, or Redux Toolkit paired with strict schema validation.",
+      },
+      {
+        question: "Do you build reusable UI component libraries?",
+        answer:
+          "Absolutely. We engineer documented design systems with accessible primitives, CSS tokens, and consistent responsive behavior across desktop and mobile.",
+      },
+      {
+        question: "What does hiring a React developer cost?",
+        answer:
+          "Pricing varies by seniority and engagement tier—hourly, monthly dedicated, or full team pods. Contact us for a transparent custom proposal.",
+      },
+      {
+        question: "How quickly can a React developer start?",
+        answer:
+          "Most React engagements kick off within 24 to 48 hours of confirming technical requirements and workflow tools.",
+      },
+      {
+        question: "Will the React developer join our daily standups and Git flow?",
+        answer:
+          "Yes. Developers collaborate directly in Slack, Microsoft Teams, Jira, GitHub, and Linear following your exact PR review standards.",
+      },
+      {
+        question: "Do you optimize React apps for Google Core Web Vitals?",
+        answer:
+          "Yes. We audit hydration cost, code splitting, font loading, image sizing, and bundle weight to consistently hit 95+ Lighthouse scores.",
+      },
+      {
+        question: "Are NDA and full IP ownership guaranteed?",
+        answer:
+          "Yes. Every engagement operates under NDA, and 100% of source code, libraries, and repositories remain exclusively yours.",
+      },
+      {
+        question: "Do you provide post-launch support and maintenance?",
+        answer:
+          "Yes. We provide ongoing version upgrades, dependency patches, feature sprints, and automated regression testing.",
+      },
+    ],
+    contact: {
+      heading: "Connect with Certified React Experts Today",
+      subtitle:
+        "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
+      badge: "Your Growth Is Our Priority",
+    },
+  },
+
+  "hire-node-js-developers": {
+    slug: "hire-node-js-developers",
+    metaTitle: "Hire Node.js Developers | Scalable API & Backend | TechForbs",
+    metaDescription:
+      "Hire skilled Node.js developers for real-time backends, high-throughput REST & GraphQL APIs, microservices, and cloud-native web apps at TechForbs.",
+    keywords: [
+      "Hire Node.js Developers",
+      "Node Backend Engineers",
+      "Express & NestJS Experts",
+      "Real-Time API Development",
+      "TechForbs",
+    ],
+    hero: {
+      icon: "node",
+      kicker: "24–48 HR ONBOARDING · SENIOR NODE.JS ARCHITECTS",
+      titlePrefix: "Hire",
+      circledWord: "Node.js",
+      titleSuffix: "Developers",
+      description:
+        "Hire senior Node.js developers to build event-driven backends, low-latency REST & GraphQL APIs, real-time sockets, and cloud microservices built for high concurrency. At TechForbs, our engineers craft resilient server architectures that scale smoothly.",
+      ctaLabel: "Hire Node.js Developer",
+      roleTitle: "Senior Node.js & API Architect",
+      experienceTag: "5–10+ Yrs Distributed Backend Exp.",
+      stackTags: ["Node.js / TypeScript", "NestJS / Express", "PostgreSQL & Redis", "AWS / Docker"],
+      focusLabel: "High-Throughput APIs & Microservices",
+    },
+    clientsHeading: "Our Clients",
+    overview: {
+      kicker: "NODE.JS BACKEND ENGINEERING",
+      heading: "Hire Node.js Developers:",
+      subheading: "Power Real-Time Scale",
+      introParagraphs: [
+        "When you hire Node.js developers from TechForbs, you add backend specialists experienced in asynchronous, event-driven systems that handle heavy API traffic without bottlenecks. Our engineers design clean, modular services tailored to your product’s throughput requirements.",
+        "From multi-tenant SaaS APIs and webhook orchestrators to headless commerce middleware and WebSocket platforms, our Node.js team pairs strict TypeScript discipline with proven database indexing and caching patterns.",
+      ],
+      benefitsLead:
+        "Node.js delivers rapid full-stack velocity and non-blocking I/O performance for modern web applications. Partnering with our Node.js engineers gives you:",
+      benefitsList: [
+        "High-concurrency non-blocking APIs",
+        "NestJS, Express & Fastify clean architecture",
+        "Secure OAuth2, JWT & role-based auth",
+        "PostgreSQL, MySQL & MongoDB tuning",
+        "Dockerized microservices & CI/CD automation",
+      ],
+      expertiseParagraphs: [
+        "Our Node.js engineers understand end-to-end backend operations—not just endpoints. We architect queues, rate limiters, audit logs, and observability metrics so your platform remains stable under real traffic spikes.",
+        "Whether integrating third-party payment, ERP, and shipping APIs or refactoring slow monolith endpoints into streamlined Node services, TechForbs builds backend systems designed for uptime and clarity.",
+      ],
+      capabilitiesList: [
+        "Custom REST & GraphQL APIs",
+        "SaaS Multi-Tenant Backends",
+        "Real-Time Chat, Queues & WebSockets",
+        "Third-Party ERP & CRM Middleware",
+        "Cloud Deployment, Docker & Scaling",
+      ],
+      closingParagraphs: [
+        "Stop letting backend bottlenecks slow down frontend releases. Our dedicated Node.js developers align directly with your engineering leads to ship tested endpoints on predictable weekly sprints.",
+        "Connect with TechForbs today to onboard senior Node.js talent focused on throughput, security, and clean maintainability.",
+      ],
+    },
+    numbers: {
+      heading: "Techforbs In Numbers",
+      stats: [
+        { value: "14+", label: "Years of Experience" },
+        { value: "24+", label: "Satisfied Clients" },
+        { value: "98%", label: "Retention Rate" },
+        { value: "50+", label: "Projects Completed" },
+        { value: "10+", label: "Countries Served" },
+      ],
+    },
+    whyChoose: {
+      advantageKicker:
+        "The TechForbs Advantage: Your Trusted Partner for High-Throughput Node Systems",
+      heading: "Why Choose TechForbs to Architect Your Node.js Backend?",
+      paragraphs: [
+        "Poorly structured asynchronous code quickly turns into memory leaks and brittle database locks under load. At TechForbs, our Node.js engineers apply strict schema validation, connection pooling, Redis caching, and background worker queues so response times stay consistently fast as traffic grows.",
+        "We treat backend security and observability as first-class deliverables—enforcing parameterized queries, secrets hygiene, structured logging, and automated integration tests. With TechForbs, you get a production-grade Node.js foundation engineered to support rapid business expansion.",
+      ],
+      ctaLabel: "Contact Us Today",
+    },
+    hiringModels: {
+      heading: "Top-Tier Node.js Developers Hiring Model",
+      subtitle:
+        "Select hourly API expertise, a dedicated Node.js backend engineer, or a full-stack delivery squad.",
+      models: [
+        {
+          name: "Flexible Hours",
+          description:
+            "Tap senior Node.js expertise hourly for API integrations, database query tuning, memory profiling, or microservice fixes with zero long-term lock-in.",
+          ctaLabel: "Plans & Pricing",
+        },
+        {
+          name: "Dedicated Resource",
+          description:
+            "Embed a full-time Node.js engineer directly into your engineering sprint cadence for continuous SaaS backend and integration delivery.",
+          ctaLabel: "Plans & Pricing",
+          featured: true,
+        },
+        {
+          name: "Hire Team",
+          description:
+            "Deploy a managed pod pairing Node.js backend architects with React frontend devs, DevOps, and QA for complete end-to-end systems.",
+          ctaLabel: "Plans & Pricing",
+        },
+      ],
+    },
+    midCta: {
+      heading:
+        "Scale your APIs and backend services with vetted Node.js engineers",
+      description:
+        "Launch resilient cloud-native platforms backed by clean TypeScript, optimized queries, and zero-downtime releases.",
+      ctaLabel: "Contact us",
+    },
+    bottomCta: {
+      prefix: "Ready to scale with",
+      accent: "Node.js",
+      suffix: "engineers?",
+    },
+    faqs: [
+      {
+        question: "Why should I hire a Node.js developer from TechForbs?",
+        answer:
+          "Our Node.js engineers combine deep knowledge of non-blocking architecture, TypeScript frameworks, SQL/NoSQL optimization, and cloud security to build scalable backends fast.",
+      },
+      {
+        question: "Which Node.js frameworks and tools do you specialize in?",
+        answer:
+          "We work fluently across NestJS, Express.js, Fastify, Next.js Route Handlers, Prisma, Drizzle, TypeORM, Redis, BullMQ, and Socket.IO.",
+      },
+      {
+        question: "Can your Node.js developers build microservices and serverless APIs?",
+        answer:
+          "Yes. We build containerized Docker services, AWS Lambda functions, event queues, and API gateways designed for horizontal scaling.",
+      },
+      {
+        question: "How do you ensure database speed and query safety?",
+        answer:
+          "We enforce indexed schemas, parameterized queries, transaction boundaries, and connection pooling across MySQL, PostgreSQL, and MongoDB.",
+      },
+      {
+        question: "Can you integrate Node.js middleware with Shopify, Stripe, or ERPs?",
+        answer:
+          "Absolutely. We regularly architect webhook listeners, inventory sync daemons, payment orchestrators, and CRM connectors.",
+      },
+      {
+        question: "Do you offer API documentation and automated tests?",
+        answer:
+          "Yes. Our deliveries include OpenAPI/Swagger specs, Postman collections, and automated unit/integration test suites.",
+      },
+      {
+        question: "What does it cost to hire a Node.js developer?",
+        answer:
+          "Costs vary by engagement type—Flexible Hours, full-time Dedicated Resource, or full managed Team. Contact us for a custom estimate.",
+      },
+      {
+        question: "How fast can we onboard a Node.js developer?",
+        answer:
+          "Onboarding normally completes within 24 to 48 hours after aligning on architecture, repositories, and communication channels.",
+      },
+      {
+        question: "Will I work directly with the assigned backend engineer?",
+        answer:
+          "Yes. You get direct daily access over Slack, Zoom, and Git workflows with clear commit history and sprint visibility.",
+      },
+      {
+        question: "Is source code confidential and IP protected?",
+        answer:
+          "100%. All code, schemas, and infrastructure configurations are built under NDA with full intellectual property ownership transferred to you.",
+      },
+      {
+        question: "Can you audit and stabilize a slow existing Node.js API?",
+        answer:
+          "Yes. We profile event-loop blocking, eliminate N+1 SQL bottlenecks, fix memory leaks, and harden rate limiting.",
+      },
+      {
+        question: "Do you handle post-launch DevOps and uptime support?",
+        answer:
+          "Yes. We offer ongoing monitoring, Node runtime upgrades, security patching, and cloud cost optimization.",
+      },
+    ],
+    contact: {
+      heading: "Connect with Certified Node.js Experts Today",
+      subtitle:
+        "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
+      badge: "Your Growth Is Our Priority",
+    },
+  },
+
+  "hire-laravel-developers": {
+    slug: "hire-laravel-developers",
+    metaTitle: "Hire Laravel Developers | Enterprise PHP & SaaS | TechForbs",
+    metaDescription:
+      "Hire dedicated Laravel developers at TechForbs to build secure enterprise web applications, multi-tenant SaaS platforms, and REST APIs quickly.",
+    keywords: [
+      "Hire Laravel Developers",
+      "Laravel Experts",
+      "Custom Laravel Web Apps",
+      "Laravel SaaS & API Development",
+      "TechForbs",
+    ],
+    hero: {
+      icon: "laravel",
+      kicker: "24–48 HR ONBOARDING · SENIOR LARAVEL ENGINEERS",
+      titlePrefix: "Hire",
+      circledWord: "Laravel",
+      titleSuffix: "Developers",
+      description:
+        "Hire expert Laravel developers to build maintainable web applications, multi-tenant SaaS products, custom enterprise ERPs, and rock-solid APIs. At TechForbs, our Laravel engineers harness MVC discipline and clean PHP 8 architecture for long-term scale.",
+      ctaLabel: "Hire Laravel Developer",
+      roleTitle: "Senior Laravel & PHP 8 Architect",
+      experienceTag: "5–10+ Yrs Enterprise Laravel Exp.",
+      stackTags: ["Laravel 11 & PHP 8+", "Eloquent & Horizon", "REST & Sanctum", "SaaS Multi-Tenancy"],
+      focusLabel: "Enterprise Portals & SaaS Platforms",
+    },
+    clientsHeading: "Our Clients",
+    overview: {
+      kicker: "LARAVEL APPLICATION ENGINEERING",
+      heading: "Hire Laravel Developers:",
+      subheading: "Build Clean Enterprise Software",
+      introParagraphs: [
+        "When you hire Laravel developers from TechForbs, you partner with seasoned engineers who combine the elegance of the Laravel ecosystem with strict backend engineering rigor. From complex operational portals to subscription SaaS products, we craft systems built to evolve cleanly.",
+        "With deep command of PHP 8+, Eloquent ORM, Horizon job queues, Sanctum authentication, and Livewire/Inertia stacks, our team accelerates delivery without cutting architectural corners or accumulating technical debt.",
+      ],
+      benefitsLead:
+        "Laravel gives engineering teams rapid velocity paired with enterprise security defaults. Collaborating with TechForbs Laravel specialists delivers:",
+      benefitsList: [
+        "Clean MVC & service-repository architecture",
+        "Role-based permissions & Sanctum/Passport auth",
+        "High-speed queues via Redis & Laravel Horizon",
+        "Optimized Eloquent & raw SQL reporting",
+        "Seamless Stripe, ERP & payment gateway billing",
+      ],
+      expertiseParagraphs: [
+        "Our developers maintain strict PSR coding standards, modular service layers, and automated PHPUnit/Pest test suites so major business logic changes ship safely across every sprint.",
+        "Whether creating greenfield multi-tenant SaaS applications or upgrading aging Laravel/PHP versions with zero downtime, TechForbs delivers stable, well-documented software tailored around your exact workflows.",
+      ],
+      capabilitiesList: [
+        "Custom Laravel Web Portals",
+        "Multi-Tenant SaaS Applications",
+        "Enterprise CRM & ERP Backends",
+        "RESTful APIs for Web & Mobile",
+        "Laravel Version Upgrades & Tuning",
+      ],
+      closingParagraphs: [
+        "Need experienced Laravel engineers who understand business domain rules just as well as database performance? Our developers integrate directly into your product roadmap from day one.",
+        "Get in touch with TechForbs today to hire dedicated Laravel talent built for reliability, velocity, and scalable architecture.",
+      ],
+    },
+    numbers: {
+      heading: "Techforbs In Numbers",
+      stats: [
+        { value: "14+", label: "Years of Experience" },
+        { value: "24+", label: "Satisfied Clients" },
+        { value: "98%", label: "Retention Rate" },
+        { value: "50+", label: "Projects Completed" },
+        { value: "10+", label: "Countries Served" },
+      ],
+    },
+    whyChoose: {
+      advantageKicker:
+        "The TechForbs Advantage: Your Trusted Partner for Enterprise Laravel Builds",
+      heading: "Why Choose TechForbs for Custom Laravel Engineering?",
+      paragraphs: [
+        "Business-critical portals demand predictable database behavior, strict security isolation, and clean upgrade paths. At TechForbs, our Laravel specialists eliminate N+1 ORM queries, lock down authorization policies, offload heavy processing to Horizon queues, and structure codebases that remain joyful to maintain years after launch.",
+        "We blend modern frontend pairings like React, Vue, Inertia.js, or Blade + Livewire with automated testing and structured deployment pipelines. Choosing TechForbs ensures your Laravel product launches faster, performs consistently under peak load, and protects sensitive customer workflows.",
+      ],
+      ctaLabel: "Contact Us Today",
+    },
+    hiringModels: {
+      heading: "Top-Tier Laravel Developers Hiring Model",
+      subtitle:
+        "Choose flexible hourly support, a dedicated full-time Laravel engineer, or a full product squad.",
+      models: [
+        {
+          name: "Flexible Hours",
+          description:
+            "Book Laravel developers hourly for module upgrades, query optimization, billing integrations, or targeted troubleshooting under transparent billing.",
+          ctaLabel: "Plans & Pricing",
+        },
+        {
+          name: "Dedicated Resource",
+          description:
+            "Assign a senior full-time Laravel developer who works directly inside your project sprints to build features, APIs, and admin workflows.",
+          ctaLabel: "Plans & Pricing",
+          featured: true,
+        },
+        {
+          name: "Hire Team",
+          description:
+            "Engage an end-to-end Laravel engineering team combining senior backend developers, frontend engineers, QA analysts, and project leadership.",
+          ctaLabel: "Plans & Pricing",
+        },
+      ],
+    },
+    midCta: {
+      heading:
+        "Launch robust Laravel portals and SaaS systems without hiring delays",
+      description:
+        "Build custom, maintainable Laravel platforms engineered cleanly for speed, security, and team scale.",
+      ctaLabel: "Contact us",
+    },
+    bottomCta: {
+      prefix: "Ready to scale with",
+      accent: "Laravel",
+      suffix: "engineers?",
+    },
+    faqs: [
+      {
+        question: "Why hire Laravel developers from TechForbs?",
+        answer:
+          "Our Laravel developers combine 14+ years of agency backend experience with strict PHP 8 standards, Eloquent optimization, queue orchestration, and SaaS architecture.",
+      },
+      {
+        question: "Can you build full-stack Laravel apps with React, Vue, or Livewire?",
+        answer:
+          "Yes. Our engineers build modern interfaces pairing Laravel APIs/Inertia.js with React or Vue, as well as rapid server-driven UIs with Blade and Livewire.",
+      },
+      {
+        question: "Can TechForbs upgrade our legacy Laravel or PHP version?",
+        answer:
+          "Yes. We regularly audit and upgrade older Laravel (5/6/7/8) codebases and PHP runtimes smoothly up to current LTS releases with regression testing.",
+      },
+      {
+        question: "Do your Laravel engineers have SaaS multi-tenancy experience?",
+        answer:
+          "Yes. We architect single-database scoped and multi-database tenant platforms complete with subscription billing, team roles, and audit trails.",
+      },
+      {
+        question: "How do you optimize slow Laravel queries and dashboards?",
+        answer:
+          "We eliminate eager-loading gaps, add composite SQL indexes, cache heavy aggregates in Redis, and move exports/notifications into background queues.",
+      },
+      {
+        question: "What hiring model works best for our Laravel product?",
+        answer:
+          "Pick Flexible Hours for maintenance or feature spikes, Dedicated Resource for steady roadmap progress, or Hire Team for greenfield enterprise delivery.",
+      },
+      {
+        question: "What is the cost to hire a Laravel developer?",
+        answer:
+          "Rates depend on scope and engagement model. We provide flexible hourly, monthly dedicated, and milestone options—reach out for an exact quote.",
+      },
+      {
+        question: "How soon can a Laravel developer begin on my project?",
+        answer:
+          "Most dedicated and hourly engagements start within 24 to 48 hours after reviewing requirements and repository access.",
+      },
+      {
+        question: "Do I retain full ownership of code and intellectual property?",
+        answer:
+          "Yes. All work runs under NDA, and every line of source code, migration, and asset stays 100% under your Git organization.",
+      },
+      {
+        question: "Do you integrate Stripe, CRM, and third-party REST APIs?",
+        answer:
+          "Absolutely. We build idempotent webhooks and integrations with Stripe, Salesforce, HubSpot, shipping carriers, and custom enterprise ERPs.",
+      },
+      {
+        question: "Do you write automated PHPUnit / Pest tests?",
+        answer:
+          "Yes. Critical authentication, billing, and API workflows are backed by feature and unit test suites inside CI.",
+      },
+      {
+        question: "Do you offer long-term Laravel support after launch?",
+        answer:
+          "Yes. Our ongoing retainers cover version maintenance, security patches, uptime monitoring, and continuous feature expansion.",
+      },
+    ],
+    contact: {
+      heading: "Connect with Certified Laravel Experts Today",
+      subtitle:
+        "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
+      badge: "Your Growth Is Our Priority",
+    },
+  },
 };

@@ -88,9 +88,10 @@ function CyanCheckIcon() {
 }
 
 /**
- * Shared dark-theme renderer for all 5 Hire Developer / Designer pages
+ * Shared dark-theme renderer for all Hire Developer / Designer pages
  * (/hire-shopify-developers, /hire-woocommerce-developers, /hire-wordpress-developers,
- * /hire-php-developers, /hire-ui-ux-designers).
+ * /hire-php-developers, /hire-react-developers, /hire-node-js-developers,
+ * /hire-laravel-developers, /hire-ui-ux-designers).
  */
 export default function HireDeveloperPage({
   config,

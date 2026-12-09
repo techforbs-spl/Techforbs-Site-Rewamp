@@ -177,6 +177,7 @@ export interface CmsContactConfig {
 }
 
 export interface CmsNavbarConfig {
+  menuVersion?: number;
   visible: boolean;
   logoDesktop: string;
   logoMobile: string;
@@ -255,6 +256,7 @@ const DEFAULT_TEAM_IMAGES: CmsTeamImage[] = Array.from({ length: 32 }, (_, idx) 
 export function getDefaultSiteCmsConfig(): SiteCmsConfig {
   return {
     navbar: {
+      menuVersion: 2,
       visible: true,
       logoDesktop: "/images/brand/techforbs-logo-white.webp",
       logoMobile: "/images/brand/techforbs-emblem.webp",
@@ -276,6 +278,9 @@ export function getDefaultSiteCmsConfig(): SiteCmsConfig {
             { id: "hire-woo", label: "Hire WooCommerce Developers", href: "/hire-woocommerce-developers", visible: true },
             { id: "hire-wp", label: "Hire WordPress Developers", href: "/hire-wordpress-developers", visible: true },
             { id: "hire-php", label: "Hire PHP Developers", href: "/hire-php-developers", visible: true },
+            { id: "hire-react", label: "Hire React Developers", href: "/hire-react-developers", visible: true },
+            { id: "hire-node", label: "Hire Node.js Developers", href: "/hire-node-js-developers", visible: true },
+            { id: "hire-laravel", label: "Hire Laravel Developers", href: "/hire-laravel-developers", visible: true },
             { id: "hire-ux", label: "Hire UI/UX Designers", href: "/hire-ui-ux-designers", visible: true },
           ],
         },

@@ -23,6 +23,9 @@ const HIRE_ROUTES = [
   "/hire-woocommerce-developers",
   "/hire-wordpress-developers",
   "/hire-php-developers",
+  "/hire-react-developers",
+  "/hire-node-js-developers",
+  "/hire-laravel-developers",
   "/hire-ui-ux-designers",
 ];
 

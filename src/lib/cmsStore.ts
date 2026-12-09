@@ -168,6 +168,39 @@ function sanitizeNavItems(raw: unknown, fallback: CmsNavItem[]): CmsNavItem[] {
   return out.length > 0 ? out : fallback;
 }
 
+function migrateNavbarItems(
+  items: CmsNavItem[],
+  defaultItems: CmsNavItem[],
+  rawMenuVersion: unknown
+): CmsNavItem[] {
+  const version = typeof rawMenuVersion === "number" ? rawMenuVersion : Number(rawMenuVersion || 0);
+  if (Number.isFinite(version) && version >= 2) return items;
+
+  const defaultHire = defaultItems.find((item) => item.id === "hire");
+  if (!defaultHire?.links?.length) return items;
+
+  return items.map((item) => {
+    if (item.id !== "hire" && item.href !== "/hire-shopify-developers") {
+      if (item.type !== "dropdown" || !item.links?.some((l) => l.href === "/hire-shopify-developers")) {
+        return item;
+      }
+    }
+    const existingLinks = item.links ?? [];
+    const existingHrefs = new Set(existingLinks.map((l) => l.href));
+    const missingLinks = (defaultHire.links ?? []).filter((dl) => !existingHrefs.has(dl.href));
+    if (missingLinks.length === 0) return item;
+
+    const uxIdx = existingLinks.findIndex(
+      (l) => l.id === "hire-ux" || l.href === "/hire-ui-ux-designers"
+    );
+    const mergedLinks =
+      uxIdx >= 0
+        ? [...existingLinks.slice(0, uxIdx), ...missingLinks, ...existingLinks.slice(uxIdx)]
+        : [...existingLinks, ...missingLinks];
+    return { ...item, links: mergedLinks };
+  });
+}
+
 function sanitizeFooterLinks(raw: unknown, fallback: CmsFooterLink[]): CmsFooterLink[] {
   if (!Array.isArray(raw)) return fallback;
   const out: CmsFooterLink[] = [];
@@ -359,8 +392,15 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         .slice(0, 40)
     : d.home.faq.items;
 
+  const sanitizedNavItems = migrateNavbarItems(
+    sanitizeNavItems(nav.items, d.navbar.items),
+    d.navbar.items,
+    nav.menuVersion
+  );
+
   return {
     navbar: {
+      menuVersion: 2,
       visible: boolVal(nav.visible, d.navbar.visible),
       logoDesktop: assetStr(nav.logoDesktop, d.navbar.logoDesktop),
       logoMobile: assetStr(nav.logoMobile, d.navbar.logoMobile),
@@ -370,7 +410,7 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         label: str(navCta.label, d.navbar.cta.label, 40),
         href: assetStr(navCta.href, d.navbar.cta.href),
       },
-      items: sanitizeNavItems(nav.items, d.navbar.items),
+      items: sanitizedNavItems,
     },
     home: {
       hero: {
