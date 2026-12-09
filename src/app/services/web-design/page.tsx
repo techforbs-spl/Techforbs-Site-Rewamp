@@ -478,8 +478,10 @@ export default function WebDesignPage() {
                     <div className="hide-mob-landscape">
                       <div className="cta-bn__img">
                         <img
-                          src="/images/technologies/sunil-panchani-director.jpg"
+                          src="/images/technologies/sunil-panchani-director.webp"
                           loading="lazy"
+                          width={120}
+                          height={120}
                           alt="Sunil Panchani photo, Founder & Director of TechForbs"
                           className="img_cover"
                         />
@@ -605,8 +607,10 @@ export default function WebDesignPage() {
                     <div className="hide-mob-landscape">
                       <div className="cta-bn__img">
                         <img
-                          src="/images/technologies/sunil-panchani-director.jpg"
+                          src="/images/technologies/sunil-panchani-director.webp"
                           loading="lazy"
+                          width={120}
+                          height={120}
                           alt="Sunil Panchani photo, Founder & Director of TechForbs"
                           className="img_cover"
                         />

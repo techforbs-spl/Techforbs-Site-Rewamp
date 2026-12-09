@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
+import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
 import { PORTFOLIO_DATA, type PortfolioItem } from "@/data/siteData";
-import { useIsClient } from "@/hooks/useIsClient";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx } from "@/components/types";
 import PortfolioCard from "./PortfolioCard";
 
-import "swiper/css";
-import "swiper/css/navigation";
+const PortfolioCasesSlider = dynamic(() => import("./PortfolioCasesSlider"), {
+  ssr: false,
+});
 
 export interface PortfolioCasesProps {
   /** DOM id of the section. */
@@ -29,15 +29,8 @@ export interface PortfolioCasesProps {
 }
 
 /**
- * Services-page client-success carousel ("Winning with us").
- *
- * Renders the same `case-item` cards as the home `PortfolioSection` — via the
- * shared `PortfolioCard` — inside the services-page `cases-wrap` shell with
- * arrow controls and a "View all" button, matching the reference layout.
- *
- * Animation: card entrance is driven by the page's client-interactions
- * bootstrapper (`.case-item` fade-up); the carousel itself is arrow-driven
- * with no autoplay.
+ * Services & technology page 2-grid client-success showcase ("Winning with us").
+ * Renders static preview cards on initial load and hydrates Swiper cleanly when scrolled near.
  */
 export default function PortfolioCases({
   id = "why-we",
@@ -47,8 +40,11 @@ export default function PortfolioCases({
   portfolioHref = "/portfolio",
   viewAllLabel = "View all",
 }: PortfolioCasesProps = {}) {
+  const sectionRef = useRef<HTMLElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
-  const mounted = useIsClient();
+  const [manualEnable, setManualEnable] = useState(false);
+  const nearViewport = useNearViewport(sectionRef, "550px 0px");
+  const sliderActive = manualEnable || nearViewport;
 
   const handlePortfolioNavigate = () => {
     if (portfolioHref === "/" && typeof window !== "undefined") {
@@ -57,54 +53,41 @@ export default function PortfolioCases({
   };
 
   return (
-    <section id={id} className={cx("tech-benefits", className)}>
-      <h2
-        color-word="#00e5ff"
-        text-split=""
-        lines-slide-up=""
-        color-words-index="5,6"
-        className="tech-section-title mb-60"
-      >
-        {title}
+    <section ref={sectionRef} id={id} className={cx("tech-benefits", className)}>
+      <h2 className="tech-section-title mb-60">
+        {title === "Winning with us: our clients' success" ? (
+          <>
+            Winning with us:{" "}
+            <span style={{ color: "#00e5ff" }}>our clients&apos; success</span>
+          </>
+        ) : (
+          title
+        )}
       </h2>
 
       <div className="cases-wrap is-services-page">
-        {mounted ? (
-          <div className="swiper cases-slider w-dyn-list">
-            <Swiper
-              modules={[Navigation]}
-              onBeforeInit={(swiper) => {
-                swiperRef.current = swiper;
-              }}
-              loop={false}
-              speed={700}
-              spaceBetween={20}
-              slidesPerView={1.15}
-              breakpoints={{
-                480: { slidesPerView: 1.25, spaceBetween: 16 },
-                768: { slidesPerView: 1.6, spaceBetween: 20 },
-                992: { slidesPerView: 2, spaceBetween: 28 },
-                1280: { slidesPerView: 2, spaceBetween: 32 },
-              }}
-              className="swiper-wrapper w-dyn-items"
-            >
-              {items.map((item) => (
-                <SwiperSlide key={item.id} className="swiper-slide w-dyn-item">
-                  <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </div>
+        {sliderActive ? (
+          <PortfolioCasesSlider
+            items={items}
+            onSwiperReady={(swiper) => {
+              swiperRef.current = swiper;
+            }}
+          />
         ) : (
-          <div className="cases-slider">
-            <div className="case-item" />
+          <div className="cases-slider tf-preview-grid-2">
+            {items.slice(0, 2).map((item) => (
+              <PortfolioCard key={item.id} item={item} href={`/portfolio/${item.id}`} />
+            ))}
           </div>
         )}
 
         <div className="slider-buttons slider-buttons_portfolio">
           <button
             type="button"
-            onClick={() => swiperRef.current?.slidePrev()}
+            onClick={() => {
+              setManualEnable(true);
+              swiperRef.current?.slidePrev();
+            }}
             className="button button_slider swis-portfolio-prev"
             aria-label="Previous case study"
           >
@@ -116,7 +99,10 @@ export default function PortfolioCases({
           </button>
           <button
             type="button"
-            onClick={() => swiperRef.current?.slideNext()}
+            onClick={() => {
+              setManualEnable(true);
+              swiperRef.current?.slideNext();
+            }}
             className="button button_slider swis-portfolio-next"
             aria-label="Next case study"
           >

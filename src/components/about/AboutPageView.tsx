@@ -257,8 +257,10 @@ export default function AboutPageView() {
                     <div className="tf-about-director-card">
                       <div className="tf-about-director-media">
                         <img
-                          src="/images/technologies/sunil-panchani-director.jpg"
+                          src="/images/technologies/sunil-panchani-director.webp"
                           loading="lazy"
+                          width={120}
+                          height={120}
                           alt="Sunil Panchani, Founder & Director of TechForbs"
                         />
                       </div>

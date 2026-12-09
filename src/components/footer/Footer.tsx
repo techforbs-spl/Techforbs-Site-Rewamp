@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import { cx } from "@/components/types";
@@ -25,10 +23,11 @@ export default function Footer({ className }: FooterProps = {}) {
                   className="footer__logo-link w-inline-block w--current"
                 >
                   <img
-                    src="/images/brand/logo_footer.png"
+                    src="/images/brand/techforbs-logo-white.webp"
                     loading="lazy"
-                    width="240"
-                    height="36"
+                    decoding="async"
+                    width={220}
+                    height={30}
                     alt="TechForbs"
                     className="footer__logo-image"
                     style={{
@@ -90,7 +89,9 @@ export default function Footer({ className }: FooterProps = {}) {
                   >
                     <img
                       src="/images/ui/64e730fba5cb6fdbf9f1b2d9_icon-linkedin.svg"
-                      loading="eager"
+                      loading="lazy"
+                      width={20}
+                      height={20}
                       alt="LinkedIn"
                       className="button-socials-icon"
                       style={{ width: "20px", height: "20px", display: "block" }}
@@ -119,7 +120,8 @@ export default function Footer({ className }: FooterProps = {}) {
                 <div className="footer_emblem-rights">
                   <div className="footer__emblem">
                     <img
-                      src="/images/brand/techforbs-favicon.png"
+                      src="/images/brand/techforbs-emblem.webp"
+                      loading="lazy"
                       alt="TechForbs Favicon"
                       width={28}
                       height={18}

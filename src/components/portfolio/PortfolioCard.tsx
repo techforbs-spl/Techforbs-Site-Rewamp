@@ -45,7 +45,7 @@ export default function PortfolioCard({ item, href, onClick }: PortfolioCardProp
           width={745}
           height={618}
           alt={item.title}
-          loading="eager"
+          loading="lazy"
           decoding="async"
           style={{
             borderTopLeftRadius: "0px",

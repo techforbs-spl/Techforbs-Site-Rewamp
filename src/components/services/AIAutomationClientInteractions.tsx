@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import "@/styles/swiper.css";
 
 export default function AIAutomationClientInteractions() {
   useEffect(() => {

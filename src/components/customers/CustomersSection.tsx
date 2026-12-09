@@ -1,18 +1,15 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Autoplay } from "swiper/modules";
+import React, { useRef, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CUSTOMERS_CARDS, type CustomerCard } from "@/data/siteData";
-import { useIsClient } from "@/hooks/useIsClient";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/autoplay";
+const CustomersSlider = dynamic(() => import("./CustomersSlider"), {
+  ssr: false,
+});
 
 export interface CustomersSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -23,12 +20,7 @@ export interface CustomersSectionProps extends SectionBaseProps {
 
 /**
  * "Our Customers" — heading with an animated strikethrough plus a Swiper
- * carousel of customer cards.
- *
- * Animation: the strikethrough rule grows from 0% to 100% width over 0.85s
- * once the section's top passes 75% of the viewport, played once. The carousel
- * is arrow-driven (no autoplay) and is rendered only after mount, so the
- * server markup stays stable.
+ * carousel of customer cards loaded dynamically when approaching the viewport.
  */
 export default function CustomersSection({
   id = "customers-section",
@@ -39,44 +31,57 @@ export default function CustomersSection({
   const swiperRef = useRef<SwiperType | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const strikethroughRef = useRef<HTMLDivElement>(null);
-  const mounted = useIsClient();
+  const [manualEnable, setManualEnable] = useState(false);
+  const nearViewport = useNearViewport(sectionRef, "550px 0px");
+  const sliderActive = manualEnable || nearViewport;
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
+    if (!nearViewport || typeof window === "undefined") return;
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
 
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled || !sectionRef.current) return;
+      gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      const line = strikethroughRef.current;
-      if (!line) return;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ctx = gsap.context(() => {
+        const line = strikethroughRef.current;
+        if (!line) return;
 
-      if (prefersReducedMotion) {
-        gsap.set(line, { width: "100%" });
-        return;
-      }
+        if (prefersReducedMotion) {
+          gsap.set(line, { scaleX: 1, transformOrigin: "left center" });
+          return;
+        }
 
-      gsap.set(line, { width: "0%" });
+        gsap.set(line, { scaleX: 0, transformOrigin: "left center" });
 
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top 75%",
-        once: true,
-        onEnter: () => {
-          gsap.to(line, {
-            width: "100%",
-            duration: 0.85,
-            ease: "power2.out",
-          });
-        },
-      });
-    }, sectionRef);
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top 75%",
+          once: true,
+          onEnter: () => {
+            gsap.to(line, {
+              scaleX: 1,
+              duration: 0.85,
+              ease: "power2.out",
+            });
+          },
+        });
+      }, sectionRef);
 
-    return () => ctx.revert();
-  }, [mounted]);
+      revertFn = () => ctx.revert();
+    })();
 
-  // Ensure sufficient slides for seamless Swiper infinite loop across high-res viewports
-  const displayCards = cards.length < 14 ? [...cards, ...cards] : cards;
+    return () => {
+      cancelled = true;
+      revertFn?.();
+    };
+  }, [nearViewport]);
 
   return (
     <section ref={sectionRef} id={id} className={cx("section--customers", className)}>
@@ -124,7 +129,10 @@ export default function CustomersSection({
             <div className="slider-buttons slider-buttons_customers">
               <button
                 type="button"
-                onClick={() => swiperRef.current?.slidePrev()}
+                onClick={() => {
+                  setManualEnable(true);
+                  swiperRef.current?.slidePrev();
+                }}
                 className="button button_slider customers-slider-prev"
                 aria-label="Previous customer slide"
               >
@@ -142,7 +150,10 @@ export default function CustomersSection({
               </button>
               <button
                 type="button"
-                onClick={() => swiperRef.current?.slideNext()}
+                onClick={() => {
+                  setManualEnable(true);
+                  swiperRef.current?.slideNext();
+                }}
                 className="button button_slider customers-slider-next"
                 aria-label="Next customer slide"
               >
@@ -162,66 +173,41 @@ export default function CustomersSection({
           </div>
 
           <div className="customers__slider" style={{ position: "relative" }}>
-            {mounted ? (
-              <div className="swiper customers-swiper w-dyn-list">
-                <Swiper
-                  modules={[Navigation, Autoplay]}
-                  onBeforeInit={(swiper) => {
-                    swiperRef.current = swiper;
-                  }}
-                  loop={true}
-                  autoplay={{
-                    delay: 1500,
-                    disableOnInteraction: false,
-                    pauseOnMouseEnter: true,
-                  }}
-                  speed={750}
-                  resistanceRatio={0}
-                  spaceBetween={16}
-                  slidesPerView={1.1}
-                  breakpoints={{
-                    300: { centeredSlides: true, slidesPerView: 1.1, spaceBetween: 16 },
-                    768: { centeredSlides: true, slidesPerView: 2.2, spaceBetween: 16 },
-                    992: { slidesPerView: 3.53, spaceBetween: 24 },
-                    1600: { slidesPerView: 4.35, spaceBetween: 32 },
-                  }}
-                  className="swiper-wrapper customers-swiper w-dyn-items"
-                >
-                  {displayCards.map((card, idx) => (
-                    <SwiperSlide key={`${card.id}-${idx}`} className="swiper-slide w-dyn-item">
-                      <div className="customers__item">
-                        <img
-                          className="customers__item-bg"
-                          src={card.bgImage}
-                          width="540"
-                          height="460"
-                          alt={card.brand}
-                          loading="eager"
-                        />
-                        <div className="customers__item-gradient"></div>
-                        <div className="customers__item-logo-wrap">
-                          <img
-                            loading="eager"
-                            width="220"
-                            height="48"
-                            src={card.logo}
-                            alt={card.brand}
-                            className="customers__item-logo"
-                          />
-                        </div>
-                        <p className="customers__item-desc">
-                          {card.description}
-                        </p>
-                      </div>
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
-              </div>
+            {sliderActive ? (
+              <CustomersSlider
+                cards={cards}
+                onSwiperReady={(swiper) => {
+                  swiperRef.current = swiper;
+                }}
+              />
             ) : (
-              <div className="customers-swiper">
-                <div className="customers__item">
-                  <p className="customers__item-desc">Loading customers...</p>
-                </div>
+              <div className="customers-swiper tf-preview-grid-3" style={{ paddingLeft: "2.5rem", paddingRight: "2.5rem" }}>
+                {cards.slice(0, 3).map((card) => (
+                  <div key={card.id} className="customers__item">
+                    <img
+                      className="customers__item-bg"
+                      src={card.bgImage}
+                      width={540}
+                      height={460}
+                      alt={card.brand}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="customers__item-gradient"></div>
+                    <div className="customers__item-logo-wrap">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        width={220}
+                        height={48}
+                        src={card.logo}
+                        alt={card.brand}
+                        className="customers__item-logo"
+                      />
+                    </div>
+                    <p className="customers__item-desc">{card.description}</p>
+                  </div>
+                ))}
               </div>
             )}
           </div>

@@ -44,7 +44,7 @@ export interface PortfolioCaseStudy {
   tags: string[];
 }
 
-const SUNIL_AVATAR = "/images/technologies/sunil-panchani-director.jpg";
+const SUNIL_AVATAR = "/images/technologies/sunil-panchani-director.webp";
 
 export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
   "01-allmax": {

@@ -1,9 +1,61 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import Hero3DCanvas from "./Hero3DCanvas";
+import dynamic from "next/dynamic";
 import { cx, type SectionBaseProps } from "@/components/types";
+
+const Hero3DCanvas = dynamic(() => import("./Hero3DCanvas"), { ssr: false });
+
+function HeroShopifyPoster() {
+  return (
+    <div
+      className="hero__3d-wrapper"
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        minHeight: "360px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+      aria-hidden="true"
+    >
+      <div
+        style={{
+          position: "absolute",
+          width: "240px",
+          height: "240px",
+          borderRadius: "50%",
+          background:
+            "radial-gradient(circle, rgba(0, 229, 255, 0.16) 0%, rgba(0, 119, 255, 0.08) 45%, transparent 72%)",
+          pointerEvents: "none",
+        }}
+      />
+      <svg
+        width="176"
+        height="176"
+        viewBox="0 0 56 56"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ transform: "perspective(640px) rotateY(-14deg) rotateX(4deg)" }}
+      >
+        <path
+          d="M46.3675 10.9967C46.329 10.7167 46.0837 10.5618 45.881 10.5447C45.6786 10.5278 41.3965 10.2104 41.3965 10.2104C41.3965 10.2104 38.4226 7.25796 38.0962 6.93117C37.7696 6.60457 37.1317 6.70391 36.8841 6.77678C36.8477 6.78752 36.2344 6.97681 35.2199 7.29076C34.2264 4.43207 32.4732 1.80506 29.3888 1.80506C29.3036 1.80506 29.216 1.80851 29.1283 1.8135C28.2511 0.653414 27.1645 0.149414 26.2259 0.149414C19.0408 0.149414 15.6082 9.13147 14.5319 13.6959C11.7399 14.561 9.75654 15.176 9.5032 15.2556C7.94479 15.7445 7.8955 15.7936 7.69087 17.262C7.53687 18.3738 3.45923 49.9081 3.45923 49.9081L35.2331 55.8614L52.4493 52.137C52.4493 52.137 46.4055 11.2767 46.3675 10.9967Z"
+          fill="#95BF46"
+        />
+        <path
+          d="M45.8812 10.5448C45.6789 10.5279 41.3968 10.2105 41.3968 10.2105C41.3968 10.2105 38.4228 7.25802 38.0964 6.93123C37.9743 6.80964 37.8095 6.74731 37.6373 6.72046L35.2349 55.861L52.4495 52.137C52.4495 52.137 46.4057 11.2768 46.3677 10.9968C46.3292 10.7168 46.0839 10.5618 45.8812 10.5448Z"
+          fill="#5E8E3E"
+        />
+        <path
+          d="M29.3889 20.0573L27.266 26.3719C27.266 26.3719 25.4061 25.3792 23.1263 25.3792C19.7839 25.3792 19.6157 27.4767 19.6157 28.0053C19.6157 30.8893 27.1335 31.9943 27.1335 38.7496C27.1335 44.0644 23.7626 47.4867 19.2174 47.4867C13.7631 47.4867 10.9739 44.0922 10.9739 44.0922L12.4343 39.267C12.4343 39.267 15.3014 41.7285 17.7207 41.7285C19.3016 41.7285 19.9446 40.4839 19.9446 39.5744C19.9446 35.8125 13.7769 35.6447 13.7769 29.463C13.7769 24.2602 17.5113 19.2253 25.0494 19.2253C27.954 19.2253 29.3889 20.0573 29.3889 20.0573Z"
+          fill="white"
+        />
+      </svg>
+    </div>
+  );
+}
 
 const DEFAULT_WORDS: [string, string, string] = ["Stores", "built", "to"];
 const DEFAULT_ROTATING_WORDS = ["sell.", "scale.", "convert.", "win."];
@@ -56,6 +108,7 @@ export default function HeroSection({
   const sectionRef = useRef<HTMLElement>(null);
   const [wordIndex, setWordIndex] = useState(0);
   const [wordVisible, setWordVisible] = useState(true);
+  const [enable3D, setEnable3D] = useState(false);
 
   const wordCount = rotatingWords.length;
 
@@ -80,189 +133,37 @@ export default function HeroSection({
     };
   }, [wordCount, rotateInterval]);
 
+  // Mount Three.js 3D hero canvas only after initial paint & user activity on desktop
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.innerWidth < 768) return;
 
-    const ctx = gsap.context(() => {
-      const root = sectionRef.current;
-      if (!root) return;
+    let done = false;
+    const activate = () => {
+      if (done) return;
+      done = true;
+      setEnable3D(true);
+    };
 
-      const header = animateHeader ? document.querySelector(".header") : null;
-      const heroStage = root.querySelector(".hero__content-top");
-      const heroBgImage = root.querySelector(".hero__content-top-bg");
-      const heroGradient = root.querySelector(".hero__gradient");
-      const heroRightCol = root.querySelector(".hero-col-right");
-      const heroText = root.querySelector(".hero__content-text");
-      const heroButtons = root.querySelector(".hero__content-buttons");
+    const onInteract = () => activate();
+    window.addEventListener("pointermove", onInteract, { once: true, passive: true });
+    window.addEventListener("scroll", onInteract, { once: true, passive: true });
+    const timer = window.setTimeout(activate, 3800);
 
-      if (prefersReducedMotion) {
-        if (header) gsap.set(header, { clearProps: "all", opacity: 1 });
-        if (heroStage) gsap.set(heroStage, { scale: 1, x: 0, y: 0, opacity: 1 });
-        if (heroBgImage) gsap.set(heroBgImage, { "--hero-bg-scale": 1 });
-        if (heroGradient) gsap.set(heroGradient, { opacity: 1 });
-        gsap.set(".hero-word-text", { yPercent: 0, opacity: 1 });
-        if (heroRightCol) gsap.set(heroRightCol, { scale: 1, opacity: 1, y: 0 });
-        if (heroText) gsap.set(heroText, { y: 0, opacity: 1 });
-        if (heroButtons) gsap.set(heroButtons, { y: 0, opacity: 1 });
-        return;
-      }
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointermove", onInteract);
+      window.removeEventListener("scroll", onInteract);
+    };
+  }, []);
 
-      // Initial state setup: hidden & ready to bloom into place with dramatic cinematic elegance
-      if (header) gsap.set(header, { y: -80, opacity: 0 });
-      if (heroStage) gsap.set(heroStage, { scale: 0.12, x: "-2.25rem", y: "4rem", opacity: 0, transformOrigin: "50% 50%" });
-      if (heroBgImage) gsap.set(heroBgImage, { "--hero-bg-scale": 1.25 });
-      if (heroGradient) gsap.set(heroGradient, { opacity: 0 });
-      gsap.set(".hero-word-text", { yPercent: 125, opacity: 0 });
-      if (heroRightCol) gsap.set(heroRightCol, { scale: 0.25, opacity: 0, y: 50, transformOrigin: "50% 50%" });
-      if (heroText) gsap.set(heroText, { y: 30, opacity: 0 });
-      if (heroButtons) gsap.set(heroButtons, { y: 25, opacity: 0 });
-
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      // 1. Stage Dramatic Swoop & Expansion at 0.15s (Exact CheIT inOutExpo signature curve)
-      if (heroStage) {
-        tl.to(
-          heroStage,
-          {
-            scale: 1,
-            x: "0rem",
-            y: "0rem",
-            opacity: 1,
-            duration: 1.5,
-            ease: "power4.inOut",
-          },
-          0.15
-        );
-      }
-
-      // 2. Background Image Settling Zoom at 0.18s (Parallax settling from 1.25 to 1.0)
-      if (heroBgImage) {
-        tl.to(
-          heroBgImage,
-          {
-            "--hero-bg-scale": 1,
-            duration: 1.8,
-            ease: "power3.out",
-          },
-          0.18
-        );
-      }
-
-      // 3. Ambient Background Gradient Blooms in at 0.25s
-      if (heroGradient) {
-        tl.to(
-          heroGradient,
-          {
-            opacity: 1,
-            duration: 1.5,
-            ease: "power2.out",
-          },
-          0.25
-        );
-      }
-
-      // 4. Right Column 3D Stage bloom & rise at 0.45s (synchronized with 3D model entrance)
-      if (heroRightCol) {
-        tl.to(
-          heroRightCol,
-          {
-            scale: 1,
-            opacity: 1,
-            y: 0,
-            duration: 1.4,
-            ease: "power3.out",
-          },
-          0.45
-        );
-      }
-
-      // 5. Headline Row 1 reveals upward from overflow mask at 0.85s: "Stores built"
-      tl.to(
-        ".hero-text-line-1 .hero-word-text",
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.1,
-          ease: "power4.out",
-        },
-        0.85
-      );
-
-      // 6. Headline Row 2 reveals upward from overflow mask at 1.05s: "to [accent word]"
-      tl.to(
-        ".hero-text-line-2 .hero-word-text",
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.1,
-          ease: "power4.out",
-        },
-        1.05
-      );
-
-      // 7. Header glides down smoothly from above at 1.20s
-      if (header) {
-        tl.to(
-          header,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.9,
-            ease: "power3.out",
-            clearProps: "transform",
-          },
-          1.20
-        );
-      }
-
-      // 8. Mobile/tablet supporting text & buttons at 1.35s
-      if (heroText) {
-        tl.to(
-          heroText,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            ease: "power3.out",
-          },
-          1.35
-        );
-      }
-      if (heroButtons) {
-        tl.to(
-          heroButtons,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            ease: "power3.out",
-          },
-          1.45
-        );
-      }
-
-      // Safety failsafe guarantees all elements are 100% visible after 3.8s
-      const safetyTimer = setTimeout(() => {
-        if (header) gsap.to(header, { y: 0, opacity: 1, duration: 0.3, clearProps: "transform" });
-        if (heroStage) gsap.to(heroStage, { scale: 1, x: 0, y: 0, opacity: 1, duration: 0.3 });
-        if (heroBgImage) gsap.to(heroBgImage, { "--hero-bg-scale": 1, duration: 0.3 });
-        if (heroGradient) gsap.to(heroGradient, { opacity: 1, duration: 0.3 });
-        gsap.to(".hero-word-text", { yPercent: 0, opacity: 1, duration: 0.3 });
-        if (heroRightCol) gsap.to(heroRightCol, { scale: 1, opacity: 1, y: 0, duration: 0.3 });
-      }, 3800);
-
-      return () => {
-        clearTimeout(safetyTimer);
-      };
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [animateHeader]);
+  void animateHeader;
 
   return (
     <section ref={sectionRef} id={id} className={cx("section--hero", className)} style={{ backgroundColor: "#101010" }}>
       <div className="hero__content" style={{ backgroundColor: "#101010" }}>
-        <div className="hero__gradient home-page" style={{ opacity: 0 }} />
+        <div className="hero__gradient home-page" />
         <div
           className="hero__content-top"
           style={{
@@ -276,16 +177,16 @@ export default function HeroSection({
             paddingTop: "4.25rem",
             paddingBottom: "1.5rem",
             transformOrigin: "50% 50%",
-            willChange: "transform, opacity",
           }}
         >
           {/* Extended Clean Hero Background Artwork */}
           <picture>
-            <source srcSet="/images/hero/hero-section-image-extended.avif" type="image/avif" />
+            <source media="(max-width: 767px)" srcSet="/images/hero/hero-section-mobile.webp" type="image/webp" />
             <source srcSet="/images/hero/hero-section-image-extended.webp" type="image/webp" />
             <img
               src={backgroundImage}
               loading="eager"
+              decoding="sync"
               width={2880}
               height={1101}
               alt={backgroundAlt}
@@ -294,7 +195,7 @@ export default function HeroSection({
               style={{
                 pointerEvents: "none",
                 objectPosition: "78% 40%",
-                "--hero-bg-scale": "1.25",
+                "--hero-bg-scale": "1",
               } as React.CSSProperties}
             />
           </picture>
@@ -375,7 +276,7 @@ export default function HeroSection({
               {/* 40% Right Part: 3D Shopify Model floating above the Square Stage */}
               <div className="hero-col-right">
                 <div className="hero-3d-stage-container">
-                  <Hero3DCanvas />
+                  {enable3D ? <Hero3DCanvas /> : <HeroShopifyPoster />}
                 </div>
               </div>
             </div>

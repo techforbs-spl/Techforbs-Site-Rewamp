@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import { SOLUTIONS, type SolutionCategory } from "@/data/siteData";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 
 export type { ServiceSubpoint, SolutionCategory } from "@/data/siteData";
@@ -21,10 +21,6 @@ export interface SolutionsSectionProps extends SectionBaseProps {
 /**
  * Precision Fidelity Pass #18: What We Do (Solutions)
  * Pinned Scroll-Driven 6-Card Sequencer & 1-to-1 Left Tab Synchronization.
- *
- * Smooth continuous progression cycling through all 6 services with silky
- * glide & fade animations (opacity 0->1, translateY, scale, blur filter)
- * and interactive left tab auto-highlighting & direct navigation click jumping.
  */
 export default function SolutionsSection({
   id = "solutions-section",
@@ -35,60 +31,75 @@ export default function SolutionsSection({
 }: SolutionsSectionProps = {}) {
   const [activeTab, setActiveTab] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
-  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+  const scrollTriggerRef = useRef<ScrollTriggerType | null>(null);
+  const nearViewport = useNearViewport(sectionRef, "650px 0px");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
+    if (!nearViewport || typeof window === "undefined") return;
+    if (window.innerWidth < 992) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
+    let refreshTimer: number | undefined;
 
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
+    (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled || !sectionRef.current) return;
+      gsap.registerPlugin(ScrollTrigger);
 
-      mm.add("(min-width: 992px)", () => {
-        if (prefersReducedMotion || !sectionRef.current) return;
-        const total = solutions.length;
-        const stageEl = sectionRef.current.closest<HTMLElement>("#solutions-portfolio-stage");
-        const pinTarget = stageEl ?? sectionRef.current;
-        const st = ScrollTrigger.create({
-          id: "solutions-pin",
-          trigger: pinTarget,
-          pin: true,
-          start: "top top",
-          end: "+=1200",
-          scrub: 0.2,
-          anticipatePin: 1,
-          refreshPriority: 1,
-          onUpdate: (self) => {
-            const step = Math.min(
-              total - 1,
-              Math.max(0, Math.floor(self.progress * total))
-            );
-            setActiveTab(step);
-          },
+      const ctx = gsap.context(() => {
+        const mm = gsap.matchMedia();
+
+        mm.add("(min-width: 992px)", () => {
+          if (!sectionRef.current) return;
+          const total = solutions.length;
+          const stageEl = sectionRef.current.closest<HTMLElement>("#solutions-portfolio-stage");
+          const pinTarget = stageEl ?? sectionRef.current;
+          const st = ScrollTrigger.create({
+            id: "solutions-pin",
+            trigger: pinTarget,
+            pin: true,
+            start: "top top",
+            end: "+=1200",
+            scrub: 0.2,
+            anticipatePin: 1,
+            refreshPriority: 1,
+            onUpdate: (self) => {
+              const step = Math.min(
+                total - 1,
+                Math.max(0, Math.floor(self.progress * total))
+              );
+              setActiveTab(step);
+            },
+          });
+          scrollTriggerRef.current = st;
+
+          return () => {
+            st.kill();
+            if (scrollTriggerRef.current === st) {
+              scrollTriggerRef.current = null;
+            }
+          };
         });
-        scrollTriggerRef.current = st;
+      }, sectionRef);
 
-        return () => {
-          st.kill();
-          if (scrollTriggerRef.current === st) {
-            scrollTriggerRef.current = null;
-          }
-        };
-      });
-    }, sectionRef);
+      refreshTimer = window.setTimeout(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      }, 250);
 
-    // Refresh ScrollTrigger so all downstream measurements adjust with pin spacer
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 450);
+      revertFn = () => ctx.revert();
+    })();
 
     return () => {
-      clearTimeout(timer);
-      ctx.revert();
+      cancelled = true;
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      revertFn?.();
     };
-  }, [solutions.length]);
+  }, [nearViewport, solutions.length]);
 
   const handleTabClick = (index: number) => {
     setActiveTab(index);

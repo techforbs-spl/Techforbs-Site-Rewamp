@@ -1,15 +1,7 @@
-"use client";
-
-import React, { useRef } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
-import type { Swiper as SwiperType } from "swiper";
-import { useIsClient } from "@/hooks/useIsClient";
+import React from "react";
+import Link from "next/link";
 import { cx } from "@/components/types";
 import type { TechEcosystemItem } from "@/data/siteData";
-
-import "swiper/css";
-import "swiper/css/navigation";
 
 export interface TechEcosystemProps {
   /** DOM id of the section. */
@@ -18,117 +10,97 @@ export interface TechEcosystemProps {
   className?: string;
   /** Section heading. */
   title?: string;
-  /** Index of the heading word tinted by the page's text-split animation. */
+  /** Index of the heading word tinted in TechForbs Blue (`#00e5ff`). */
   colorWordsIndex?: string;
   /** Logo tiles. */
   items: TechEcosystemItem[];
 }
 
+function renderTitleWithAccent(title: string, colorWordsIndex?: string) {
+  const words = title.split(" ");
+  const indices = new Set(
+    (colorWordsIndex || "0")
+      .split(",")
+      .map((s) => Number.parseInt(s.trim(), 10))
+      .filter((n) => !Number.isNaN(n))
+  );
+
+  return words.map((word, idx) => (
+    <React.Fragment key={`${word}-${idx}`}>
+      {idx > 0 ? " " : null}
+      {indices.has(idx) ? (
+        <span style={{ color: "#00e5ff" }}>{word}</span>
+      ) : (
+        word
+      )}
+    </React.Fragment>
+  ));
+}
+
 /**
- * "Technologies we use" ecosystem carousel.
- *
- * Each tile is a `tech-ecosystem-item`: an image well, a tinted divider and an
- * uppercase caption. Four tiles per view on desktop, three on tablet, two on
- * phones, with arrow controls.
- *
- * The Webflow markup styles `.tech-ecosystem-grid` as a CSS grid, but Swiper's
- * stylesheet (`.swiper-wrapper{display:flex}` / `.swiper-slide{width:100%}`)
- * loads after it and wins, which collapses the grid to a single full-width
- * tile unless Swiper actually runs. So this section drives a real Swiper,
- * which also makes the arrows work.
- *
- * Animation: tile entrance is driven by the page's client-interactions
- * bootstrapper, which fades `.tech-ecosystem-item` elements up on scroll.
+ * "Technologies / Ecosystem we work with" — 3-box visible grid with smooth
+ * continuous roaming marquee (pausing cleanly on hover).
  */
 export default function TechEcosystem({
   id = "ecosystem",
   className,
   title = "Technologies we use",
-  colorWordsIndex = "0",
+  colorWordsIndex = "1",
   items,
 }: TechEcosystemProps) {
-  const swiperRef = useRef<SwiperType | null>(null);
-  const mounted = useIsClient();
+  const marqueeTrackItems = [...items, ...items];
 
   return (
-    <section id={id} className={cx("tech-ecosystem", className)}>
-      <h2
-        color-word="#00e5ff"
-        text-split=""
-        lines-slide-up=""
-        color-words-index={colorWordsIndex}
-        className="tech-section-title mb-60"
-      >
-        {title}
+    <section id={id} className={cx("tech-ecosystem tf-eco-section", className)}>
+      <h2 className="tech-section-title mb-60">
+        {renderTitleWithAccent(title, colorWordsIndex)}
       </h2>
-      <div className="fade-up-alt">
-        <div className="tech-slider-wrap">
-          {mounted ? (
-            <div className="swiper tech-slider w-dyn-list">
-              <Swiper
-                modules={[Navigation]}
-                onBeforeInit={(swiper) => {
-                  swiperRef.current = swiper;
-                }}
-                loop={false}
-                speed={600}
-                spaceBetween={16}
-                slidesPerView={2}
-                breakpoints={{
-                  768: { slidesPerView: 3, spaceBetween: 16 },
-                  992: { slidesPerView: 4, spaceBetween: 16 },
-                }}
-                role="list"
-                className="tech-ecosystem-grid swiper-wrapper w-dyn-items"
-              >
-                {items.map((item) => (
-                  <SwiperSlide key={item.name} role="listitem" className="swiper-slide w-dyn-item">
-                    <a href={item.href ?? "#"} className="tech-ecosystem-item w-inline-block">
-                      <div className="tech-ecosystem-item-image-wrap">
-                        <img
-                          src={item.icon}
-                          loading="lazy"
-                          alt={item.alt ?? `${item.name} logo`}
-                          className="tech-ecosystem-item-image"
-                        />
-                      </div>
-                      <div className="tech-ecosystem-item-divider"></div>
-                      <div className="tech-ecosystem-item-title">{item.name}</div>
-                    </a>
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            </div>
-          ) : (
-            <div className="tech-slider">
-              <div className="tech-ecosystem-item" />
-            </div>
-          )}
-          <div className="slider-buttons">
-            <button
-              type="button"
-              onClick={() => swiperRef.current?.slidePrev()}
-              className="button button_slider tech-slider-prev"
-              aria-label="Previous technologies"
-            >
-              <div className="button-slider-arrow w-embed">
-                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none">
-                  <path d="M15 6L9 12L15 18" stroke="currentColor" strokeWidth="2" />
-                </svg>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => swiperRef.current?.slideNext()}
-              className="button button_slider tech-slider-next"
-              aria-label="Next technologies"
-            >
-              <div className="button-slider-arrow w-embed">
-                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none">
-                  <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2" />
-                </svg>
-              </div>
-            </button>
+
+      <div className="tf-eco-marquee-shell" aria-label={title}>
+        <div className="tf-eco-marquee-viewport">
+          <div className="tf-eco-marquee-track" role="list">
+            {marqueeTrackItems.map((item, idx) => {
+              const cardBody = (
+                <>
+                  <div className="tech-ecosystem-item-image-wrap tf-eco-icon-well">
+                    <img
+                      src={item.icon}
+                      loading="lazy"
+                      decoding="async"
+                      width={56}
+                      height={56}
+                      alt={item.alt ?? `${item.name} logo`}
+                      className="tech-ecosystem-item-image tf-eco-icon-img"
+                    />
+                  </div>
+                  <div className="tech-ecosystem-item-divider tf-eco-blue-divider" />
+                  <div className="tech-ecosystem-item-title">{item.name}</div>
+                </>
+              );
+
+              return (
+                <div
+                  key={`${item.name}-${idx}`}
+                  role="listitem"
+                  aria-hidden={idx >= items.length}
+                  className="tf-eco-marquee-card"
+                >
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      tabIndex={idx >= items.length ? -1 : undefined}
+                      className="tech-ecosystem-item tf-eco-card-inner w-inline-block"
+                    >
+                      {cardBody}
+                    </Link>
+                  ) : (
+                    <div className="tech-ecosystem-item tf-eco-card-inner">
+                      {cardBody}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

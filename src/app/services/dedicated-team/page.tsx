@@ -478,8 +478,10 @@ export default function DedicatedTeamPage() {
                     <div className="hide-mob-landscape">
                       <div className="cta-bn__img">
                         <img
-                          src="/images/technologies/sunil-panchani-director.jpg"
+                          src="/images/technologies/sunil-panchani-director.webp"
                           loading="lazy"
+                          width={120}
+                          height={120}
                           alt="Sunil Panchani photo, Founder & Director of TechForbs"
                           className="img_cover"
                         />
@@ -605,8 +607,10 @@ export default function DedicatedTeamPage() {
                     <div className="hide-mob-landscape">
                       <div className="cta-bn__img">
                         <img
-                          src="/images/technologies/sunil-panchani-director.jpg"
+                          src="/images/technologies/sunil-panchani-director.webp"
                           loading="lazy"
+                          width={120}
+                          height={120}
                           alt="Sunil Panchani photo, Founder & Director of TechForbs"
                           className="img_cover"
                         />
@@ -764,7 +768,7 @@ export default function DedicatedTeamPage() {
                               <div className="faq-item-header-icon-line"></div>
                               <div className="faq-item-header-icon-line rotated"></div>
                             </div>
-                            <div itemProp="name">What happens if an engineer isn't the right fit?</div>
+                            <div itemProp="name">What happens if an engineer isn&apos;t the right fit?</div>
                           </div>
                           <nav className="faq-item-header-dropdown w-dropdown-list">
                             <div
@@ -774,7 +778,7 @@ export default function DedicatedTeamPage() {
                               className="faq-item-header-dropdown-inner"
                             >
                               <div itemProp="text" className="w-richtext">
-                                <p>We offer a 14-day trial period. If an engineer doesn't meet your expectations for any reason, we replace them immediately at zero additional cost.</p>
+                                <p>We offer a 14-day trial period. If an engineer doesn&apos;t meet your expectations for any reason, we replace them immediately at zero additional cost.</p>
                               </div>
                             </div>
                           </nav>

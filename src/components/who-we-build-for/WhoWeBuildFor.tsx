@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BUILD_FOR_CARDS, type BuildForCard } from "@/data/siteData";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 
 export interface WhoWeBuildForProps extends SectionBaseProps {
@@ -39,22 +38,45 @@ export default function WhoWeBuildFor({
 }: WhoWeBuildForProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
+  const nearViewport = useNearViewport(sectionRef, "200px 0px");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
+    if (!nearViewport || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
+    const slotEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card-slot");
+    if (!slotEls || !slotEls.length) return;
 
-    const ctx = gsap.context(() => {
-      const slotEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card-slot");
-      if (!slotEls || !slotEls.length) return;
+    // Mobile/Tablet (< 992px): use zero-cost IntersectionObserver instead of loading GSAP
+    if (window.innerWidth < 992 && typeof IntersectionObserver !== "undefined") {
+      const observers: IntersectionObserver[] = [];
+      slotEls.forEach((slot, idx) => {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              setActiveAudienceIndex(idx);
+            }
+          },
+          { rootMargin: "-40% 0px -40% 0px", threshold: 0.01 }
+        );
+        io.observe(slot);
+        observers.push(io);
+      });
+      return () => observers.forEach((io) => io.disconnect());
+    }
 
-      const mm = gsap.matchMedia();
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
 
-      // Desktop / Laptop (min-width: 992px): MindMarket Stacked Deck Choreography
-      mm.add("(min-width: 992px)", () => {
+    (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled || !sectionRef.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const ctx = gsap.context(() => {
         const slotsArr = Array.from(slotEls);
         const total = slotsArr.length;
         const arriveProgress: number[] = slotsArr.map((_, idx) => (idx === 0 ? 1 : 0));
@@ -96,7 +118,6 @@ export default function WhoWeBuildFor({
 
         slotsArr.forEach((slot, i) => {
           if (i > 0) {
-            // Entering card straightens cleanly from alternating tilt down to its stacked dock top
             ScrollTrigger.create({
               trigger: slot,
               start: "top 92%",
@@ -109,7 +130,6 @@ export default function WhoWeBuildFor({
               },
             });
 
-            // As this card glides over the stacked cards beneath it, recede underlying cards progressively
             ScrollTrigger.create({
               trigger: slot,
               start: "top 72%",
@@ -123,7 +143,6 @@ export default function WhoWeBuildFor({
             });
           }
 
-          // Active audience kinetic text sync (Agencies -> SMEs -> Startups -> Enterprise)
           ScrollTrigger.create({
             trigger: slot,
             start: () =>
@@ -137,24 +156,16 @@ export default function WhoWeBuildFor({
         });
 
         syncDeck();
-      });
+      }, sectionRef);
 
-      // Tablet / Mobile (max-width: 991px): Clean Sequential Stack
-      mm.add("(max-width: 991px)", () => {
-        slotEls.forEach((slot, i) => {
-          ScrollTrigger.create({
-            trigger: slot,
-            start: "top 60%",
-            end: "bottom 40%",
-            onEnter: () => setActiveAudienceIndex(i),
-            onEnterBack: () => setActiveAudienceIndex(i),
-          });
-        });
-      });
-    }, sectionRef);
+      revertFn = () => ctx.revert();
+    })();
 
-    return () => ctx.revert();
-  }, []);
+    return () => {
+      cancelled = true;
+      revertFn?.();
+    };
+  }, [nearViewport]);
 
   const activeAudience = AUDIENCE_STATES[activeAudienceIndex] || AUDIENCE_STATES[0];
 
@@ -219,7 +230,7 @@ export default function WhoWeBuildFor({
                   <div className="build-for__card-head">
                     <div className="build-for__card-head-left">
                       <Image
-                        loading="eager"
+                        loading="lazy"
                         src={card.icon}
                         alt={card.title}
                         width={28}
@@ -233,7 +244,7 @@ export default function WhoWeBuildFor({
                     </div>
                   </div>
                   <Image
-                    loading="eager"
+                    loading="lazy"
                     src={card.image}
                     alt={card.title}
                     width={1114}

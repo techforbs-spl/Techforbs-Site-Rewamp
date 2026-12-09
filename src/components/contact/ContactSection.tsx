@@ -2,14 +2,9 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import ContactMarquee from "./ContactMarquee";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const FALLBACK_RECAPTCHA_SITE_KEY = "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
 const BUILD_TIME_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "").trim();
@@ -138,6 +133,7 @@ export default function ContactSection({
   onSubmit,
 }: ContactSectionProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const nearViewport = useNearViewport(sectionRef, "550px 0px");
   const siteKeyRef = useRef<string>(BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -150,8 +146,11 @@ export default function ContactSection({
 
   useEffect(() => {
     let cancelled = false;
+    let triggered = false;
 
     const initRecaptcha = async () => {
+      if (triggered || cancelled) return;
+      triggered = true;
       let activeKey = BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY;
 
       // When posting cross-origin (e.g., Hostinger -> Vercel API), sync public siteKey from API if unset at build time
@@ -176,9 +175,35 @@ export default function ContactSection({
       });
     };
 
-    void initRecaptcha();
+    const el = sectionRef.current;
+    const onInteract = () => void initRecaptcha();
+    el?.addEventListener("focusin", onInteract, { once: true });
+    el?.addEventListener("pointerdown", onInteract, { once: true });
+
+    let io: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            io?.disconnect();
+            void initRecaptcha();
+          }
+        },
+        { rootMargin: "450px 0px" }
+      );
+      io.observe(el);
+    }
+
+    const idleTimer = window.setTimeout(() => {
+      void initRecaptcha();
+    }, 8500);
+
     return () => {
       cancelled = true;
+      io?.disconnect();
+      window.clearTimeout(idleTimer);
+      el?.removeEventListener("focusin", onInteract);
+      el?.removeEventListener("pointerdown", onInteract);
     };
   }, []);
 
@@ -194,27 +219,45 @@ export default function ContactSection({
   }, [showThankYouModal]);
 
   useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".contact__inner-left, .contact__inner-right",
-        { y: 35, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
+    if (!nearViewport || !sectionRef.current) return;
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
+
+    (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled || !sectionRef.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          ".contact__inner-left, .contact__inner-right",
+          { y: 20 },
+          {
+            y: 0,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: "power2.out",
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+      }, sectionRef);
+
+      revertFn = () => ctx.revert();
+    })();
+
+    return () => {
+      cancelled = true;
+      revertFn?.();
+    };
+  }, [nearViewport]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

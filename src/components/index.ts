@@ -73,6 +73,8 @@ export type { CtaBannerProps } from "./cta/CtaBanner";
 // Blocks used by the technology and service pages rather than the home page.
 export { default as TechEcosystem } from "./technologies/TechEcosystem";
 export type { TechEcosystemProps } from "./technologies/TechEcosystem";
+export { default as TechnologyPageView } from "./technologies/TechnologyPageView";
+export type { TechnologyPageViewProps } from "./technologies/TechnologyPageView";
 
 // --- Page-level animation bootstrappers ------------------------------------
 // These drive the shared Webflow-style classes (.fade-up-alt, .title-circle,

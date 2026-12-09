@@ -1,26 +1,34 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type Lenis from "lenis";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+type LenisInstance = Lenis;
 
-function scrollElementIntoView(el: HTMLElement, lenis?: Lenis | null, immediate = false) {
+async function scrollElementIntoView(
+  el: HTMLElement,
+  lenis?: LenisInstance | null,
+  immediate = false
+) {
   const stage = document.getElementById("solutions-portfolio-stage");
-  const pinSt = ScrollTrigger.getById("solutions-pin");
-  if (stage && pinSt && el !== stage && stage.contains(el) && el.id !== "solutions-section") {
-    const offsetInsideStage = el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-    const targetY = pinSt.end + offsetInsideStage - 70;
-    if (lenis) {
-      lenis.scrollTo(targetY, { immediate });
-    } else {
-      window.scrollTo({ top: targetY, behavior: immediate ? "auto" : "smooth" });
+  if (stage && el !== stage && stage.contains(el) && el.id !== "solutions-section") {
+    try {
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      const pinSt = ScrollTrigger.getById("solutions-pin");
+      if (pinSt) {
+        const offsetInsideStage =
+          el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+        const targetY = pinSt.end + offsetInsideStage - 70;
+        if (lenis) {
+          lenis.scrollTo(targetY, { immediate });
+        } else {
+          window.scrollTo({ top: targetY, behavior: immediate ? "auto" : "smooth" });
+        }
+        return;
+      }
+    } catch {
+      // Fallback cleanly to standard smooth scroll
     }
-    return;
   }
   if (lenis) {
     lenis.scrollTo(el, { offset: -70, immediate });
@@ -42,8 +50,8 @@ export function navigateToSection(
   const targetId = hashHref.slice(1);
   const el = document.getElementById(targetId);
   if (el) {
-    const lenis = (window as unknown as { lenis?: Lenis }).lenis ?? null;
-    scrollElementIntoView(el, lenis);
+    const lenis = (window as unknown as { lenis?: LenisInstance }).lenis ?? null;
+    void scrollElementIntoView(el, lenis);
   } else {
     window.sessionStorage.setItem("scrollTarget", targetId);
     routerPush("/");
@@ -53,11 +61,21 @@ export function navigateToSection(
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let lenis: Lenis | null = null;
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 992;
+    let lenis: LenisInstance | null = null;
     let reqId: number | null = null;
+    let startTimer: number | null = null;
+    let disposed = false;
 
-    if (!prefersReducedMotion) {
-      lenis = new Lenis({
+    const startLenis = async () => {
+      if (prefersReducedMotion || !isFinePointer || lenis || disposed) return;
+      const [{ default: Lenis }, { ScrollTrigger }] = await Promise.all([
+        import("lenis"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (disposed || lenis) return;
+
+      const instance = new Lenis({
         duration: 1.2,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: "vertical",
@@ -66,32 +84,43 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         wheelMultiplier: 1,
         touchMultiplier: 2,
       });
+      lenis = instance;
 
-      (window as unknown as { lenis: Lenis }).lenis = lenis;
+      (window as unknown as { lenis: LenisInstance }).lenis = instance;
 
-      // Synchronize Lenis scroll position with GSAP ScrollTrigger
-      lenis.on("scroll", () => {
+      instance.on("scroll", () => {
         ScrollTrigger.update();
       });
 
-      const instance = lenis;
       function raf(time: number) {
+        if (disposed) return;
         instance.raf(time);
         reqId = requestAnimationFrame(raf);
       }
       reqId = requestAnimationFrame(raf);
+    };
+
+    const onWheel = () => void startLenis();
+    if (!prefersReducedMotion && isFinePointer) {
+      window.addEventListener("wheel", onWheel, { once: true, passive: true });
+      startTimer = window.setTimeout(onWheel, 4500);
     }
 
     const scrollToElement = (el: Element, immediate = false) => {
-      scrollElementIntoView(el as HTMLElement, lenis, immediate || prefersReducedMotion);
+      void scrollElementIntoView(el as HTMLElement, lenis, immediate || prefersReducedMotion);
     };
 
     // Support query param for programmatic QA scroll testing
     const searchParams = new URLSearchParams(window.location.search);
     const scrollY = searchParams.get("scrollY");
-    if (scrollY && lenis) {
+    if (scrollY) {
+      const targetY = parseInt(scrollY, 10);
       setTimeout(() => {
-        lenis?.scrollTo(parseInt(scrollY, 10), { immediate: true });
+        if (lenis) {
+          lenis.scrollTo(targetY, { immediate: true });
+        } else {
+          window.scrollTo({ top: targetY, behavior: "auto" });
+        }
       }, 150);
     }
 
@@ -139,6 +168,9 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     document.addEventListener("click", handleAnchorClick, true);
 
     return () => {
+      disposed = true;
+      if (startTimer !== null) window.clearTimeout(startTimer);
+      window.removeEventListener("wheel", onWheel);
       if (reqId !== null) cancelAnimationFrame(reqId);
       document.removeEventListener("click", handleAnchorClick, true);
       lenis?.destroy();

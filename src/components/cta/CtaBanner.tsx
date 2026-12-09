@@ -117,8 +117,11 @@ export default function CtaBanner({
         <div className="cta-bn__ceo">
           <div className="cta-bn__img">
             <img
-              src="/images/technologies/sunil-panchani-director.jpg"
+              src="/images/technologies/sunil-panchani-director.webp"
               loading="lazy"
+              decoding="async"
+              width={120}
+              height={120}
               alt="Sunil Panchani photo, Founder & Director of TechForbs"
               className="img_cover"
             />

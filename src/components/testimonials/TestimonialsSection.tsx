@@ -1,15 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { STACKED_TESTIMONIALS, type StackedTestimonial } from "@/data/siteData";
 import { useIsClient } from "@/hooks/useIsClient";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export interface TestimonialsSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -43,6 +38,7 @@ export default function TestimonialsSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const deckRef = useRef<HTMLDivElement | null>(null);
   const mounted = useIsClient();
+  const nearViewport = useNearViewport(sectionRef, "550px 0px");
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [hasTransitioned, setHasTransitioned] = useState(false);
@@ -67,56 +63,72 @@ export default function TestimonialsSection({
     setActiveIndex(index);
   };
 
-  // Auto-advance every 2.8s (pauses on hover, resets on manual change)
+  // Auto-advance every 2.8s only once section is near viewport (pauses on hover)
   useEffect(() => {
-    if (!mounted || isHovered) return;
+    if (!mounted || !nearViewport || isHovered) return;
     const interval = setInterval(() => {
       setHasTransitioned(true);
       setActiveIndex((prev) => (prev + 1) % total);
     }, 2800);
     return () => clearInterval(interval);
-  }, [mounted, isHovered, total, activeIndex]);
+  }, [mounted, nearViewport, isHovered, total, activeIndex]);
 
-  // Entrance animation for heading
+  // Entrance animation loaded lazily once section approaches viewport
   useEffect(() => {
-    if (!mounted || !sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".testimonials-heading",
-        { y: 25, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
+    if (!mounted || !nearViewport || !sectionRef.current) return;
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
 
-      gsap.fromTo(
-        ".testimonials-orbital-wrapper",
-        { y: 35, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.9,
-          delay: 0.12,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 75%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    }, sectionRef);
+    (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled || !sectionRef.current) return;
+      gsap.registerPlugin(ScrollTrigger);
 
-    return () => ctx.revert();
-  }, [mounted]);
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          ".testimonials-heading",
+          { y: 16 },
+          {
+            y: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".testimonials-orbital-wrapper",
+          { y: 20 },
+          {
+            y: 0,
+            duration: 0.7,
+            ease: "power2.out",
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
+            },
+          }
+        );
+      }, sectionRef);
+
+      revertFn = () => ctx.revert();
+    })();
+
+    return () => {
+      cancelled = true;
+      revertFn?.();
+    };
+  }, [mounted, nearViewport]);
 
   // Pointer / Touch Swipe Handlers
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -257,8 +269,11 @@ export default function TestimonialsSection({
                       <img
                         src={t.avatar}
                         alt={t.name}
+                        width={56}
+                        height={56}
                         className="testimonials-deck-avatar"
-                        loading="eager"
+                        loading="lazy"
+                        decoding="async"
                       />
                       <div className="testimonials-deck-author-meta">
                         <h3 className="testimonials-deck-name">{t.name}</h3>
@@ -271,8 +286,11 @@ export default function TestimonialsSection({
                       <img
                         src={t.logo}
                         alt={t.company}
+                        width={140}
+                        height={42}
                         className="testimonial-card__brand-logo"
-                        loading="eager"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
                   </div>

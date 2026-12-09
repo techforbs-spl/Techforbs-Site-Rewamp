@@ -1,18 +1,16 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Navigation } from "swiper/modules";
+import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, type PortfolioItem } from "@/data/siteData";
 import { cx, type SectionBaseProps } from "@/components/types";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import PortfolioCard from "./PortfolioCard";
-import { useIsClient } from "@/hooks/useIsClient";
 
-import "swiper/css";
-import "swiper/css/navigation";
+const PortfolioSectionSlider = dynamic(() => import("./PortfolioSectionSlider"), {
+  ssr: false,
+});
 
 export interface PortfolioSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -23,12 +21,7 @@ export interface PortfolioSectionProps extends SectionBaseProps {
 
 /**
  * "Portfolio" — hand-drawn circle around the heading plus an autoplaying
- * Swiper of case-study cards.
- *
- * Animation: the circle SVG draws itself over 1.2s (stroke-dashoffset) and the
- * cards rise from 40% with a 0.1s stagger, both triggered once when the section
- * reaches 80%/75% of the viewport. The carousel autoplays every 3.5s and pauses
- * on hover.
+ * Swiper of case-study cards loaded lazily once scrolled near the viewport.
  */
 export default function PortfolioSection({
   id = "portfolio-section",
@@ -39,82 +32,63 @@ export default function PortfolioSection({
   const swiperRef = useRef<SwiperType | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const circlePathRef = useRef<SVGPathElement>(null);
-  const mounted = useIsClient();
+  const nearViewport = useNearViewport(sectionRef, "550px 0px");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
+    if (!nearViewport || typeof window === "undefined") return;
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
 
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled || !sectionRef.current) return;
+      gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      const stageEl = sectionRef.current?.closest("#solutions-portfolio-stage") ?? undefined;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ctx = gsap.context(() => {
+        const stageEl = sectionRef.current?.closest("#solutions-portfolio-stage") ?? undefined;
 
-      // 1. Animate Cyan Oval stroke drawing around "pixel perfect"
-      const path = circlePathRef.current;
-      if (path) {
-        const length = path.getTotalLength ? path.getTotalLength() : 800;
-        if (prefersReducedMotion) {
-          gsap.set(path, { strokeDashoffset: 0 });
-        } else {
-          gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-
-          ScrollTrigger.create({
-            trigger: sectionRef.current,
-            pinnedContainer: stageEl,
-            start: "top 68%",
-            once: true,
-            onEnter: () => {
-              gsap.to(path, {
-                strokeDashoffset: 0,
-                duration: 1.0,
-                ease: "expo.out",
-              });
-            },
-          });
-        }
-      }
-
-      // 2. Animate portfolio cards slide up from bottom (Reference mainCore() choreography with fail-open safety)
-      const cards = sectionRef.current?.querySelectorAll(".case-item");
-      if (cards && cards.length) {
-        if (prefersReducedMotion) {
-          gsap.set(cards, { yPercent: 0, opacity: 1 });
-        } else {
-          // Check if already in viewport
-          const rect = sectionRef.current?.getBoundingClientRect();
-          if (rect && rect.top < window.innerHeight * 0.85) {
-            gsap.set(cards, { yPercent: 0, opacity: 1 });
+        const path = circlePathRef.current;
+        if (path) {
+          const length = path.getTotalLength ? path.getTotalLength() : 800;
+          if (prefersReducedMotion) {
+            gsap.set(path, { strokeDashoffset: 0 });
           } else {
-            gsap.fromTo(
-              cards,
-              { yPercent: 12, opacity: 0 },
-              {
-                yPercent: 0,
-                opacity: 1,
-                stagger: 0.1,
-                duration: 0.75,
-                ease: "power3.out",
-                scrollTrigger: {
-                  trigger: ".portfolio__bottom-container",
-                  pinnedContainer: stageEl,
-                  start: "top 78%",
-                  once: true,
-                },
-              }
-            );
+            gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
 
-            // Failsafe timer
-            setTimeout(() => {
-              gsap.to(cards, { yPercent: 0, opacity: 1, duration: 0.3 });
-            }, 2500);
+            ScrollTrigger.create({
+              trigger: sectionRef.current,
+              pinnedContainer: stageEl,
+              start: "top 68%",
+              once: true,
+              onEnter: () => {
+                gsap.to(path, {
+                  strokeDashoffset: 0,
+                  duration: 1.0,
+                  ease: "expo.out",
+                });
+              },
+            });
           }
         }
-      }
-    }, sectionRef);
 
-    return () => ctx.revert();
-  }, [mounted]);
+        const cards = sectionRef.current?.querySelectorAll(".case-item");
+        if (cards && cards.length) {
+          gsap.set(cards, { yPercent: 0, opacity: 1 });
+        }
+      }, sectionRef);
+
+      revertFn = () => ctx.revert();
+    })();
+
+    return () => {
+      cancelled = true;
+      revertFn?.();
+    };
+  }, [nearViewport]);
 
   return (
     <section
@@ -185,52 +159,18 @@ export default function PortfolioSection({
 
         {/* Portfolio Carousel - EXACT SEVEN BRANDS IN UNIFORM DIMENSIONS (Change 06 & Change 10) */}
         <div className="portfolio__bottom-container v2">
-          {mounted ? (
-            <div className="swiper portfolio-slider v2 w-dyn-list">
-              <Swiper
-                modules={[Autoplay, Navigation]}
-                onBeforeInit={(swiper) => {
-                  swiperRef.current = swiper;
-                  if (typeof window !== "undefined") {
-                    (window as unknown as { __portfolioSwiper?: SwiperType }).__portfolioSwiper =
-                      swiper;
-                  }
-                }}
-                onSwiper={(swiper) => {
-                  swiperRef.current = swiper;
-                  if (typeof window !== "undefined") {
-                    (window as unknown as { __portfolioSwiper?: SwiperType }).__portfolioSwiper =
-                      swiper;
-                  }
-                }}
-                loop={true}
-                speed={1000}
-                centeredSlides={true}
-                autoplay={{
-                  delay: 3500,
-                  disableOnInteraction: false,
-                  pauseOnMouseEnter: true,
-                }}
-                spaceBetween={16}
-                slidesPerView={1.25}
-                breakpoints={{
-                  480: { slidesPerView: 1.45, spaceBetween: 16 },
-                  992: { slidesPerView: 3, spaceBetween: 36 },
-                }}
-                className="swiper-wrapper w-dyn-items"
-              >
-                {items.map((item) => (
-                  <SwiperSlide key={item.id} className="swiper-slide w-dyn-item">
-                    <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            </div>
+          {nearViewport ? (
+            <PortfolioSectionSlider
+              items={items}
+              onSwiperReady={(swiper) => {
+                swiperRef.current = swiper;
+              }}
+            />
           ) : (
-            <div className="portfolio-slider">
-              <div className="case-item">
-                <p>Loading portfolio showcases...</p>
-              </div>
+            <div className="portfolio-slider v2 tf-preview-grid-3">
+              {items.slice(0, 3).map((item) => (
+                <PortfolioCard key={item.id} item={item} href={`/portfolio/${item.id}`} />
+              ))}
             </div>
           )}
         </div>

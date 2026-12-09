@@ -1,19 +1,18 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import {
-  Navbar,
-  HeroSection,
-  WhoWeBuildFor,
-  BrandLogos,
-  CustomersSection,
-  SolutionsSection,
-  PortfolioSection,
-  TestimonialsSection,
-  TeamSection,
-  FaqSection,
-  ContactSection,
-  Footer,
-  SmoothScroll,
-} from "@/components";
+import Navbar from "@/components/navigation/Navbar";
+import HeroSection from "@/components/hero/HeroSection";
+import WhoWeBuildFor from "@/components/who-we-build-for/WhoWeBuildFor";
+import BrandLogos from "@/components/brand-logos/BrandLogos";
+import CustomersSection from "@/components/customers/CustomersSection";
+import SolutionsSection from "@/components/solutions/SolutionsSection";
+import PortfolioSection from "@/components/portfolio/PortfolioSection";
+import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
+import TeamSection from "@/components/team/TeamSection";
+import FaqSection from "@/components/faq/FaqSection";
+import ContactSection from "@/components/contact/ContactSection";
+import Footer from "@/components/footer/Footer";
+import SmoothScroll from "@/components/smooth-scroll/SmoothScroll";
 import { buildPageMetadata, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -43,35 +42,53 @@ export default function HomePage() {
           <HeroSection />
 
           {/* 2. Who We Build For */}
-          <WhoWeBuildFor />
+          <Suspense>
+            <WhoWeBuildFor />
+          </Suspense>
 
           {/* 3. Brand Logos (Change 08) */}
-          <BrandLogos />
+          <Suspense>
+            <BrandLogos />
+          </Suspense>
 
           {/* 4. Our Customers (Change 09) */}
-          <CustomersSection />
+          <Suspense>
+            <CustomersSection />
+          </Suspense>
 
           {/* 5 & 6. Pinned What We Do + Portfolio Stage (no dead void between sections) */}
-          <div id="solutions-portfolio-stage">
-            <SolutionsSection />
-            <PortfolioSection />
-          </div>
+          <Suspense>
+            <div id="solutions-portfolio-stage">
+              <SolutionsSection />
+              <PortfolioSection />
+            </div>
+          </Suspense>
 
           {/* 7. Testimonials */}
-          <TestimonialsSection />
+          <Suspense>
+            <TestimonialsSection />
+          </Suspense>
 
           {/* 8. Our Team */}
-          <TeamSection />
+          <Suspense>
+            <TeamSection />
+          </Suspense>
 
           {/* 9. Frequently Asked Questions (FAQ) */}
-          <FaqSection />
+          <Suspense>
+            <FaqSection />
+          </Suspense>
 
           {/* 10. Contact Section */}
-          <ContactSection />
+          <Suspense>
+            <ContactSection />
+          </Suspense>
         </main>
 
         {/* Footer */}
-        <Footer />
+        <Suspense>
+          <Footer />
+        </Suspense>
       </div>
     </SmoothScroll>
   );

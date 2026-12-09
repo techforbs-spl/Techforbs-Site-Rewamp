@@ -131,18 +131,20 @@ export default function Navbar({ className }: NavbarProps = {}) {
             style={{ display: "flex", alignItems: "center" }}
           >
             <img
-              src="/images/brand/techforbs-logo-white.png"
+              src="/images/brand/techforbs-logo-white.webp"
               loading="eager"
+              fetchPriority="high"
               width={200}
-              height={30}
+              height={27}
               className="header__logo-image header__logo-image--desktop"
               alt="TechForbs"
             />
             <img
-              src="/images/brand/techforbs-emblem.png"
+              src="/images/brand/techforbs-emblem.webp"
               loading="eager"
+              fetchPriority="high"
               width={36}
-              height={28}
+              height={23}
               className="header__logo-image header__logo-image--mobile"
               alt="TechForbs"
             />
