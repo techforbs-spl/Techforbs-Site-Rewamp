@@ -10,7 +10,7 @@ import HireFaqAccordion from "./HireFaqAccordion";
 import HireMonumentEmblem from "./HireMonumentEmblem";
 import HireClientInteractions from "./HireClientInteractions";
 import PortalBgDecor from "../services/PortalBgDecor";
-import { StatIcon, renderStatValue } from "./StatMetricHelpers";
+import { StatMetricCard } from "./StatMetricHelpers";
 import type { HeroIconKind } from "@/data/servicePortalTypes";
 import type { HireDeveloperConfig } from "@/data/hireDevelopers";
 
@@ -290,13 +290,7 @@ export default function HireDeveloperPage({
                   }`}
                 >
                   {config.numbers.stats.map((stat) => (
-                    <div key={stat.label} className="benefits_item tf-hire-stat-card">
-                      <div className="tf-hire-stat-icon">
-                        <StatIcon label={stat.label} />
-                      </div>
-                      <div className="tf-hire-stat-val">{renderStatValue(stat.value)}</div>
-                      <div className="tf-hire-stat-label">{stat.label}</div>
-                    </div>
+                    <StatMetricCard key={stat.label} stat={stat} />
                   ))}
                 </div>
               </div>

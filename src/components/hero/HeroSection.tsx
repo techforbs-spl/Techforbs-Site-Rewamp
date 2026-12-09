@@ -10,12 +10,11 @@ const Hero3DCanvas = dynamic(() => import("./Hero3DCanvas"), { ssr: false });
 function HeroShopifyPoster() {
   return (
     <div
-      className="hero__3d-wrapper"
+      className="hero__3d-wrapper hero-poster-float"
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
-        minHeight: "360px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -146,11 +145,10 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     };
   }, [wordCount, rotateInterval]);
 
-  // Mount Three.js 3D hero canvas only after initial paint & user activity on desktop
+  // Mount Three.js 3D hero canvas smoothly after initial first-paint on both mobile & desktop
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.innerWidth < 768) return;
 
     let done = false;
     const activate = () => {
@@ -159,15 +157,22 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       setEnable3D(true);
     };
 
+    const isMobile = window.innerWidth < 768;
     const onInteract = () => activate();
+    window.addEventListener("pointerdown", onInteract, { once: true, passive: true });
+    window.addEventListener("touchstart", onInteract, { once: true, passive: true });
     window.addEventListener("pointermove", onInteract, { once: true, passive: true });
     window.addEventListener("scroll", onInteract, { once: true, passive: true });
-    const timer = window.setTimeout(activate, 3800);
+    window.addEventListener("wheel", onInteract, { once: true, passive: true });
+    const timer = window.setTimeout(activate, isMobile ? 7600 : 3800);
 
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("touchstart", onInteract);
       window.removeEventListener("pointermove", onInteract);
       window.removeEventListener("scroll", onInteract);
+      window.removeEventListener("wheel", onInteract);
     };
   }, []);
 

@@ -59,3 +59,77 @@ export function renderStatValue(raw: string) {
     </>
   );
 }
+
+const STAT_DETAILS: Array<{ match: string[]; tag: string; detail: string }> = [
+  {
+    match: ["year", "experience"],
+    tag: "Since 2012",
+    detail: "Proven full-stack delivery across enterprise web and commerce builds.",
+  },
+  {
+    match: ["client", "customer", "compan"],
+    tag: "Global Partners",
+    detail: "Long-term digital growth partnerships spanning North America, EU & APAC.",
+  },
+  {
+    match: ["project", "deliver"],
+    tag: "Shipped Live",
+    detail: "Custom headless stores, SaaS platforms, and bespoke integrations launched.",
+  },
+  {
+    match: ["retention", "rate"],
+    tag: "Repeat Trust",
+    detail: "Consistent multi-year retention backed by agile SLAs and clean code.",
+  },
+  {
+    match: ["countr", "global"],
+    tag: "Worldwide Reach",
+    detail: "Seamless cross-timezone engineering collaboration around the clock.",
+  },
+];
+
+export function getStatDetail(label: string) {
+  const key = label.toLowerCase();
+  const found = STAT_DETAILS.find((entry) => entry.match.some((m) => key.includes(m)));
+  return (
+    found ?? {
+      tag: "Verified Metric",
+      detail: "Measured production benchmark across TechForbs engineering teams.",
+    }
+  );
+}
+
+/**
+ * Balanced Left-Right filled metric card (eliminates empty right space on Desktop,
+ * Laptop, Tablet, and Mobile) while keeping `.tf-hire-stat-val` cleanly numeric for GSAP.
+ */
+export function StatMetricCard({
+  stat,
+}: {
+  stat: { value: string; label: string; detail?: string; tag?: string };
+}) {
+  const fallback = getStatDetail(stat.label);
+  const tag = stat.tag ?? fallback.tag;
+  const detail = stat.detail ?? fallback.detail;
+
+  return (
+    <div className="benefits_item tf-hire-stat-card">
+      <div className="tf-hire-stat-left">
+        <div className="tf-hire-stat-icon">
+          <StatIcon label={stat.label} />
+        </div>
+        <div className="tf-hire-stat-left-copy">
+          <div className="tf-hire-stat-val">{renderStatValue(stat.value)}</div>
+          <div className="tf-hire-stat-label">{stat.label}</div>
+        </div>
+      </div>
+
+      <div className="tf-hire-stat-divider" aria-hidden="true" />
+
+      <div className="tf-hire-stat-right">
+        <span className="tf-hire-stat-badge">{tag}</span>
+        <p className="tf-hire-stat-detail">{detail}</p>
+      </div>
+    </div>
+  );
+}

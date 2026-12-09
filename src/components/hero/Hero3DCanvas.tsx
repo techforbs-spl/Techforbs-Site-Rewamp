@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import Image from "next/image";
-import gsap from "gsap";
 
 // Embedded authentic Shopify SVG definition for 100% offline & deployment reliability
 const EMBEDDED_SHOPIFY_SVG = `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -65,7 +64,7 @@ export default function Hero3DCanvas() {
 
     let { width, height } = getWrapDimensions();
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = window.innerWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setSize(width, height);
     renderer.setPixelRatio(dpr);
 
@@ -73,13 +72,13 @@ export default function Hero3DCanvas() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 1000);
 
-    // Framing settings: Center the Shopify 3D model right inside the reserved center column
+    // Framing settings: Center the Shopify 3D model cleanly on both desktop and mobile viewports
     function getResponsiveSettings() {
       const w = typeof window !== "undefined" ? window.innerWidth : 1440;
       if (w <= 479) {
-        return { cameraZ: 132, cameraY: -2.0, logoY: -4.0, scale: 0.38 * 1.18 };
+        return { cameraZ: 112, cameraY: -0.5, logoY: 0, scale: 0.46 };
       } else if (w <= 767) {
-        return { cameraZ: 122, cameraY: -2.0, logoY: -4.0, scale: 0.44 * 1.18 };
+        return { cameraZ: 114, cameraY: -1.0, logoY: -1.0, scale: 0.48 };
       } else if (w <= 991) {
         return { cameraZ: 114, cameraY: -2.0, logoY: -3.0, scale: 0.50 * 1.18 };
       } else {
@@ -155,10 +154,12 @@ export default function Hero3DCanvas() {
           matSide = new THREE.MeshLambertMaterial({ color: 0x7CA836 });
         }
 
+        const isMobGeo = window.innerWidth < 768;
         const geom = new THREE.ExtrudeGeometry(shape, {
           depth: extrudeDepth,
           bevelEnabled: true,
-          bevelSegments: 4,
+          bevelSegments: isMobGeo ? 2 : 4,
+          curveSegments: isMobGeo ? 6 : 12,
           steps: 1,
           bevelSize,
           bevelThickness,
@@ -218,42 +219,40 @@ export default function Hero3DCanvas() {
       });
 
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(window.innerWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     }
 
     window.addEventListener("resize", onResize);
 
-    // Entrance Animation State (3D Shopify model smoothly blooms, spins, and floats into place)
+    // Entrance Animation State (immediately visible 3D Shopify model smoothly blooms & rotates via native RAF ease)
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const entranceStart = performance.now();
+    const entranceDurationMs = 950;
     const entranceState = {
-      scale: prefersReducedMotion ? 1 : 0,
-      spinOffset: prefersReducedMotion ? 0 : -Math.PI * 1.5,
-      yOffset: prefersReducedMotion ? 0 : -22,
+      scale: prefersReducedMotion ? 1 : 0.78,
+      spinOffset: prefersReducedMotion ? 0 : -Math.PI * 0.85,
+      yOffset: prefersReducedMotion ? 0 : -6,
     };
-
-    // Synchronized bloom starting at 0.45s as the hero architectural stage expands
-    const entranceTween = prefersReducedMotion
-      ? null
-      : gsap.to(entranceState, {
-          scale: 1,
-          spinOffset: 0,
-          yOffset: 0,
-          duration: 1.5,
-          delay: 0.45,
-          ease: "power3.out",
-        });
 
     // Continuous Autonomous Floating & Subtle Bobbing Animation
     let animId: number;
-    let lastTime = performance.now();
+    let lastTime = entranceStart;
 
     function animate(now: number) {
       animId = requestAnimationFrame(animate);
       const delta = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
+
+      if (!prefersReducedMotion) {
+        const progress = Math.min(1, (now - entranceStart) / entranceDurationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        entranceState.scale = 0.78 + (1 - 0.78) * eased;
+        entranceState.spinOffset = -Math.PI * 0.85 * (1 - eased);
+        entranceState.yOffset = -6 * (1 - eased);
+      }
 
       // 1. Continuous smooth rotation around Y axis + entrance spin offset
       currentRotationY += 0.45 * delta;
@@ -281,7 +280,6 @@ export default function Hero3DCanvas() {
 
     // Cleanup
     return () => {
-      if (entranceTween) entranceTween.kill();
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", onResize);
 
@@ -306,7 +304,6 @@ export default function Hero3DCanvas() {
         style={{
           width: "100%",
           height: "100%",
-          minHeight: "360px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -334,7 +331,6 @@ export default function Hero3DCanvas() {
         position: "relative",
         width: "100%",
         height: "100%",
-        minHeight: "360px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

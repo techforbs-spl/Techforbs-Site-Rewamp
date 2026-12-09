@@ -183,7 +183,7 @@ body {
   .section--hero .hero__content-top {
     min-height: 100svh !important;
     padding-top: 4.75rem !important;
-    padding-bottom: 22vh !important;
+    padding-bottom: 18vh !important;
     justify-content: center !important;
   }
 
@@ -250,8 +250,8 @@ body {
   }
 
   .hero-3d-stage-container {
-    max-width: 280px !important;
-    height: clamp(185px, 26vh, 240px) !important;
+    max-width: 300px !important;
+    height: clamp(210px, 28vh, 260px) !important;
     margin: 0 auto !important;
   }
 
@@ -267,7 +267,7 @@ body {
 @media (max-width: 480px) {
   .section--hero .hero__content-top {
     padding-top: 4.5rem !important;
-    padding-bottom: 24vh !important;
+    padding-bottom: 19vh !important;
   }
 
   .hero-word-text {
@@ -275,12 +275,35 @@ body {
   }
 
   .hero-3d-stage-container {
-    max-width: 240px !important;
-    height: clamp(170px, 24vh, 215px) !important;
+    max-width: 270px !important;
+    height: clamp(200px, 27vh, 245px) !important;
   }
 
   .hero__content-top-bg {
     object-position: 78% center !important;
+  }
+}
+
+@keyframes tfHeroPosterFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-9px) scale(1.025);
+  }
+}
+
+.hero-poster-float {
+  animation: tfHeroPosterFloat 3.6s ease-in-out infinite;
+}
+
+@media (max-width: 991px) {
+  .build-for__card {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease !important;
+    transform: translateY(16px) scale(0.985);
+  }
+  .build-for__card.is-mob-revealed {
+    transform: translateY(0) scale(1);
   }
 }
 

@@ -44,6 +44,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
 
   const sectionRef = useRef<HTMLElement>(null);
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
+  const [mobileRevealed, setMobileRevealed] = useState<Record<number, boolean>>({ 0: true });
   const nearViewport = useNearViewport(sectionRef, "200px 0px");
 
   const audienceStates = cards.map((card, idx) => ({
@@ -59,11 +60,11 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
     const slotEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card-slot");
     if (!slotEls || !slotEls.length) return;
 
-    // Mobile/Tablet (< 992px): use zero-cost IntersectionObserver instead of loading GSAP
+    // Mobile/Tablet (< 992px): use zero-cost IntersectionObserver for kinetic heading & smooth scroll reveal
     if (window.innerWidth < 992 && typeof IntersectionObserver !== "undefined") {
       const observers: IntersectionObserver[] = [];
       slotEls.forEach((slot, idx) => {
-        const io = new IntersectionObserver(
+        const ioFocus = new IntersectionObserver(
           (entries) => {
             if (entries.some((e) => e.isIntersecting)) {
               setActiveAudienceIndex(idx);
@@ -71,8 +72,18 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
           },
           { rootMargin: "-40% 0px -40% 0px", threshold: 0.01 }
         );
-        io.observe(slot);
-        observers.push(io);
+        const ioReveal = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              setMobileRevealed((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+              ioReveal.disconnect();
+            }
+          },
+          { rootMargin: "0px 0px -10% 0px", threshold: 0.05 }
+        );
+        ioFocus.observe(slot);
+        ioReveal.observe(slot);
+        observers.push(ioFocus, ioReveal);
       });
       return () => observers.forEach((io) => io.disconnect());
     }
@@ -251,7 +262,11 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                 style={{ "--card-index": idx, zIndex: idx + 1 } as React.CSSProperties}
               >
                 <div
-                  className={cx("build-for__card", activeAudienceIndex === idx && "is-active-docked")}
+                  className={cx(
+                    "build-for__card",
+                    activeAudienceIndex === idx && "is-active-docked",
+                    mobileRevealed[idx] && "is-mob-revealed"
+                  )}
                 >
                   <div className="build-for__card-head">
                     <div className="build-for__card-head-left">

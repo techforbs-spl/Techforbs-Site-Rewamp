@@ -50,38 +50,48 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
   const [rawActiveIndex, setActiveIndex] = useState(0);
   const [hasTransitioned, setHasTransitioned] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const pointerStartX = useRef<number | null>(null);
-  const pointerStartTime = useRef<number | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [slideDir, setSlideDir] = useState<"next" | "prev" | null>(null);
+  const gestureStartX = useRef<number | null>(null);
+  const gestureStartY = useRef<number | null>(null);
+  const lastGestureX = useRef<number | null>(null);
+  const gestureAxisLocked = useRef<"x" | "y" | null>(null);
+  const didSwipeRef = useRef(false);
 
   const total = testimonials.length;
   const activeIndex = total > 0 ? Math.min(rawActiveIndex, total - 1) : 0;
 
   const nextSlide = useCallback(() => {
     if (total <= 0) return;
+    setSlideDir("next");
     setHasTransitioned(true);
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
   const prevSlide = useCallback(() => {
     if (total <= 0) return;
+    setSlideDir("prev");
     setHasTransitioned(true);
     setActiveIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
   const goToSlide = (index: number) => {
+    setSlideDir(index >= activeIndex ? "next" : "prev");
     setHasTransitioned(true);
     setActiveIndex(index);
   };
 
-  // Auto-advance every 2.8s only once section is near viewport (pauses on hover)
+  // Auto-advance every 2.8s only once section is near viewport (pauses while hovered or swiping)
   useEffect(() => {
-    if (!mounted || !nearViewport || isHovered || total <= 1) return;
+    if (!mounted || !nearViewport || isHovered || isDragging || total <= 1) return;
     const interval = setInterval(() => {
+      setSlideDir("next");
       setHasTransitioned(true);
       setActiveIndex((prev) => (prev + 1) % total);
     }, 2800);
     return () => clearInterval(interval);
-  }, [mounted, nearViewport, isHovered, total, activeIndex]);
+  }, [mounted, nearViewport, isHovered, isDragging, total, activeIndex]);
 
   // Entrance animation loaded lazily once section approaches viewport
   useEffect(() => {
@@ -140,26 +150,89 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
     };
   }, [mounted, nearViewport]);
 
-  // Pointer / Touch Swipe Handlers
-  const handlePointerDown = (e: React.PointerEvent) => {
-    pointerStartX.current = e.clientX;
-    pointerStartTime.current = Date.now();
+  // Shared Horizontal Swipe / Drag Engine (Touch + Mouse/Pen)
+  const beginGesture = (x: number, y: number) => {
+    gestureStartX.current = x;
+    gestureStartY.current = y;
+    lastGestureX.current = x;
+    gestureAxisLocked.current = null;
+    didSwipeRef.current = false;
+    setIsDragging(true);
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (pointerStartX.current === null) return;
-    const deltaX = e.clientX - pointerStartX.current;
+  const moveGesture = (x: number, y: number) => {
+    if (gestureStartX.current === null || gestureStartY.current === null) return;
+    lastGestureX.current = x;
+    const dx = x - gestureStartX.current;
+    const dy = y - gestureStartY.current;
 
-    if (Math.abs(deltaX) > 40) {
-      if (deltaX < 0) {
-        nextSlide();
-      } else {
-        prevSlide();
+    if (!gestureAxisLocked.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      gestureAxisLocked.current = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+    }
+
+    if (gestureAxisLocked.current === "x") {
+      if (Math.abs(dx) > 6) didSwipeRef.current = true;
+      const clamped = Math.max(-135, Math.min(135, dx));
+      setDragOffset(clamped);
+    }
+  };
+
+  const endGesture = (finalX?: number) => {
+    if (gestureStartX.current !== null) {
+      const resolvedEnd =
+        typeof finalX === "number"
+          ? finalX
+          : lastGestureX.current ?? gestureStartX.current;
+      const dx = resolvedEnd - gestureStartX.current;
+
+      if (gestureAxisLocked.current !== "y" && Math.abs(dx) >= 34) {
+        didSwipeRef.current = true;
+        if (dx < 0) {
+          nextSlide();
+        } else {
+          prevSlide();
+        }
       }
     }
 
-    pointerStartX.current = null;
-    pointerStartTime.current = null;
+    gestureStartX.current = null;
+    gestureStartY.current = null;
+    lastGestureX.current = null;
+    gestureAxisLocked.current = null;
+    setDragOffset(0);
+    setIsDragging(false);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    beginGesture(e.clientX, e.clientY);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    moveGesture(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    endGesture(e.clientX);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    beginGesture(t.clientX, t.clientY);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    moveGesture(t.clientX, t.clientY);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const t = e.changedTouches[0];
+    endGesture(t ? t.clientX : undefined);
   };
 
   if (!hasExplicit && (!cmsTesti.visible || total === 0)) {
@@ -167,6 +240,10 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
   }
 
   const handleCardClick = (offset: number) => {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
     if (offset === 1) {
       nextSlide();
     } else if (offset === total - 1) {
@@ -233,9 +310,18 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
             ref={deckRef}
             className="testimonials-orbital-stage"
             onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
+            onMouseLeave={() => {
+              setIsHovered(false);
+              if (isDragging) endGesture();
+            }}
             onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={() => endGesture()}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={() => endGesture()}
             role="region"
             aria-label="Client Testimonials Circular Orbit"
             tabIndex={0}
@@ -273,7 +359,20 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
               return (
                 <article
                   key={t.id}
-                  className={cx("testimonials-deck-card", slotClass)}
+                  className={cx(
+                    "testimonials-deck-card",
+                    slotClass,
+                    offset === 0 && slideDir === "next" && "is-slide-next",
+                    offset === 0 && slideDir === "prev" && "is-slide-prev"
+                  )}
+                  style={
+                    offset === 0 && isDragging && dragOffset !== 0
+                      ? ({
+                          "--testi-drag-x": `${dragOffset}px`,
+                          transition: "none",
+                        } as React.CSSProperties)
+                      : undefined
+                  }
                   aria-hidden={isAriaHidden}
                   onClick={() => handleCardClick(offset)}
                 >
@@ -356,29 +455,55 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
         </div>
       )}
 
-      {/* ZONE 3: Bottom Pagination Pill / Dot Bar */}
+      {/* ZONE 3: Bottom Pagination Pill / Dot Bar + Mobile Swipe Arrows */}
       {mounted && (
         <div
-          className="testimonials-deck-pagination"
-          role="tablist"
-          aria-label="Testimonial Navigation"
+          className="testimonials-deck-controls"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
-          {testimonials.map((t, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={`Go to slide ${idx + 1}: ${t.name}`}
-                className={cx("testimonials-deck-dot", isActive && "is-active")}
-                onClick={() => goToSlide(idx)}
-              />
-            );
-          })}
+          <button
+            type="button"
+            className="testimonials-mobile-arrow"
+            onClick={prevSlide}
+            aria-label="Previous testimonial"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+
+          <div
+            className="testimonials-deck-pagination"
+            role="tablist"
+            aria-label="Testimonial Navigation"
+          >
+            {testimonials.map((t, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Go to slide ${idx + 1}: ${t.name}`}
+                  className={cx("testimonials-deck-dot", isActive && "is-active")}
+                  onClick={() => goToSlide(idx)}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className="testimonials-mobile-arrow"
+            onClick={nextSlide}
+            aria-label="Next testimonial"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
         </div>
       )}
     </section>

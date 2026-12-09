@@ -10,7 +10,7 @@ import SmoothScroll from "../smooth-scroll/SmoothScroll";
 import HireFaqAccordion from "../hire/HireFaqAccordion";
 import AboutClientInteractions from "./AboutClientInteractions";
 import PortalBgDecor from "../services/PortalBgDecor";
-import { StatIcon, renderStatValue } from "../hire/StatMetricHelpers";
+import { StatMetricCard } from "../hire/StatMetricHelpers";
 import {
   ABOUT_HERO,
   ABOUT_PHILOSOPHY,
@@ -170,13 +170,7 @@ export default function AboutPageView() {
                 {/* TechForbs Experience & Numbers Strip */}
                 <div className="tf-hire-stats-grid is-four" style={{ marginTop: "2.25rem" }}>
                   {ABOUT_STATS.map((stat) => (
-                    <div key={stat.label} className="benefits_item tf-hire-stat-card">
-                      <div className="tf-hire-stat-icon">
-                        <StatIcon label={stat.label} />
-                      </div>
-                      <div className="tf-hire-stat-val">{renderStatValue(stat.value)}</div>
-                      <div className="tf-hire-stat-label">{stat.label}</div>
-                    </div>
+                    <StatMetricCard key={stat.label} stat={stat} />
                   ))}
                 </div>
               </div>
