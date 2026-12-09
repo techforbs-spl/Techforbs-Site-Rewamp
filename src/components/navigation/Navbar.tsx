@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cx } from "@/components/types";
 import { navigateToSection } from "@/components/smooth-scroll/SmoothScroll";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
@@ -147,8 +147,13 @@ function DropdownArrow() {
  */
 export default function Navbar({ className }: NavbarProps = {}) {
   const router = useRouter();
+  const pathname = usePathname();
   const { cms } = useSiteCms();
   const navCfg = cms.navbar;
+  const resolveSectionHref = (href: string) =>
+    href.startsWith("#") && (pathname === "/privacy" || pathname === "/terms")
+      ? `/${href}`
+      : href;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -251,8 +256,9 @@ export default function Navbar({ className }: NavbarProps = {}) {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (href.startsWith("#")) {
-      navigateToSection(e, href, router.push, closeAll);
+    const resolved = resolveSectionHref(href);
+    if (resolved.startsWith("#") || resolved.startsWith("/#")) {
+      navigateToSection(e, resolved, router.push, closeAll);
       return;
     }
     closeAll();
@@ -263,11 +269,12 @@ export default function Navbar({ className }: NavbarProps = {}) {
     classNameValue: string,
     children: React.ReactNode
   ) => {
-    if (/^https?:\/\//i.test(sub.href)) {
+    const subHref = resolveSectionHref(sub.href);
+    if (/^https?:\/\//i.test(subHref)) {
       return (
         <a
           key={sub.id}
-          href={sub.href}
+          href={subHref}
           target="_blank"
           rel="noopener noreferrer"
           onClick={closeAll}
@@ -277,12 +284,12 @@ export default function Navbar({ className }: NavbarProps = {}) {
         </a>
       );
     }
-    if (sub.href.startsWith("#")) {
+    if (subHref.startsWith("#") || subHref.startsWith("/#")) {
       return (
         <a
           key={sub.id}
-          href={sub.href}
-          onClick={(e) => handleDynamicNavClick(e, sub.href)}
+          href={subHref}
+          onClick={(e) => handleDynamicNavClick(e, subHref)}
           className={classNameValue}
         >
           {children}
@@ -290,7 +297,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
       );
     }
     return (
-      <Link key={sub.id} href={sub.href} onClick={closeAll} className={classNameValue}>
+      <Link key={sub.id} href={subHref} onClick={closeAll} className={classNameValue}>
         {children}
       </Link>
     );
@@ -298,7 +305,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
 
   const renderTopItem = (item: CmsNavItem) => {
     if (item.type === "link") {
-      const targetHref = item.href || "/";
+      const targetHref = resolveSectionHref(item.href || "/");
       const isExternal = /^https?:\/\//i.test(targetHref);
       return (
         <li key={item.id} className="header__nav-item">
@@ -312,7 +319,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
             >
               {item.label}
             </a>
-          ) : targetHref.startsWith("#") ? (
+          ) : targetHref.startsWith("#") || targetHref.startsWith("/#") ? (
             <a
               href={targetHref}
               onClick={(e) => handleDynamicNavClick(e, targetHref)}
@@ -399,7 +406,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
                       <div className="tf-services-mega-sub">{featured.sub}</div>
                     </div>
                     <a
-                      href={featured.ctaHref}
+                      href={resolveSectionHref(featured.ctaHref)}
                       onClick={(e) => handleDynamicNavClick(e, featured.ctaHref)}
                       className="tf-services-mega-cta"
                     >
@@ -533,29 +540,32 @@ export default function Navbar({ className }: NavbarProps = {}) {
               </ul>
             </nav>
 
-            {navCfg.cta.visible && (
-              <div className="header__cta">
-                <div className="button-wrapper">
-                  {navCfg.cta.href.startsWith("#") ? (
-                    <a
-                      href={navCfg.cta.href}
-                      onClick={(e) => handleDynamicNavClick(e, navCfg.cta.href)}
-                      className="button button_smaller w-inline-block"
-                    >
-                      <div>{navCfg.cta.label}</div>
-                    </a>
-                  ) : (
-                    <Link
-                      href={navCfg.cta.href}
-                      onClick={closeAll}
-                      className="button button_smaller w-inline-block"
-                    >
-                      <div>{navCfg.cta.label}</div>
-                    </Link>
-                  )}
+            {navCfg.cta.visible && (() => {
+              const navCtaHref = resolveSectionHref(navCfg.cta.href || "#contact-section");
+              return (
+                <div className="header__cta">
+                  <div className="button-wrapper">
+                    {navCtaHref.startsWith("#") || navCtaHref.startsWith("/#") ? (
+                      <a
+                        href={navCtaHref}
+                        onClick={(e) => handleDynamicNavClick(e, navCtaHref)}
+                        className="button button_smaller w-inline-block"
+                      >
+                        <div>{navCfg.cta.label}</div>
+                      </a>
+                    ) : (
+                      <Link
+                        href={navCtaHref}
+                        onClick={closeAll}
+                        className="button button_smaller w-inline-block"
+                      >
+                        <div>{navCfg.cta.label}</div>
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Mobile Menu Trigger */}

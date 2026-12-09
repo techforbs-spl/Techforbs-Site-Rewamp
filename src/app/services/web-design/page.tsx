@@ -53,6 +53,7 @@ export default function WebDesignPage() {
                 src="/images/services/ui-ux-design/hero-decor.svg"
                 loading="lazy"
                 alt=""
+                aria-hidden="true"
                 className="service-hero-inner-decor"
               />
               <div className="service-hero__content width-42">

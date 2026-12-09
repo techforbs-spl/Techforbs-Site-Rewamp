@@ -964,12 +964,12 @@ export const TECHNOLOGIES_PAGES_DATA: Record<string, TechnologyPageConfig> = {
         },
         {
           "name": "Stripe",
-          "icon": "/images/technologies/694546ecd48fb9224ffcc5c1_stripe-4%201.svg",
+          "icon": "/images/technologies/694546ecd48fb9224ffcc5c1_stripe-4-1.svg",
           "alt": "Stripe payments logo"
         },
         {
           "name": "PayPal",
-          "icon": "/images/technologies/66963df7187de58daec1dfa8_paypal-svgrepo-com%201.svg",
+          "icon": "/images/technologies/66963df7187de58daec1dfa8_paypal-svgrepo-com-1.svg",
           "alt": "PayPal logo"
         },
         {
@@ -990,7 +990,7 @@ export const TECHNOLOGIES_PAGES_DATA: Record<string, TechnologyPageConfig> = {
         },
         {
           "name": "jQuery",
-          "icon": "/images/technologies/66963d3d711c07e2e9db4a2d_Frame%201171276593.svg",
+          "icon": "/images/technologies/66963d3d711c07e2e9db4a2d_frame-1171276593.svg",
           "alt": "jQuery logo"
         }
       ]

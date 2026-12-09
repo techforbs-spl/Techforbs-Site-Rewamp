@@ -1,9 +1,37 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import type { BrandLogo } from "@/data/siteData";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+
+function BrandLogoOverlayLink({ logo }: { logo: BrandLogo }) {
+  const link = logo.link?.trim();
+  if (!link || link === "#") return null;
+
+  if (link.startsWith("/")) {
+    return (
+      <Link
+        title={logo.alt}
+        aria-label={logo.alt}
+        href={link}
+        className="awards-grid__link w-inline-block"
+      />
+    );
+  }
+
+  return (
+    <a
+      title={logo.alt}
+      aria-label={logo.alt}
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="awards-grid__link w-inline-block"
+    />
+  );
+}
 
 export interface BrandLogosProps extends SectionBaseProps {
   /** Logo grid contents. Defaults to CMS / 10 home-page brands. */
@@ -61,13 +89,7 @@ export default function BrandLogos({
                       objectFit: "contain",
                     }}
                   />
-                  <a
-                    title={logo.alt}
-                    href={logo.link || "#"}
-                    target={logo.link && logo.link !== "#" ? "_blank" : undefined}
-                    rel={logo.link && logo.link !== "#" ? "noopener noreferrer" : undefined}
-                    className="awards-grid__link w-inline-block"
-                  />
+                  <BrandLogoOverlayLink logo={logo} />
                 </div>
               ))}
             </div>
@@ -90,13 +112,7 @@ export default function BrandLogos({
                         alt={logo.alt}
                         className="awards-grid__image awards-marquee-img"
                       />
-                      <a
-                        title={logo.alt}
-                        href={logo.link || "#"}
-                        target={logo.link && logo.link !== "#" ? "_blank" : undefined}
-                        rel={logo.link && logo.link !== "#" ? "noopener noreferrer" : undefined}
-                        className="awards-grid__link w-inline-block"
-                      />
+                      <BrandLogoOverlayLink logo={logo} />
                     </div>
                   ))}
                 </div>
@@ -119,13 +135,7 @@ export default function BrandLogos({
                           alt={logo.alt}
                           className="awards-grid__image awards-marquee-img"
                         />
-                        <a
-                          title={logo.alt}
-                          href={logo.link || "#"}
-                          target={logo.link && logo.link !== "#" ? "_blank" : undefined}
-                          rel={logo.link && logo.link !== "#" ? "noopener noreferrer" : undefined}
-                          className="awards-grid__link w-inline-block"
-                        />
+                        <BrandLogoOverlayLink logo={logo} />
                       </div>
                     ))}
                   </div>

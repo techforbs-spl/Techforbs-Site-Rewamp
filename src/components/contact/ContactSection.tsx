@@ -388,7 +388,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-in.svg"
                       loading="lazy"
-                      alt="India"
+                      alt="India office location icon"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text">
@@ -401,7 +401,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-global.svg"
                       loading="lazy"
-                      alt="Direct"
+                      alt="Global direct contact icon"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text">
@@ -525,7 +525,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-in.svg"
                       loading="lazy"
-                      alt="India"
+                      alt="India office location icon"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text text-uppercase body-smaller weight-600">
@@ -538,7 +538,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-global.svg"
                       loading="lazy"
-                      alt="Direct"
+                      alt="Global direct contact icon"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text text-uppercase body-smaller weight-600">

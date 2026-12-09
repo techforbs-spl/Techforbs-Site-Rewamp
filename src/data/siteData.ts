@@ -138,7 +138,7 @@ export const BRAND_LOGOS: BrandLogo[] = [
   {
     name: "GIMA",
     src: "/images/clients/gima.webp",
-    alt: "GIMA",
+    alt: "GIMA Academy",
     width: 270,
     height: 61,
     maxHeight: "68px",
@@ -818,12 +818,12 @@ export interface TechEcosystemItem {
 export const AI_AUTOMATION_ECOSYSTEM: TechEcosystemItem[] = [
   {
     name: "Make",
-    icon: "/images/services/ai-automation/69522e11748d65f95259bf76_make-color 1.svg",
+    icon: "/images/services/ai-automation/69522e11748d65f95259bf76_make-color-1.svg",
     alt: "Make (Integromat) automation platform logo",
   },
   {
     name: "n8n",
-    icon: "/images/services/ai-automation/69522e119ada4a224d43f995_n8n-color 1.svg",
+    icon: "/images/services/ai-automation/69522e119ada4a224d43f995_n8n-color-1.svg",
     alt: "n8n workflow automation logo",
   },
   {
@@ -1137,7 +1137,7 @@ export const UI_UX_DESIGN_ECOSYSTEM: TechEcosystemItem[] = [
   },
   {
     name: "UI Prototyping",
-    icon: "/images/services/ui-ux-design/6659bef72b57b9fdd05d90a4_Property 1=hover.webp",
+    icon: "/images/services/ui-ux-design/6659bef72b57b9fdd05d90a4_property-hover.webp",
     alt: "UI Prototyping logo",
   },
   {
@@ -1180,7 +1180,7 @@ export const DEDICATED_TEAM_ECOSYSTEM: TechEcosystemItem[] = [
   },
   {
     name: "Automation / n8n",
-    icon: "/images/services/ai-automation/69522e119ada4a224d43f995_n8n-color 1.svg",
+    icon: "/images/services/ai-automation/69522e119ada4a224d43f995_n8n-color-1.svg",
     alt: "Automation squad logo",
   },
   {

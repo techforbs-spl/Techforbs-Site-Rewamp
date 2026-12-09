@@ -311,7 +311,7 @@ export default function WordPressServicesPage() {
                   <div className="service_logo">
                     <img
                       src="/images/technologies/666afa6eb6685d452d4d6e53_wp-36-without-filters.svg"
-                      alt="WordPress"
+                      alt="WordPress logo"
                     />
                     <span className="tf-portal-hero-kicker">WORDPRESS EXPERTS</span>
                   </div>
@@ -471,6 +471,7 @@ export default function WordPressServicesPage() {
                           <img
                             src="/images/technologies/666afa6eb6685d452d4d6e53_wp-36-without-filters.svg"
                             alt=""
+                            aria-hidden="true"
                             style={{ width: "0.85rem", height: "0.85rem", margin: 0, borderRadius: 0 }}
                           />
                         </div>

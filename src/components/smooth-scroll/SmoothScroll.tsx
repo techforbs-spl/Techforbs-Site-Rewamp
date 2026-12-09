@@ -45,9 +45,10 @@ export function navigateToSection(
   afterAction?: () => void
 ) {
   afterAction?.();
-  if (!hashHref.startsWith("#")) return;
+  const normalizedHash = hashHref.startsWith("/#") ? hashHref.slice(1) : hashHref;
+  if (!normalizedHash.startsWith("#")) return;
   e.preventDefault();
-  const targetId = hashHref.slice(1);
+  const targetId = normalizedHash.slice(1);
   const el = document.getElementById(targetId);
   if (el) {
     const lenis = (window as unknown as { lenis?: LenisInstance }).lenis ?? null;

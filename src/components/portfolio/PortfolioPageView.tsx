@@ -457,7 +457,7 @@ export default function PortfolioPageView({
                     <img
                       src={heroWindows.left}
                       loading="eager"
-                      alt=""
+                      alt="ALLMAX Nutrition Shopify storefront showcase"
                       className="cases-hero-window-img is-left"
                     />
                   </div>
@@ -477,7 +477,7 @@ export default function PortfolioPageView({
                     <img
                       src={heroWindows.center}
                       loading="eager"
-                      alt=""
+                      alt="TechForbs featured web and mobile engineering showcase"
                       className="cases-hero-window-img is-center"
                     />
                   </div>
@@ -497,7 +497,7 @@ export default function PortfolioPageView({
                     <img
                       src={heroWindows.right}
                       loading="eager"
-                      alt=""
+                      alt="Kilon'Gwan apparel e-commerce storefront preview"
                       className="cases-hero-window-img is-right"
                     />
                   </div>

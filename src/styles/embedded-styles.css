@@ -501,7 +501,7 @@
             left: 0;
             width: 1.25rem;
             height: 1.25rem;
-            background: url(/images/ui/6731e67764f403e04ce74466_bullet-point.svg);
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='8' fill='%2300a3ff' fill-opacity='0.18' stroke='%2300e5ff' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='3.5' fill='%2300e5ff'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-size: 100%;
             content: "";

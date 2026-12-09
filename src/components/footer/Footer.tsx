@@ -101,7 +101,7 @@ export default function Footer({ className, config }: FooterProps = {}) {
                         loading="lazy"
                         width={20}
                         height={20}
-                        alt="Social"
+                        alt={footer.socialLabel || "TechForbs on LinkedIn"}
                         className="button-socials-icon"
                         style={{ width: "20px", height: "20px", display: "block" }}
                       />
@@ -133,7 +133,7 @@ export default function Footer({ className, config }: FooterProps = {}) {
                       <img
                         src={footer.emblemSrc}
                         loading="lazy"
-                        alt="TechForbs Favicon"
+                        alt="TechForbs brand mark"
                         width={28}
                         height={18}
                         style={{
