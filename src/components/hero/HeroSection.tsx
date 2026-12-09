@@ -24,8 +24,8 @@ function HeroShopifyPoster() {
       <div
         style={{
           position: "absolute",
-          width: "240px",
-          height: "240px",
+          width: "clamp(260px, 65vw, 320px)",
+          height: "clamp(260px, 65vw, 320px)",
           borderRadius: "50%",
           background:
             "radial-gradient(circle, rgba(0, 229, 255, 0.16) 0%, rgba(0, 119, 255, 0.08) 45%, transparent 72%)",
@@ -33,12 +33,16 @@ function HeroShopifyPoster() {
         }}
       />
       <svg
-        width="176"
-        height="176"
+        width="230"
+        height="230"
         viewBox="0 0 56 56"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        style={{ transform: "perspective(640px) rotateY(-14deg) rotateX(4deg)" }}
+        style={{
+          width: "clamp(195px, 52vw, 245px)",
+          height: "auto",
+          transform: "perspective(640px) rotateY(-14deg) rotateX(4deg)",
+        }}
       >
         <path
           d="M46.3675 10.9967C46.329 10.7167 46.0837 10.5618 45.881 10.5447C45.6786 10.5278 41.3965 10.2104 41.3965 10.2104C41.3965 10.2104 38.4226 7.25796 38.0962 6.93117C37.7696 6.60457 37.1317 6.70391 36.8841 6.77678C36.8477 6.78752 36.2344 6.97681 35.2199 7.29076C34.2264 4.43207 32.4732 1.80506 29.3888 1.80506C29.3036 1.80506 29.216 1.80851 29.1283 1.8135C28.2511 0.653414 27.1645 0.149414 26.2259 0.149414C19.0408 0.149414 15.6082 9.13147 14.5319 13.6959C11.7399 14.561 9.75654 15.176 9.5032 15.2556C7.94479 15.7445 7.8955 15.7936 7.69087 17.262C7.53687 18.3738 3.45923 49.9081 3.45923 49.9081L35.2331 55.8614L52.4493 52.137C52.4493 52.137 46.4055 11.2767 46.3675 10.9967Z"

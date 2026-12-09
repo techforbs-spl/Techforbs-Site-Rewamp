@@ -76,11 +76,11 @@ export default function Hero3DCanvas() {
     function getResponsiveSettings() {
       const w = typeof window !== "undefined" ? window.innerWidth : 1440;
       if (w <= 479) {
-        return { cameraZ: 112, cameraY: -0.5, logoY: 0, scale: 0.46 };
+        return { cameraZ: 90, cameraY: -0.5, logoY: -0.5, scale: 0.64 };
       } else if (w <= 767) {
-        return { cameraZ: 114, cameraY: -1.0, logoY: -1.0, scale: 0.48 };
+        return { cameraZ: 92, cameraY: -0.8, logoY: -1.0, scale: 0.68 };
       } else if (w <= 991) {
-        return { cameraZ: 114, cameraY: -2.0, logoY: -3.0, scale: 0.50 * 1.18 };
+        return { cameraZ: 96, cameraY: -1.2, logoY: -1.5, scale: 0.70 };
       } else {
         return { cameraZ: 106, cameraY: -2.0, logoY: -3.0, scale: 0.58 * 1.18 };
       }
