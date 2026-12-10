@@ -70,44 +70,16 @@ export default function AboutClientInteractions() {
         });
       };
 
-      // 1. Classic Web-Dev Hero Entrance & Oval Draw
-      const heroCopyEls = root.querySelectorAll<HTMLElement>(
-        ".tf-about-classic-title, .tf-about-classic-desc, .tf-about-classic-btn"
-      );
-      if (heroCopyEls.length) {
-        gsap.fromTo(
-          heroCopyEls,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            stagger: 0.11,
-            ease: "power3.out",
-            delay: 0.12,
-            clearProps: "transform",
-          }
-        );
-      }
-
-      const heroBg = root.querySelector<HTMLElement>(".tf-about-classic-hero .service-hero-bg");
-      if (heroBg) {
-        gsap.fromTo(
-          heroBg,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 1.0, ease: "power2.out", delay: 0.25 }
-        );
-      }
-
+      // 1. Hero copy & artwork entrance run immediately at frame 0 via CSS; draw oval cleanly.
       const heroOval = root.querySelector<SVGPathElement>(".tf-about-hero-oval path");
       if (heroOval && heroOval.getTotalLength) {
         const len = heroOval.getTotalLength();
         gsap.set(heroOval, { strokeDasharray: len, strokeDashoffset: len });
         gsap.to(heroOval, {
           strokeDashoffset: 0,
-          duration: 1.1,
+          duration: 1.0,
           ease: "expo.out",
-          delay: 0.45,
+          delay: 0.25,
         });
       }
 

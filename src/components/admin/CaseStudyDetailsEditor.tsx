@@ -71,6 +71,9 @@ function AssetUploadRow({
           <img
             src={value}
             alt={label}
+            title={label}
+            width={48}
+            height={48}
             className="tf-admin-inline-thumb"
           />
         )}

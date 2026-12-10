@@ -116,7 +116,11 @@ async function verifyRecaptchaToken(
 
   const data = (await verifyRes.json()) as RecaptchaVerifyResponse;
   if (!data.success) {
-    console.error("[contact] reCAPTCHA verification failed:", data["error-codes"]);
+    const codes = data["error-codes"] ?? [];
+    console.error("[contact] reCAPTCHA verification failed:", codes);
+    if (codes.includes("invalid-input-secret")) {
+      return { ok: false, error: "Server reCAPTCHA configuration mismatch. Please contact info@techforbs.com." };
+    }
     return { ok: false, error: "Security verification failed. Please refresh and try again." };
   }
 
@@ -167,6 +171,7 @@ async function sendWithBrevoApi(apiKey: string, emailParams: EmailDispatchParams
         htmlContent: emailParams.htmlContent,
         textContent: emailParams.textContent,
       }),
+      signal: AbortSignal.timeout(15000),
     });
 
     if (res.ok) return;
@@ -222,8 +227,10 @@ async function sendViaBrevo(params: {
   email: string;
   message: string;
 }): Promise<void> {
-  const smtpOrPrimaryKey = (process.env.BREVO_SMTP_KEY || process.env.SMTP_PASS || "").trim();
-  const apiKeyFallback = (process.env.BREVO_API_KEY || "").trim();
+  const rawPrimaryKey = (process.env.BREVO_SMTP_KEY || process.env.SMTP_PASS || "").trim();
+  const rawApiFallback = (process.env.BREVO_API_KEY || "").trim();
+  const smtpOrPrimaryKey = /^your_/i.test(rawPrimaryKey) ? "" : rawPrimaryKey;
+  const apiKeyFallback = /^your_/i.test(rawApiFallback) ? "" : rawApiFallback;
 
   if (!smtpOrPrimaryKey && !apiKeyFallback) {
     throw new Error("Missing BREVO_SMTP_KEY or BREVO_API_KEY environment variable.");
@@ -253,9 +260,22 @@ async function sendViaBrevo(params: {
     params.message,
   ].join("\n");
 
+  const smtpHostOverride = (process.env.SMTP_HOST || "").trim();
+  const smtpPassOverride = (process.env.SMTP_PASS || "").trim();
+  const smtpUserOverride = (process.env.SMTP_USER || "").trim();
+
+  // Order verified Brevo sender first if configured BREVO_FROM_EMAIL matches destination domain
+  // without domain authentication, avoiding DMARC/SPF bounce on info@techforbs.com.
+  const orderedFrom =
+    fromEmail.toLowerCase() === toEmail.toLowerCase() && smtpUser && smtpUser !== fromEmail
+      ? smtpUser
+      : fromEmail;
+  const fallbackFrom =
+    orderedFrom !== fromEmail ? fromEmail : smtpUser !== orderedFrom ? smtpUser : undefined;
+
   const dispatchParams: EmailDispatchParams = {
-    fromEmail,
-    fallbackFromEmail: smtpUser !== fromEmail ? smtpUser : undefined,
+    fromEmail: orderedFrom,
+    fallbackFromEmail: fallbackFrom,
     fromName,
     toEmail,
     replyToEmail: params.email,
@@ -274,6 +294,24 @@ async function sendViaBrevo(params: {
       if (apiKeyFallback && apiKeyFallback !== smtpOrPrimaryKey) {
         console.warn("[contact] Primary Brevo API key failed, retrying fallback key.");
         await sendWithBrevoApi(apiKeyFallback, dispatchParams);
+        return;
+      }
+      if (smtpHostOverride && smtpUserOverride && smtpPassOverride && !smtpPassOverride.startsWith("xkeysib-")) {
+        console.warn("[contact] Brevo API failed, falling back to configured custom SMTP transport.");
+        const transporter = nodemailer.createTransport({
+          host: smtpHostOverride,
+          port: Number.parseInt(process.env.SMTP_PORT || "587", 10) || 587,
+          secure: Number.parseInt(process.env.SMTP_PORT || "587", 10) === 465,
+          auth: { user: smtpUserOverride, pass: smtpPassOverride },
+        });
+        await transporter.sendMail({
+          from: `"${fromName}" <${smtpUserOverride}>`,
+          to: toEmail,
+          replyTo: `"${params.name}" <${params.email}>`,
+          subject,
+          text: textContent,
+          html: htmlContent,
+        });
         return;
       }
       throw err;

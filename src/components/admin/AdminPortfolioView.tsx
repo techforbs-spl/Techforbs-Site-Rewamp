@@ -20,6 +20,9 @@ import CaseStudyDetailsEditor from "@/components/admin/CaseStudyDetailsEditor";
 import NavbarEditor from "@/components/admin/NavbarEditor";
 import FooterEditor from "@/components/admin/FooterEditor";
 import HomeSectionEditors from "@/components/admin/HomeSectionEditors";
+import PortfolioPdfEditor, {
+  type AdminPortfolioPdfState,
+} from "@/components/admin/PortfolioPdfEditor";
 import {
   AdminBandHeader,
   AdminCard,
@@ -37,6 +40,7 @@ export interface AdminPortfolioViewProps {
   initialItems: PortfolioShowcaseItem[];
   initialCaseStudies?: Record<string, PortfolioCaseStudy>;
   initialCmsConfig?: SiteCmsConfig;
+  initialPortfolioPdf?: AdminPortfolioPdfState;
   initialSource: "mysql" | "file" | "default";
 }
 
@@ -61,6 +65,7 @@ type ActiveTarget =
   | { kind: "navbar" }
   | { kind: "home"; sectionKey: Exclude<SiteCmsSectionKey, "navbar" | "footer"> }
   | { kind: "portfolio-card"; cardId: string | "new" }
+  | { kind: "portfolio-pdf" }
   | { kind: "footer" };
 
 const HOME_SECTION_MENU: ReadonlyArray<{
@@ -227,6 +232,7 @@ export default function AdminPortfolioView({
   initialItems,
   initialCaseStudies = {},
   initialCmsConfig,
+  initialPortfolioPdf,
   initialSource,
 }: AdminPortfolioViewProps) {
   const { notifyCmsUpdated } = useSiteCms();
@@ -269,6 +275,18 @@ export default function AdminPortfolioView({
       ? initialCaseStudies[firstCard.id] ?? buildDefaultCaseStudyForCard(firstCard)
       : createNewStudyDraft(createNewCardDraft())
   );
+
+  // Private Portfolio PDF URL State
+  const defaultPdfState: AdminPortfolioPdfState = initialPortfolioPdf ?? {
+    slug: "techforbs-company-profile-2026",
+    displayName: "TechForbs Company Profile",
+    updatedAt: new Date().toISOString(),
+    fileSizeBytes: 0,
+    source: "default",
+  };
+  const [savedPdf, setSavedPdf] = useState<AdminPortfolioPdfState>(defaultPdfState);
+  const [draftPdfSlug, setDraftPdfSlug] = useState<string>(defaultPdfState.slug);
+  const [draftPdfName, setDraftPdfName] = useState<string>(defaultPdfState.displayName);
 
   // Theme Switcher (persists cleanly in localStorage via useSyncExternalStore)
   const adminTheme = useSyncExternalStore(
@@ -325,9 +343,10 @@ export default function AdminPortfolioView({
   };
 
   const refreshAllFromServer = async () => {
-    const [pfRes, cmsRes] = await Promise.all([
+    const [pfRes, cmsRes, pdfRes] = await Promise.all([
       fetch("/api/portfolio?includeDetails=1", { cache: "no-store" }),
       fetch("/api/cms", { cache: "no-store" }),
+      fetch("/api/admin/portfolio-pdf", { cache: "no-store" }),
     ]);
 
     let loadedItems: PortfolioShowcaseItem[] = items;
@@ -363,6 +382,18 @@ export default function AdminPortfolioView({
         setDraftCms(cmsData.config);
       }
       if (cmsData.source) setDataSource(cmsData.source);
+    }
+
+    if (pdfRes.ok) {
+      const pdfData = (await pdfRes.json()) as {
+        ok?: boolean;
+        config?: AdminPortfolioPdfState;
+      };
+      if (pdfData.ok && pdfData.config) {
+        setSavedPdf(pdfData.config);
+        setDraftPdfSlug(pdfData.config.slug);
+        setDraftPdfName(pdfData.config.displayName);
+      }
     }
 
     if (loadedItems[0] && activeTarget.kind !== "portfolio-card") {
@@ -502,6 +533,12 @@ export default function AdminPortfolioView({
         JSON.stringify(studyDraft) !== JSON.stringify(origStudy)
       );
     }
+    if (activeTarget.kind === "portfolio-pdf") {
+      return (
+        draftPdfSlug.trim() !== savedPdf.slug ||
+        draftPdfName.trim() !== savedPdf.displayName
+      );
+    }
     return false;
   }, [
     activeTarget,
@@ -509,8 +546,12 @@ export default function AdminPortfolioView({
     caseStudies,
     currentCmsSectionKey,
     draftCms,
+    draftPdfName,
+    draftPdfSlug,
     items,
     savedCms,
+    savedPdf.displayName,
+    savedPdf.slug,
     studyDraft,
   ]);
 
@@ -557,6 +598,51 @@ export default function AdminPortfolioView({
     if (activeTarget.kind === "portfolio-card") {
       selectPortfolioCard(activeTarget.cardId);
       showToast("success", "Reverted card changes.");
+      return;
+    }
+    if (activeTarget.kind === "portfolio-pdf") {
+      setDraftPdfSlug(savedPdf.slug);
+      setDraftPdfName(savedPdf.displayName);
+      showToast("success", "Reverted PDF URL changes.");
+    }
+  };
+
+  const handleSavePortfolioPdf = async () => {
+    if (saving || activeTarget.kind !== "portfolio-pdf") return;
+    setSaving(true);
+    setStatusBanner(null);
+
+    try {
+      const res = await fetch("/api/admin/portfolio-pdf", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: draftPdfSlug,
+          displayName: draftPdfName,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        config?: AdminPortfolioPdfState;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.config) {
+        throw new Error(data.error || "Unable to update private Portfolio PDF URL.");
+      }
+      setSavedPdf(data.config);
+      setDraftPdfSlug(data.config.slug);
+      setDraftPdfName(data.config.displayName);
+      showToast(
+        "success",
+        `Portfolio PDF URL updated to /${data.config.slug}. Old links now return 404.`
+      );
+    } catch (err) {
+      showToast(
+        "error",
+        err instanceof Error ? err.message : "Failed to save Portfolio PDF URL."
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -752,6 +838,14 @@ export default function AdminPortfolioView({
               [subKey]: { ...prev.home[subKey], visible },
             },
           })),
+      };
+    }
+    if (activeTarget.kind === "portfolio-pdf") {
+      return {
+        crumb: "Private Client Deck / Portfolio PDF URL",
+        title: "Portfolio PDF Private Link",
+        visible: false,
+        setVisible: () => undefined,
       };
     }
     const isNew = activeTarget.cardId === "new";
@@ -1070,7 +1164,37 @@ export default function AdminPortfolioView({
               )}
             </div>
 
-            {/* 4. FOOTER */}
+            {/* 4. PRIVATE PORTFOLIO PDF LINK */}
+            <div className={`tf-adm-group ${activeTarget.kind === "portfolio-pdf" ? "is-active-group" : ""}`}>
+              <button
+                type="button"
+                onClick={() => selectCmsTarget({ kind: "portfolio-pdf" })}
+                className={`tf-adm-group-head ${activeTarget.kind === "portfolio-pdf" ? "is-selected" : ""}`}
+              >
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
+                  <span>Portfolio PDF Link</span>
+                </span>
+                <span
+                  style={{
+                    fontSize: "9.5px",
+                    fontWeight: 700,
+                    padding: "2px 6px",
+                    borderRadius: "999px",
+                    background: "var(--adm-blue-tint)",
+                    color: "var(--adm-blue-strong)",
+                    border: "1px solid var(--adm-border-blue)",
+                  }}
+                >
+                  PRIVATE
+                </span>
+              </button>
+            </div>
+
+            {/* 5. FOOTER */}
             <div className={`tf-adm-group ${activeTarget.kind === "footer" ? "is-active-group" : ""}`}>
               <button
                 type="button"
@@ -1137,12 +1261,28 @@ export default function AdminPortfolioView({
                 </span>
               )}
 
-              <PublishTogglePill
-                visible={headerMeta.visible}
-                onChange={headerMeta.setVisible}
-                publishedLabel="Publish on Site"
-                hiddenLabel="Hidden"
-              />
+              {activeTarget.kind === "portfolio-pdf" ? (
+                <span
+                  style={{
+                    fontSize: "11.5px",
+                    fontWeight: 600,
+                    padding: "5px 10px",
+                    borderRadius: "999px",
+                    background: "var(--adm-blue-tint)",
+                    color: "var(--adm-blue-strong)",
+                    border: "1px solid var(--adm-border-blue)",
+                  }}
+                >
+                  Unlisted · noindex
+                </span>
+              ) : (
+                <PublishTogglePill
+                  visible={headerMeta.visible}
+                  onChange={headerMeta.setVisible}
+                  publishedLabel="Publish on Site"
+                  hiddenLabel="Hidden"
+                />
+              )}
 
               {isDirty && (
                 <button
@@ -1189,6 +1329,8 @@ export default function AdminPortfolioView({
                 onClick={
                   activeTarget.kind === "portfolio-card"
                     ? handleSavePortfolioCard
+                    : activeTarget.kind === "portfolio-pdf"
+                    ? handleSavePortfolioPdf
                     : handleSaveCmsSection
                 }
                 className="tf-adm-btn-primary"
@@ -1199,6 +1341,8 @@ export default function AdminPortfolioView({
                   ? activeTarget.cardId === "new"
                     ? "Create & Publish Card"
                     : "Save Card & Details"
+                  : activeTarget.kind === "portfolio-pdf"
+                  ? "Rotate PDF URL"
                   : "Save & Publish Live"}
               </button>
             </div>
@@ -1229,6 +1373,18 @@ export default function AdminPortfolioView({
                 onChange={(footer) => setDraftCms((prev) => ({ ...prev, footer }))}
                 uploadingKey={uploadingField}
                 onUploadAsset={uploadMediaAsset}
+              />
+            )}
+
+            {activeTarget.kind === "portfolio-pdf" && (
+              <PortfolioPdfEditor
+                savedConfig={savedPdf}
+                draftSlug={draftPdfSlug}
+                draftDisplayName={draftPdfName}
+                saving={saving}
+                onChangeSlug={setDraftPdfSlug}
+                onChangeDisplayName={setDraftPdfName}
+                onSave={handleSavePortfolioPdf}
               />
             )}
 

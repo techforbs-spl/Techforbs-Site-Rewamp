@@ -8,6 +8,7 @@ import {
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
 import { cx } from "@/components/types";
+import { handleImageFallback } from "@/lib/imageFallback";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import Navbar from "@/components/navigation/Navbar";
 import PortfolioCard from "@/components/portfolio/PortfolioCard";
@@ -141,33 +142,7 @@ export default function PortfolioPageView({
       }
 
       if (!prefersReducedMotion) {
-        // Hero entrance reveal
-        gsap.fromTo(
-          [".cases-hero-title-wrap", ".cases-hero-text"],
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.78,
-            stagger: 0.12,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-          }
-        );
-
-        gsap.fromTo(
-          ".cases-hero-windows",
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            delay: 0.18,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-          }
-        );
-
+        // Hero entrance is handled immediately on frame 0 via CSS; keep scroll-triggered reveals below fold.
         // Scroll-triggered reveals for filter bar, cards & lower bands
         const revealBlocks = [
           ".portfolio-filter-wrap",
@@ -460,7 +435,11 @@ export default function PortfolioPageView({
                     <img
                       src={heroWindows.left}
                       loading="eager"
+                      width={1080}
+                      height={1080}
+                      onError={(e) => handleImageFallback(e, "/images/portfolio/01-allmax.webp")}
                       alt="ALLMAX Nutrition Shopify storefront showcase"
+                      title="ALLMAX Nutrition Shopify Storefront Showcase"
                       className="cases-hero-window-img is-left"
                     />
                   </div>
@@ -480,7 +459,11 @@ export default function PortfolioPageView({
                     <img
                       src={heroWindows.center}
                       loading="eager"
+                      width={1272}
+                      height={954}
+                      onError={(e) => handleImageFallback(e, "/images/portfolio/04-gima.webp")}
                       alt="TechForbs featured web and mobile engineering showcase"
+                      title="TechForbs Featured Engineering Showcase"
                       className="cases-hero-window-img is-center"
                     />
                   </div>
@@ -500,7 +483,11 @@ export default function PortfolioPageView({
                     <img
                       src={heroWindows.right}
                       loading="eager"
+                      width={900}
+                      height={900}
+                      onError={(e) => handleImageFallback(e, "/images/portfolio/03-kilongwan.webp")}
                       alt="Kilon'Gwan apparel e-commerce storefront preview"
+                      title="Kilon'Gwan E-Commerce Storefront Showcase"
                       className="cases-hero-window-img is-right"
                     />
                   </div>

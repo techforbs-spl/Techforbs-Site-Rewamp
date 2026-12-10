@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import type { PortfolioItem } from "@/data/siteData";
+import { handleImageFallback } from "@/lib/imageFallback";
 
 export interface PortfolioCardProps {
   item: PortfolioItem;
@@ -45,8 +46,12 @@ export default function PortfolioCard({ item, href, onClick }: PortfolioCardProp
           width={745}
           height={618}
           alt={item.title}
+          title={item.title}
           loading="lazy"
           decoding="async"
+          onError={(e) =>
+            handleImageFallback(e, "/images/portfolio/techforbs-home-hero.jpg")
+          }
           style={{
             borderTopLeftRadius: "0px",
             borderTopRightRadius: "2.25rem",

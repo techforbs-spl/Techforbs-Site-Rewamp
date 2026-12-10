@@ -357,7 +357,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     description: "Turnkey fleet rental reservation and coastal e-commerce store with real-time booking pipelines.",
     image: "/images/portfolio/10-peddlers-30a.webp",
     bgColor: "#e2f7fc",
-    tags: ["E-Commerce", "Booking Systems", "Shopify", "UX/UI Optimization"],
+    tags: ["E-Commerce", "Booking Systems", "WooCommerce", "UX/UI Optimization"],
     industry: "Tourism & Fleet Rentals",
   },
 ];
@@ -384,12 +384,50 @@ const ADEEVA_SHOWCASE_BASE: PortfolioItem = {
   brand: "Adeeva",
   title: "Adeeva: Evidence-Based Clinical Nutraceuticals",
   description:
-    "Practitioner-grade nutraceutical commerce and wellness education platform engineered for clinical formulation discovery and seamless ordering.",
+    "Practitioner-grade nutraceutical commerce and wellness education platform engineered on WordPress & WooCommerce for clinical formulation discovery.",
   image: "/images/portfolio/02-adeeva.webp",
   bgColor: "#f2f6f0",
-  tags: ["Shopify", "Nutraceuticals", "E-commerce", "Wellness UX"],
+  tags: ["WooCommerce", "WordPress", "Nutraceuticals", "B2B Wholesale"],
   industry: "Clinical Nutraceuticals",
 };
+
+const PORTFOLIO_ALL_WITH_ADEEVA_MAP = new Map<string, PortfolioItem>([
+  ...PORTFOLIO_DATA.map((item) => [item.id, item] as const),
+  [ADEEVA_SHOWCASE_BASE.id, ADEEVA_SHOWCASE_BASE],
+]);
+
+function pickPortfolioByIds(ids: string[]): PortfolioItem[] {
+  return ids
+    .map((id) => PORTFOLIO_ALL_WITH_ADEEVA_MAP.get(id))
+    .filter((item): item is PortfolioItem => Boolean(item));
+}
+
+export const WOOCOMMERCE_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
+  "02-adeeva",
+  "07-hype-distribution",
+  "08-digicio",
+  "04-gima",
+  "06-finarkein",
+  "09-bridge-studio",
+]);
+
+export const WORDPRESS_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
+  "08-digicio",
+  "02-adeeva",
+  "07-hype-distribution",
+  "04-gima",
+  "06-finarkein",
+  "09-bridge-studio",
+]);
+
+export const SHOPIFY_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
+  "01-allmax",
+  "03-kilongwan",
+  "10-peddlers-30a",
+  "05-bodhi-health",
+  "06-finarkein",
+  "04-gima",
+]);
 
 const SHOWCASE_SPECS: Array<{
   id: string;

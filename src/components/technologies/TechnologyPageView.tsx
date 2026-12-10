@@ -1,7 +1,12 @@
 import React, { Suspense } from "react";
 import type { TechnologyPageConfig } from "@/data/technologiesData";
-import type { PortfolioItem } from "@/data/siteData";
-import { PORTFOLIO_DATA } from "@/data/siteData";
+import {
+  PORTFOLIO_DATA,
+  SHOPIFY_PORTFOLIO_DATA,
+  WOOCOMMERCE_PORTFOLIO_DATA,
+  WORDPRESS_PORTFOLIO_DATA,
+  type PortfolioItem,
+} from "@/data/siteData";
 import Navbar from "../navigation/Navbar";
 import PortfolioCases from "../portfolio/PortfolioCases";
 import TechEcosystem from "./TechEcosystem";
@@ -184,8 +189,19 @@ export interface TechnologyPageViewProps {
  */
 export default function TechnologyPageView({
   config,
-  portfolioItems = PORTFOLIO_DATA,
+  portfolioItems,
 }: TechnologyPageViewProps) {
+  const isWordPressOrWoo =
+    config.slug === "wordpress-development-agency" || config.slug === "woocommerce";
+  const resolvedPortfolioItems =
+    portfolioItems ??
+    (config.slug === "woocommerce"
+      ? WOOCOMMERCE_PORTFOLIO_DATA
+      : config.slug === "wordpress-development-agency"
+      ? WORDPRESS_PORTFOLIO_DATA
+      : config.slug === "shopify"
+      ? SHOPIFY_PORTFOLIO_DATA
+      : PORTFOLIO_DATA);
   return (
     <SmoothScroll>
       <div className="tf-tech-page relative min-h-screen bg-[#101010] text-white selection:bg-[#00e5ff] selection:text-black">
@@ -203,6 +219,7 @@ export default function TechnologyPageView({
                 decoding="sync"
                 fetchPriority="high"
                 alt={`${config.ctaBanner.titleAccent} development services showcase`}
+                title={`${config.ctaBanner.titleAccent} Development Services Showcase`}
                 src={config.hero.bg}
                 className="tech-hero-bg"
               />
@@ -250,8 +267,8 @@ export default function TechnologyPageView({
                     decoding="async"
                     width={976}
                     height={320}
-                    alt=""
-                    aria-hidden="true"
+                    alt={`${config.slug} service delivery workflow line`}
+                    title={`${config.slug} Service Workflow Accent`}
                     className="tech-services-decor in-new-page"
                   />
                 </section>
@@ -260,7 +277,7 @@ export default function TechnologyPageView({
                 <Suspense>
                   <PortfolioCases
                     id="why-we"
-                    items={portfolioItems}
+                    items={resolvedPortfolioItems}
                     title="Winning with us: our clients' success"
                     portfolioHref="/portfolio"
                     viewAllLabel="View all"
@@ -311,12 +328,13 @@ export default function TechnologyPageView({
                         width={120}
                         height={120}
                         alt="Sunil Panchani, Founder & Director of TechForbs"
+                        title="Sunil Panchani, Founder & Director of TechForbs"
                         className="img_cover"
                       />
                     </div>
                     <div className="cta-bn__content">
                       <div className="cta-bn__name">Sunil Panchani</div>
-                      <div className="cta-bn__position">Founder &amp; Director, TechForbs</div>
+                      <div className="cta-bn__position">Founder &amp; Director</div>
                     </div>
                   </div>
                   <a href="#contact-section" className="button button_smaller button_red cta-btn-contact">
@@ -333,6 +351,7 @@ export default function TechnologyPageView({
                   className="is-services-page full-width-testimonials"
                   title="What our clients say… for real"
                   label="TESTIMONIALS"
+                  excludeKeywords={isWordPressOrWoo ? ["shopify"] : undefined}
                 />
               </div>
             </Suspense>

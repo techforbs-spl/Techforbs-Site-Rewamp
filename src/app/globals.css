@@ -601,3 +601,19 @@ body {
   background: #00e5ff;
   color: #101010;
 }
+
+/* Primary site layer sits strictly above any third-party background widgets */
+.tf-site-layer {
+  position: relative;
+  z-index: 1;
+  background-color: #101010;
+  min-height: 100vh;
+}
+
+/* Keep Google reCAPTCHA v3 badge stacked behind the entire site layer cleanly */
+.grecaptcha-badge {
+  z-index: -999 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}

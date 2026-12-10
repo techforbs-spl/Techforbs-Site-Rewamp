@@ -37,6 +37,12 @@ async function scrollElementIntoView(
   }
 }
 
+export function unlockOpeningScroll() {
+  if (typeof window === "undefined") return;
+  const win = window as unknown as { __tfUnlockOpeningScroll?: () => void };
+  win.__tfUnlockOpeningScroll?.();
+}
+
 /** Smoothly scroll to an in-page section or return to "/" without appending a #hash to the URL. */
 export function navigateToSection(
   e: React.MouseEvent<HTMLAnchorElement>,
@@ -44,6 +50,7 @@ export function navigateToSection(
   routerPush: (path: string) => void,
   afterAction?: () => void
 ) {
+  unlockOpeningScroll();
   afterAction?.();
   const normalizedHash = hashHref.startsWith("/#") ? hashHref.slice(1) : hashHref;
   if (!normalizedHash.startsWith("#")) return;
@@ -101,13 +108,21 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       reqId = requestAnimationFrame(raf);
     };
 
-    const onWheel = () => void startLenis();
+    const onWheel = () => {
+      if (document.documentElement.classList.contains("tf-opening-lock")) return;
+      window.removeEventListener("wheel", onWheel);
+      void startLenis();
+    };
     if (!prefersReducedMotion && isFinePointer) {
-      window.addEventListener("wheel", onWheel, { once: true, passive: true });
-      startTimer = window.setTimeout(onWheel, 4500);
+      window.addEventListener("wheel", onWheel, { passive: true });
+      startTimer = window.setTimeout(() => {
+        window.removeEventListener("wheel", onWheel);
+        void startLenis();
+      }, 4500);
     }
 
     const scrollToElement = (el: Element, immediate = false) => {
+      unlockOpeningScroll();
       void scrollElementIntoView(el as HTMLElement, lenis, immediate || prefersReducedMotion);
     };
 

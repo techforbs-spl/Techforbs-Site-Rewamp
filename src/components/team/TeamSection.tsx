@@ -119,6 +119,7 @@ function CrossfadeTeamPic({
         width={480}
         height={360}
         alt={alt}
+        title={alt}
         src={baseSrc}
         className="team__grid_img tf-team-img-layer is-base"
       />
@@ -130,6 +131,7 @@ function CrossfadeTeamPic({
           width={480}
           height={360}
           alt={alt}
+          title={alt}
           src={topLayer.src}
           className={cx(
             "team__grid_img tf-team-img-layer",

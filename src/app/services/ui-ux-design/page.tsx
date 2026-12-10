@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "UI/UX Design Services | Web & Mobile Apps | TechForbs",
   description:
-    "Conversion-focused UI/UX design by TechForbs: website UI design, mobile app UI/UX, user experience systems, responsive web design, and navigation optimization.",
+    "Conversion-focused UI/UX design by TechForbs: web & mobile interfaces, user experience systems, responsive wireframes, and navigation optimization.",
   path: "/services/ui-ux-design",
 });
 

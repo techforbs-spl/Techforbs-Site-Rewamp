@@ -66,6 +66,13 @@ interface CountRow extends RowDataPacket {
   total: number;
 }
 
+interface PortfolioPdfRow extends RowDataPacket {
+  setting_key: string;
+  slug: string;
+  display_name: string;
+  updated_at: Date | string;
+}
+
 const VALID_CATEGORIES = new Set<PortfolioShowcaseCategory>([
   "ecommerce",
   "healthcare",
@@ -123,6 +130,12 @@ const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS site_cms_sections (
     section_key VARCHAR(64) NOT NULL PRIMARY KEY,
     payload_json LONGTEXT NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS portfolio_pdf_settings (
+    setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
+    slug VARCHAR(120) NOT NULL,
+    display_name VARCHAR(160) NOT NULL,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
@@ -626,6 +639,57 @@ export async function deleteSiteCmsSectionsFromMysql(sectionKey?: string): Promi
   } else {
     await pool.query("DELETE FROM site_cms_sections");
   }
+}
+
+export async function readPortfolioPdfSettingFromMysql(): Promise<{
+  slug: string;
+  displayName: string;
+  updatedAt: string;
+} | null> {
+  if (!isMysqlConfigured()) return null;
+  const pool = getPool();
+  await ensureMysqlSchema(pool);
+
+  const [rows] = await pool.query<PortfolioPdfRow[]>(
+    "SELECT setting_key, slug, display_name, updated_at FROM portfolio_pdf_settings WHERE setting_key = ? LIMIT 1",
+    ["active_profile_pdf"]
+  );
+  const row = rows[0];
+  if (!row || !row.slug) return null;
+  const ts =
+    row.updated_at instanceof Date
+      ? row.updated_at.toISOString()
+      : String(row.updated_at || new Date().toISOString());
+  return {
+    slug: row.slug,
+    displayName: row.display_name || "TechForbs Company Profile",
+    updatedAt: ts,
+  };
+}
+
+export async function writePortfolioPdfSettingToMysql(input: {
+  slug: string;
+  displayName: string;
+}): Promise<{ slug: string; displayName: string; updatedAt: string }> {
+  const pool = getPool();
+  await ensureMysqlSchema(pool);
+  await pool.query(
+    `INSERT INTO portfolio_pdf_settings (setting_key, slug, display_name)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       slug = VALUES(slug),
+       display_name = VALUES(display_name),
+       updated_at = CURRENT_TIMESTAMP`,
+    ["active_profile_pdf", input.slug, input.displayName]
+  );
+  const saved = await readPortfolioPdfSettingFromMysql();
+  return (
+    saved ?? {
+      slug: input.slug,
+      displayName: input.displayName,
+      updatedAt: new Date().toISOString(),
+    }
+  );
 }
 
 export async function verifyMysqlHealth(): Promise<{

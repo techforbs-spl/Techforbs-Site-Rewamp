@@ -6,7 +6,7 @@ import {
   readPortfolioCaseStudyById,
   readPortfolioShowcase,
 } from "@/lib/portfolioStore";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, getCaseStudySeoMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -24,15 +24,19 @@ export async function generateMetadata({
 
   if (!resolved) {
     return buildPageMetadata({
-      title: "Case Study Not Found | TechForbs",
-      description: "Explore TechForbs client case studies and digital solutions.",
+      title: "Portfolio Case Study Not Found | TechForbs",
+      description:
+        "The requested portfolio case study could not be found. Browse verified Shopify, WordPress, and custom web projects by TechForbs.",
       path: "/portfolio",
+      noIndex: true,
     });
   }
 
+  const seoMeta = getCaseStudySeoMeta(resolved.study);
+
   return buildPageMetadata({
-    title: `${resolved.study.brand} Case Study | TechForbs`,
-    description: resolved.study.aboutHeading,
+    title: seoMeta.title,
+    description: seoMeta.description,
     path: `/portfolio/${resolved.study.id}`,
     keywords: [resolved.study.brand, resolved.study.industry, ...resolved.study.tags],
     image: resolved.study.heroImage,

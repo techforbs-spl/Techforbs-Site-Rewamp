@@ -1,4 +1,4 @@
-import { promises as fs } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import {
@@ -73,8 +73,30 @@ function strAllowEmpty(val: unknown, fallback: string, maxLen = 600): string {
   return val.trim().slice(0, maxLen);
 }
 
+export function resolveVerifiedAssetUrl(raw: unknown, fallback: string): string {
+  if (!isAllowedUrl(raw)) return fallback;
+  let candidate = raw.trim();
+  if (/cloudinary\.com/i.test(candidate)) {
+    return fallback;
+  }
+  if (candidate.startsWith("/") && !candidate.startsWith("/api/")) {
+    const cleanRel = candidate.split("?")[0].split("#")[0].slice(1);
+    const publicDir = path.join(process.cwd(), "public");
+    if (cleanRel.toLowerCase().endsWith(".avif")) {
+      const webpRel = cleanRel.slice(0, -5) + ".webp";
+      if (existsSync(path.join(publicDir, webpRel))) {
+        return "/" + webpRel;
+      }
+    }
+    if (!existsSync(path.join(publicDir, cleanRel))) {
+      return fallback;
+    }
+  }
+  return candidate;
+}
+
 function assetStr(val: unknown, fallback: string): string {
-  return isAllowedUrl(val) ? val.trim() : fallback;
+  return resolveVerifiedAssetUrl(val, fallback);
 }
 
 function boolVal(val: unknown, fallback = true): boolean {

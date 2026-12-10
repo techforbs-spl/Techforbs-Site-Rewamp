@@ -70,49 +70,17 @@ export default function HireClientInteractions() {
         });
       };
 
-      // 1. Hero Entrance (title, description, CTA, lower-right 3D monument & scroll pill)
-      const heroTitle = root.querySelector<HTMLElement>(".tf-hire-hero-title");
-      const heroDesc = root.querySelector<HTMLElement>(".tf-hire-hero-desc");
-      const heroActions = root.querySelector<HTMLElement>(".tf-hire-hero-actions");
-      const heroCopyEls = [heroTitle, heroDesc, heroActions].filter(Boolean) as HTMLElement[];
-
-      if (heroCopyEls.length) {
-        gsap.fromTo(
-          heroCopyEls,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            stagger: 0.11,
-            ease: "power3.out",
-            delay: 0.12,
-            clearProps: "transform",
-          }
-        );
-      }
-
+      // 1. Hero Entrance is handled immediately on frame 0 via CSS (@keyframes tfHero*);
+      // preserve only subtle ambient hover float on the lower-right 3D monument after entrance settles.
       const heroMonument = root.querySelector<HTMLElement>(".tf-hire-hero-monument");
       if (heroMonument) {
-        gsap.fromTo(
-          heroMonument,
-          { y: 40, scale: 0.9, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 1.05,
-            ease: "power3.out",
-            delay: 0.25,
-          }
-        );
         gsap.to(heroMonument, {
           y: -10,
           duration: 3.4,
           ease: "sine.inOut",
           repeat: -1,
           yoyo: true,
-          delay: 1.35,
+          delay: 0.95,
         });
       }
 

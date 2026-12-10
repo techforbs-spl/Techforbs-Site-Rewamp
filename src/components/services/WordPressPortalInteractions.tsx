@@ -70,64 +70,7 @@ export default function WordPressPortalInteractions() {
         });
       };
 
-      // 1. Hero Entrance, Circled Phrase Stroke & Node Stage Reveal
-      const heroTitle = root.querySelector<HTMLElement>(".service-hero-title");
-      const heroSub = root.querySelector<HTMLElement>(".service-hero__content-text");
-      const heroActions = root.querySelector<HTMLElement>(".services-hero .tf-hero-btn-wrap");
-      const heroLogo = root.querySelector<HTMLElement>(".service_logo");
-      const heroIntroEls = [heroLogo, heroTitle, heroSub, heroActions].filter(
-        Boolean
-      ) as HTMLElement[];
-
-      if (heroIntroEls.length) {
-        gsap.fromTo(
-          heroIntroEls,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            stagger: 0.1,
-            ease: "power3.out",
-            delay: 0.1,
-            clearProps: "transform",
-          }
-        );
-      }
-
-      const heroWindow = root.querySelector<HTMLElement>(".tf-hero-window");
-      const heroNodes = root.querySelectorAll<HTMLElement>(".tf-hero-stage-node");
-      if (heroWindow) {
-        gsap.fromTo(
-          heroWindow,
-          { y: 24, scale: 0.96, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.9,
-            ease: "power3.out",
-            delay: 0.2,
-            clearProps: "transform",
-          }
-        );
-      }
-      if (heroNodes.length) {
-        gsap.fromTo(
-          heroNodes,
-          { scale: 0.85, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.65,
-            stagger: 0.06,
-            ease: "power2.out",
-            delay: 0.35,
-            clearProps: "transform",
-          }
-        );
-      }
-
+      // 1. Hero Entrance runs immediately at frame 0 via CSS; animate only the SVG oval stroke draw cleanly.
       const heroCirclePath = root.querySelector<SVGPathElement>(".tf-hero-circle-svg path");
       if (heroCirclePath && heroCirclePath.getTotalLength) {
         const len = heroCirclePath.getTotalLength();
@@ -136,7 +79,7 @@ export default function WordPressPortalInteractions() {
           strokeDashoffset: 0,
           duration: 0.9,
           ease: "expo.out",
-          delay: 0.45,
+          delay: 0.25,
         });
       }
 

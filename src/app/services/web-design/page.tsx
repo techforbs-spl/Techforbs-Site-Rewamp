@@ -46,14 +46,19 @@ export default function WebDesignPage() {
               <img
                 src="/images/services/ui-ux-design/ui-ux-hero.webp"
                 loading="eager"
-                alt="Service Hero Background"
+                width={1600}
+                height={885}
+                alt="TechForbs UI/UX and web design studio"
+                title="TechForbs UI/UX Design Studio"
                 className="service-hero-bg"
               />
               <img
                 src="/images/services/ui-ux-design/hero-decor.svg"
                 loading="lazy"
-                alt=""
-                aria-hidden="true"
+                width={884}
+                height={879}
+                alt="Web design geometric hero accent"
+                title="Web Design Geometric Accent"
                 className="service-hero-inner-decor"
               />
               <div className="service-hero__content width-42">
@@ -484,12 +489,13 @@ export default function WebDesignPage() {
                           width={120}
                           height={120}
                           alt="Sunil Panchani photo, Founder & Director of TechForbs"
+                          title="Sunil Panchani, Founder & Director of TechForbs"
                           className="img_cover"
                         />
                       </div>
                       <div className="cta-bn__content">
                         <div className="cta-bn__name">Sunil Panchani</div>
-                        <div className="cta-bn__position">Founder &amp; Director, TechForbs</div>
+                        <div className="cta-bn__position">Founder &amp; Director</div>
                       </div>
                     </div>
                     <a
@@ -613,12 +619,13 @@ export default function WebDesignPage() {
                           width={120}
                           height={120}
                           alt="Sunil Panchani photo, Founder & Director of TechForbs"
+                          title="Sunil Panchani, Founder & Director of TechForbs"
                           className="img_cover"
                         />
                       </div>
                       <div className="cta-bn__content">
                         <div className="cta-bn__name">Sunil Panchani</div>
-                        <div className="cta-bn__position">Founder &amp; Director, TechForbs</div>
+                        <div className="cta-bn__position">Founder &amp; Director</div>
                       </div>
                     </div>
                     <a
