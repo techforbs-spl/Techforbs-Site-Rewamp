@@ -105,7 +105,7 @@ export const SERVICES_SECTIONS = [
 
 // EXACT 10 BRAND LOGOS (Pass #15 +20% visible optical footprint enhancement)
 // Row 1: ALLMAX, Adeeva, Kilongwan, GIMA, Bodhi Health
-// Row 2: Finarkein, Hype Distribution, Digicio, Bridge Studio, Peddlers
+// Row 2: Finarkein, Structural Acrylic Systems, Digicio, Bridge Studio, Peddlers
 export const BRAND_LOGOS: BrandLogo[] = [
   // ROW 1
   {
@@ -164,13 +164,14 @@ export const BRAND_LOGOS: BrandLogo[] = [
     maxWidth: "280px",
   },
   {
-    name: "Hype Distribution",
-    src: "/images/clients/hype-distribution.webp",
-    alt: "Hype Distribution",
-    width: 225,
-    height: 177,
-    maxHeight: "98px",
-    maxWidth: "225px",
+    name: "Structural Acrylic Systems",
+    src: "/images/clients/sas-logo.webp",
+    alt: "Structural Acrylic Systems",
+    width: 245,
+    height: 120,
+    maxHeight: "76px",
+    maxWidth: "245px",
+    link: "https://structuralacrylicsystems.com/",
   },
   {
     name: "Digicio",
@@ -232,11 +233,11 @@ export const CUSTOMERS_CARDS: CustomerCard[] = [
     description: "Pioneering open-finance data infrastructure and developer ecosystem powering high-scale transactions.",
   },
   {
-    id: "customer-05-hype",
-    brand: "HYPE Distribution",
-    logo: "/images/customers/logos/hype-logo-white.png",
-    bgImage: "/images/customers/customer-05-hype.webp",
-    description: "High-capacity wholesale distribution network and digital B2B commerce platform with automated logistics.",
+    id: "customer-05-sas",
+    brand: "Structural Acrylic Systems",
+    logo: "/images/clients/sas-logo.webp",
+    bgImage: "/images/customers/sas-our-customer.jpeg",
+    description: "Houston-based engineering leader designing, fabricating, and installing monolithic acrylic pool panels and aquarium structures.",
   },
   {
     id: "customer-06-digicio",
@@ -265,7 +266,7 @@ export const CUSTOMERS_CARDS: CustomerCard[] = [
 // Slide 04: GLOBAL Integrative Medicine Academy (GIMA)
 // Slide 05: BODHI Health Inc.
 // Slide 06: Finarkein
-// Slide 07: HYPE Distribution
+// Slide 07: Structural Acrylic Systems
 // Slide 08: digicio (Digital Innovation)
 // Slide 09: BRIDGE STUDIO
 // Slide 10: Peddlers 30A
@@ -277,7 +278,8 @@ export const LEGACY_PORTFOLIO_SLUG_MAP: Record<string, string> = {
   "04-gima": "gima-academy",
   "05-bodhi-health": "bodhi-health",
   "06-finarkein": "finarkein",
-  "07-hype-distribution": "hype-distribution",
+  "07-hype-distribution": "structural-acrylic-systems",
+  "hype-distribution": "structural-acrylic-systems",
   "08-digicio": "digicio",
   "09-bridge-studio": "bridge-studio",
   "10-peddlers-30a": "peddlers-30a",
@@ -340,14 +342,14 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Fintech & Data Infrastructure",
   },
   {
-    id: "hype-distribution",
-    brand: "HYPE Distribution",
-    title: "Hype Distribution: Digital Showroom & Wholesale",
-    description: "High-capacity digital showroom and retail platform engineered with custom pricing and automated catalog.",
-    image: "/images/portfolio/07-hype-distribution.webp",
-    bgColor: "#bcadd9",
-    tags: ["WooCommerce", "B2B Wholesale", "ERP Integration", "Catalog Automation"],
-    industry: "Wholesale & Distribution",
+    id: "structural-acrylic-systems",
+    brand: "Structural Acrylic Systems",
+    title: "Structural Acrylic Systems: Engineered Acrylic Architecture",
+    description: "Custom digital showroom and architectural engineering portal for monolithic acrylic pool panels, public aquariums, and underwater structures.",
+    image: "/images/portfolio/sas-carousal.jpg",
+    bgColor: "#0c3556",
+    tags: ["WordPress", "Architectural Web", "Custom Engineering", "Lead Capture"],
+    industry: "Structural Acrylic Engineering",
   },
   {
     id: "digicio",
@@ -423,7 +425,7 @@ function pickPortfolioByIds(ids: string[]): PortfolioItem[] {
 
 export const WOOCOMMERCE_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
   "adeeva-nutritionals",
-  "hype-distribution",
+  "structural-acrylic-systems",
   "digicio",
   "gima-academy",
   "finarkein",
@@ -433,7 +435,7 @@ export const WOOCOMMERCE_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
 export const WORDPRESS_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
   "digicio",
   "adeeva-nutritionals",
-  "hype-distribution",
+  "structural-acrylic-systems",
   "gima-academy",
   "finarkein",
   "bridge-studio",
@@ -460,7 +462,7 @@ const SHOWCASE_SPECS: Array<{
   { id: "gima-academy", logoIndex: 3, category: "healthcare", deliverable: "Medical Academy & LMS Portal" },
   { id: "bodhi-health", logoIndex: 4, category: "healthcare", deliverable: "Subscription Health Storefront" },
   { id: "finarkein", logoIndex: 5, category: "enterprise", deliverable: "Open-Finance Developer Portal" },
-  { id: "hype-distribution", logoIndex: 6, category: "ecommerce", deliverable: "B2B Wholesale & ERP Sync" },
+  { id: "structural-acrylic-systems", logoIndex: 6, category: "enterprise", deliverable: "Architectural Showcase & Engineering" },
   { id: "digicio", logoIndex: 7, category: "enterprise", deliverable: "Enterprise Headless Platform" },
   { id: "bridge-studio", logoIndex: 8, category: "experience", deliverable: "Spatial Architecture Showcase" },
   { id: "peddlers-30a", logoIndex: 9, category: "experience", deliverable: "Live Fleet Booking & Retail" },

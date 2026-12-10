@@ -1219,6 +1219,10 @@ body {
   transition: transform 0.3s ease !important;
 }
 
+.customers__item img[alt*="Structural Acrylic"].customers__item-logo {
+  filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85)) !important;
+}
+
 .customers__item:hover .customers__item-logo {
   transform: scale(1.03) !important;
 }
@@ -1607,8 +1611,20 @@ body {
 /* ==========================================================================
    06. PORTFOLIO SECTION: CARD ARCHITECTURE & NON-CLIPPING CONTAINER
    ========================================================================== */
-.section--portfolio {
-  overflow: hidden !important; /* Contain horizontal/vertical page-level overflow safely */
+.section--portfolio,
+.section--portfolio.is-main-page {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.wrapper-gray.is-home-portfolio {
+  overflow: visible !important;
+  height: auto !important;
 }
 
 .portfolio-slider.swiper,
@@ -1618,8 +1634,8 @@ body {
 
 .portfolio__bottom-container,
 .portfolio__bottom-container.v2 {
-  overflow: visible !important; /* Allow GSAP 150% rise animation without clipping */
-  padding-bottom: 4rem !important;
+  overflow: visible !important; /* Allow GSAP rise animation & hover shadows without clipping */
+  padding: 0.75rem clamp(1.5rem, 3.5vw, 3rem) 4.75rem !important;
 }
 
 @media screen and (max-width: 991px) {
@@ -3370,12 +3386,24 @@ body {
   background-color: transparent !important;
   position: relative !important;
   z-index: 2 !important;
+  overflow-x: clip !important;
+  width: 100% !important;
+}
+
+.section--awards-grid .container {
+  width: 100% !important;
+  max-width: min(1320px, 100%) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: clamp(1.25rem, 3vw, 2.75rem) !important;
+  padding-right: clamp(1.25rem, 3vw, 2.75rem) !important;
+  box-sizing: border-box !important;
 }
 
 .awards-grid {
-  grid-column-gap: 1.5rem !important;
+  grid-column-gap: clamp(1rem, 2vw, 2rem) !important;
   grid-row-gap: 1.5rem !important;
-  grid-template-columns: repeat(5, 1fr) !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   grid-auto-columns: 1fr !important;
   display: grid !important;
   width: 100% !important;
@@ -3385,7 +3413,9 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0.75rem 1rem !important;
+  padding: 0.75rem 0.45rem !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   filter: grayscale(100%) brightness(2.2) contrast(1.1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.22)) !important;
   transition: filter 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
   position: relative !important;
@@ -3403,12 +3433,19 @@ body {
 }
 
 .awards-grid__image {
+  max-width: 100% !important;
   width: auto !important;
   height: auto !important;
   object-fit: contain !important;
   display: block !important;
   margin: 0 auto !important;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@media screen and (max-width: 991px) {
+  .awards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 /* Optical balance per client logo (target display geometry +10% to +15% visible optical footprint) */
@@ -3462,9 +3499,24 @@ body {
   transform: translateY(-2px) !important;
 }
 
-.awards-grid__item img[alt="Hype Distribution"] {
-  max-height: 88px !important;
-  max-width: 195px !important;
+.awards-grid__item img[alt="Structural Acrylic Systems"] {
+  max-height: 76px !important;
+  max-width: min(100%, 225px) !important;
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.42)) !important;
+  opacity: 0.94 !important;
+  transition: filter 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease !important;
+}
+
+.awards-grid__item:has(img[alt="Structural Acrylic Systems"]) {
+  filter: none !important;
+}
+
+.awards-grid__item:hover img[alt="Structural Acrylic Systems"],
+.awards-grid__item:focus-within img[alt="Structural Acrylic Systems"],
+.awards-grid__item:has(img[alt="Structural Acrylic Systems"]):hover img {
+  filter: drop-shadow(0 0 10px rgba(0, 190, 255, 0.55)) brightness(1.18) saturate(1.15) !important;
+  opacity: 1 !important;
+  transform: translateY(-2px) !important;
 }
 
 .awards-grid__item img[alt="Meschino Health"] {
@@ -12287,7 +12339,10 @@ main {
 .customers__slider .swiper {
   width: 100% !important;
   max-width: 100% !important;
-  overflow: hidden !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  padding-top: 8px !important;
+  padding-bottom: 14px !important;
 }
 
 .tf-preview-grid-2 {
@@ -12317,30 +12372,8 @@ main {
   }
 }
 
-.section--awards-grid,
-.section--customers,
-.section--portfolio.is-main-page,
-.section--testimonials,
-.section--team,
-.section--faq,
-.section--cta,
-.section--contact,
-footer.footer,
-.tf-tech-page #why-we,
-.tf-tech-page #conversion-grid,
-.tf-tech-page #ecosystem,
-.tf-tech-testimonials-wrap {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 620px;
-}
-
+/* Disabled global content-visibility containment so pinned/animated sections and carousels never mis-measure or clip */
 @media screen and (max-width: 991px) {
-  .section--solutions,
-  .section--build-for .build-for__card-slot:nth-child(n + 2) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 560px;
-  }
-
   /* ========================================================================
      MOBILE SAFETY: DISABLE ALL FLOATING / STICKY INNER ELEMENTS ON <= 991px
      ======================================================================== */
@@ -13048,5 +13081,586 @@ html.tf-opening-lock body {
 @media screen and (max-width: 767px) {
   .tf-404-links-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   WALKING TECH CROWD SECTION BELOW FOOTER (Light Editorial Gallery Theme)
+   ========================================================================== */
+.tf-crowd {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(180deg, #fafafa 0%, #ffffff 72%, #f1f5f9 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.tf-crowd__top-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: linear-gradient(180deg,
+      rgba(6, 7, 12, 0.24) 0%,
+      rgba(6, 7, 12, 0.06) 45%,
+      transparent 100%);
+  pointer-events: none;
+  z-index: 9;
+}
+
+.tf-crowd__watermark {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -56%);
+  z-index: 1;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(4.25rem, 15.5vw, 14rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: rgba(15, 23, 42, 0.055);
+  pointer-events: none;
+}
+
+.tf-crowd__ground-line {
+  position: absolute;
+  bottom: 36px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(15, 23, 42, 0.12) 20%,
+      rgba(15, 23, 42, 0.2) 50%,
+      rgba(15, 23, 42, 0.12) 80%,
+      transparent 100%);
+}
+
+.tf-crowd__stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 290px;
+}
+
+.tf-crowd__walker-track {
+  position: absolute;
+  left: 0;
+  width: 120px;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.tf-crowd__walk-right {
+  animation-name: tfCrowdTraverseRight;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.tf-crowd__walk-left {
+  animation-name: tfCrowdTraverseLeft;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes tfCrowdTraverseRight {
+  0% {
+    transform: translateX(-160px);
+  }
+
+  100% {
+    transform: translateX(calc(100vw + 160px));
+  }
+}
+
+@keyframes tfCrowdTraverseLeft {
+  0% {
+    transform: translateX(calc(100vw + 160px));
+  }
+
+  100% {
+    transform: translateX(-160px);
+  }
+}
+
+.tf-crowd__walker-figure {
+  --stride-duration: 0.85s;
+  position: relative;
+  width: 120px;
+  height: 218px;
+}
+
+.tf-crowd__body-flip {
+  width: 100%;
+  height: 100%;
+}
+
+.tf-crowd__walker-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.tf-crowd__head-3d-wrap {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.tf-crowd__head-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.24));
+}
+
+.tf-crowd__floor-shadow {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 48px;
+  height: 7px;
+  margin-left: -24px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.14);
+  animation: tfCrowdShadowPulse calc(var(--stride-duration) / 2) ease-in-out infinite;
+}
+
+.tf-crowd__stride-bob {
+  animation: tfCrowdStepBob calc(var(--stride-duration) / 2) ease-in-out infinite;
+}
+
+.tf-crowd__leg-front {
+  animation: tfCrowdSwingLegFront var(--stride-duration) ease-in-out infinite;
+}
+
+.tf-crowd__leg-back {
+  animation: tfCrowdSwingLegBack var(--stride-duration) ease-in-out infinite;
+}
+
+.tf-crowd__arm-front {
+  animation: tfCrowdSwingArmFront var(--stride-duration) ease-in-out infinite;
+}
+
+.tf-crowd__arm-back {
+  animation: tfCrowdSwingArmBack var(--stride-duration) ease-in-out infinite;
+}
+
+@keyframes tfCrowdStepBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes tfCrowdSwingLegFront {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes tfCrowdSwingLegBack {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes tfCrowdSwingArmFront {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes tfCrowdSwingArmBack {
+  0%,
+  100% {
+    transform: rotate(14deg);
+  }
+
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes tfCrowdShadowPulse {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scaleX(1);
+  }
+
+  50% {
+    opacity: 0.1;
+    transform: scaleX(0.9);
+  }
+}
+
+.tf-crowd__center-person-wrap {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  width: 140px;
+  height: 245px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tf-crowd__center-person-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+  animation: tfCrowdCalmBreath 4.2s ease-in-out infinite;
+}
+
+.tf-crowd__center-head-3d {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.tf-crowd__center-head-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.24));
+}
+
+.tf-crowd__center-person-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tf-crowd__center-floor-shadow {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 72px;
+  height: 9px;
+  margin-left: -36px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.16);
+}
+
+@keyframes tfCrowdCalmBreath {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(1.012);
+  }
+}
+
+.tf-crowd__caption-bar {
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  padding: 0.6rem clamp(1.25rem, 4vw, 3rem);
+  background: #ffffff;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: rgba(15, 23, 42, 0.58);
+}
+
+.tf-crowd__caption-stacks {
+  color: #0284c7;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 900px) {
+  .tf-crowd {
+    height: 300px;
+  }
+
+  .tf-crowd__stage {
+    height: 240px;
+  }
+
+  .tf-crowd__walker-track {
+    width: 100px;
+  }
+
+  .tf-crowd__center-person-wrap {
+    transform: translateX(-50%) scale(0.84);
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .tf-crowd {
+    height: 255px;
+  }
+
+  .tf-crowd__stage {
+    height: 200px;
+  }
+
+  .tf-crowd__walker-track {
+    width: 84px;
+  }
+
+  .tf-crowd__center-person-wrap {
+    transform: translateX(-50%) scale(0.7);
+  }
+
+  .tf-crowd__caption-stacks {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-crowd__walk-right,
+  .tf-crowd__walk-left,
+  .tf-crowd__stride-bob,
+  .tf-crowd__leg-front,
+  .tf-crowd__leg-back,
+  .tf-crowd__arm-front,
+  .tf-crowd__arm-back,
+  .tf-crowd__floor-shadow,
+  .tf-crowd__center-person-inner {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   CREATIVE 404 DESIGN #7 — 3D GLASS PRISM CUBE (.tf-404v7)
+   ========================================================================== */
+.tf-404v7 {
+  --cube-half: 64px;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 6.5rem 1.5rem 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #131c2e 0%, #0d1017 58%, #07080c 100%);
+}
+
+.tf-404v7__glow {
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.16) 0%, transparent 70%);
+  filter: blur(45px);
+  pointer-events: none;
+}
+
+.tf-404v7__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tf-404v7__badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  color: rgba(0, 229, 255, 0.85);
+  margin-bottom: 1.75rem;
+}
+
+.tf-404v7__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.tf-404v7__digit {
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(6rem, 18vw, 13.25rem);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #ffffff 18%, #60a5fa 72%, #00e5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tf-404v7__cube-scene {
+  width: calc(var(--cube-half) * 2);
+  height: calc(var(--cube-half) * 2);
+  padding: 0;
+  border: none;
+  background: transparent;
+  perspective: 750px;
+  cursor: pointer;
+}
+
+.tf-404v7__cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tf-404v7__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: rgba(0, 229, 255, 0.75);
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(0, 128, 255, 0.04));
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.14);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.tf-404v7__face--front  { transform: rotateY(0deg) translateZ(var(--cube-half)); }
+.tf-404v7__face--back   { transform: rotateY(180deg) translateZ(var(--cube-half)); }
+.tf-404v7__face--right  { transform: rotateY(90deg) translateZ(var(--cube-half)); }
+.tf-404v7__face--left   { transform: rotateY(-90deg) translateZ(var(--cube-half)); }
+.tf-404v7__face--top    { transform: rotateX(90deg) translateZ(var(--cube-half)); }
+.tf-404v7__face--bottom { transform: rotateX(-90deg) translateZ(var(--cube-half)); }
+
+.tf-404v7__core-emblem {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.55));
+}
+
+.tf-404v7__headline {
+  margin-top: 2.5rem;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tf-404v7__cta {
+  margin-top: 1.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.9rem 1.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: transform 0.24s ease, background 0.24s ease, color 0.24s ease;
+}
+
+.tf-404v7__cta svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.24s ease;
+}
+
+.tf-404v7__cta:hover {
+  transform: translateY(-2px);
+  background: #00e5ff;
+  color: #050a14;
+}
+
+.tf-404v7__cta:hover svg {
+  transform: translateX(4px);
+}
+
+.tf-404v7__hint {
+  margin-top: 1.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.36);
+}
+
+@media screen and (max-width: 580px) {
+  .tf-404v7 {
+    --cube-half: 44px;
+  }
+
+  .tf-404v7__face {
+    font-size: 1.4rem;
+  }
+
+  .tf-404v7__core-emblem {
+    width: 34px;
+    height: 34px;
   }
 }

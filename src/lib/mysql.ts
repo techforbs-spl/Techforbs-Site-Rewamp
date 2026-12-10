@@ -153,6 +153,66 @@ async function migrateLegacyPortfolioSlugsInMysql(pool: Pool): Promise<void> {
   global.__techforbsLegacySlugsMigrated = true;
 
   try {
+    // Replace legacy Hype Distribution rows with Structural Acrylic Systems
+    const sasProject = PORTFOLIO_SHOWCASE_DATA.find(
+      (item) => item.id === "structural-acrylic-systems"
+    );
+    const sasStudy = PORTFOLIO_CASE_STUDIES["structural-acrylic-systems"];
+    if (sasProject) {
+      const [hypeRows] = await pool.query<PortfolioRow[]>(
+        `SELECT id, sort_order FROM portfolio_projects
+         WHERE id IN ('07-hype-distribution', 'hype-distribution') OR LOWER(brand) LIKE '%hype%'`
+      );
+      if (hypeRows.length > 0) {
+        const targetSortOrder = hypeRows[0].sort_order ?? 6;
+        await pool.query(
+          `DELETE FROM portfolio_projects
+           WHERE id IN ('07-hype-distribution', 'hype-distribution', 'structural-acrylic-systems')
+              OR LOWER(brand) LIKE '%hype%'`
+        );
+        await pool.query(
+          `INSERT INTO portfolio_projects (
+            id, sort_order, brand, title, description, image, image_public_id,
+            bg_color, logo_src, logo_public_id, logo_alt, logo_mode, category,
+            industry, deliverable, tags_json, is_published
+          ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 1)`,
+          [
+            sasProject.id,
+            targetSortOrder,
+            sasProject.brand,
+            sasProject.title,
+            sasProject.description,
+            sasProject.image,
+            sasProject.bgColor || "#0c3556",
+            sasProject.logoSrc,
+            sasProject.logoAlt || sasProject.brand,
+            sasProject.logoMode === "original" ? "original" : "white-filter",
+            sasProject.category,
+            sasProject.industry,
+            sasProject.deliverable,
+            JSON.stringify(sasProject.tags),
+          ]
+        );
+      }
+    }
+    if (sasStudy) {
+      const [hypeCases] = await pool.query<CountRow[]>(
+        `SELECT COUNT(*) AS total FROM portfolio_case_studies
+         WHERE id IN ('07-hype-distribution', 'hype-distribution')`
+      );
+      if (Number(hypeCases[0]?.total ?? 0) > 0) {
+        await pool.query(
+          "DELETE FROM portfolio_case_studies WHERE id IN ('07-hype-distribution', 'hype-distribution')"
+        );
+        await pool.query(
+          `INSERT INTO portfolio_case_studies (id, study_json)
+           VALUES (?, ?)
+           ON DUPLICATE KEY UPDATE study_json = VALUES(study_json)`,
+          [sasStudy.id, JSON.stringify(sasStudy)]
+        );
+      }
+    }
+
     for (const [oldId, newId] of Object.entries(LEGACY_PORTFOLIO_SLUG_MAP)) {
       const [oldProjects] = await pool.query<CountRow[]>(
         "SELECT COUNT(*) AS total FROM portfolio_projects WHERE id = ?",

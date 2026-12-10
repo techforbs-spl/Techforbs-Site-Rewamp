@@ -10,26 +10,6 @@ async function scrollElementIntoView(
   lenis?: LenisInstance | null,
   immediate = false
 ) {
-  const stage = document.getElementById("solutions-portfolio-stage");
-  if (stage && el !== stage && stage.contains(el) && el.id !== "solutions-section") {
-    try {
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      const pinSt = ScrollTrigger.getById("solutions-pin");
-      if (pinSt) {
-        const offsetInsideStage =
-          el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-        const targetY = pinSt.end + offsetInsideStage - 70;
-        if (lenis) {
-          lenis.scrollTo(targetY, { immediate });
-        } else {
-          window.scrollTo({ top: targetY, behavior: immediate ? "auto" : "smooth" });
-        }
-        return;
-      }
-    } catch {
-      // Fallback cleanly to standard smooth scroll
-    }
-  }
   if (lenis) {
     lenis.scrollTo(el, { offset: -70, immediate });
   } else {

@@ -239,24 +239,26 @@ export default function HireDeveloperPage({
                   </div>
                 </div>
 
-                {/* Sticky Right Founder Card matching Tech & Service pages */}
+                {/* Sticky Right Engineering Card (Dedicated Hire Showcase) */}
                 <aside className="tech-aside mobile-fixed is-sticky">
                   <div className="cta-bn__ceo">
                     <div className="hide-mob-landscape">
                       <div className="cta-bn__img">
                         <img
-                          src="/images/technologies/sunil-panchani-director.webp"
+                          src="/images/hire/hire-pages-aside.jpeg"
                           loading="lazy"
-                          width={120}
-                          height={120}
-                          alt="Sunil Panchani, Founder & Director of TechForbs"
-                          title="Sunil Panchani, Founder & Director of TechForbs"
+                          decoding="async"
+                          width={192}
+                          height={192}
+                          alt={`${config.hero.roleTitle} workspace at TechForbs`}
+                          title={config.hero.roleTitle}
                           className="img_cover"
+                          style={{ objectPosition: "center center" }}
                         />
                       </div>
                       <div className="cta-bn__content">
-                        <div className="cta-bn__name">Sunil Panchani</div>
-                        <div className="cta-bn__position">Founder &amp; Director</div>
+                        <div className="cta-bn__name">{config.hero.roleTitle}</div>
+                        <div className="cta-bn__position">{config.hero.focusLabel}</div>
                       </div>
                     </div>
                     <a

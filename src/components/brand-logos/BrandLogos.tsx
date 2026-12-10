@@ -84,7 +84,7 @@ export default function BrandLogos({
                     className="awards-grid__image"
                     style={{
                       maxHeight: logo.maxHeight || "70px",
-                      maxWidth: logo.maxWidth || "280px",
+                      maxWidth: logo.maxWidth ? `min(100%, ${logo.maxWidth})` : "min(100%, 240px)",
                       width: "auto",
                       height: "auto",
                       objectFit: "contain",

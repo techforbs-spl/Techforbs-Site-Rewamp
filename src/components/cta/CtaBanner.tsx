@@ -117,19 +117,20 @@ export default function CtaBanner({
         <div className="cta-bn__ceo">
           <div className="cta-bn__img">
             <img
-              src="/images/technologies/sunil-panchani-director.webp"
+              src="/images/team/karan-pawar.jpg"
               loading="lazy"
               decoding="async"
               width={120}
               height={120}
-              alt="Sunil Panchani photo, Founder & Director of TechForbs"
-              title="Sunil Panchani, Founder & Director of TechForbs"
+              alt="Karan Pawar photo, Team Lead at TechForbs"
+              title="Karan Pawar, Team Lead at TechForbs"
               className="img_cover"
+              style={{ objectPosition: "center 18%" }}
             />
           </div>
           <div className="cta-bn__content">
-            <h4 className="cta-bn__name">Sunil Panchani</h4>
-            <p className="cta-bn__position">Founder &amp; Director</p>
+            <h4 className="cta-bn__name">Karan Pawar</h4>
+            <p className="cta-bn__position">Team Lead</p>
           </div>
         </div>
       </div>

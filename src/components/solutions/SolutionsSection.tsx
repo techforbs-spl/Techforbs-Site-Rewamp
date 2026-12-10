@@ -63,17 +63,17 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
         mm.add("(min-width: 992px)", () => {
           if (!sectionRef.current) return;
           const total = solutions.length;
-          const stageEl = sectionRef.current.closest<HTMLElement>("#solutions-portfolio-stage");
-          const pinTarget = stageEl ?? sectionRef.current;
           const st = ScrollTrigger.create({
             id: "solutions-pin",
-            trigger: pinTarget,
+            trigger: sectionRef.current,
             pin: true,
+            pinSpacing: true,
             start: "top top",
-            end: "+=1200",
+            end: "+=1100",
             scrub: 0.2,
             anticipatePin: 1,
             refreshPriority: 1,
+            invalidateOnRefresh: true,
             onUpdate: (self) => {
               const step = Math.min(
                 total - 1,

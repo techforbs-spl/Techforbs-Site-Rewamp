@@ -69,10 +69,10 @@ const PORTFOLIO_SEO_OVERRIDES: Record<string, PortfolioCaseStudySeoOverride> = {
     description:
       "TechForbs partnered with Finarkein to showcase autonomous BFSI data analytics serving SBI Cards, Hero FinCorp, Aditya Birla Capital, and UTI.",
   },
-  "hype-distribution": {
-    title: "HYPE Distribution B2B Wholesale Study | TechForbs",
+  "structural-acrylic-systems": {
+    title: "Structural Acrylic Systems Case Study | TechForbs",
     description:
-      "TechForbs engineered Hype Distribution's age-verified (21+) WooCommerce B2B wholesale hub in Texas for high-volume bulk ordering and fulfillment.",
+      "TechForbs engineered Structural Acrylic Systems' digital flagship showcasing monolithic acrylic pool panels, FEA load modeling, and global marine installations.",
   },
   digicio: {
     title: "Digicio Enterprise Tech Partner Study | TechForbs",
