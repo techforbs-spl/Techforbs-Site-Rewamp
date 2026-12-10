@@ -79,7 +79,8 @@ export default function BrandLogos({
                     decoding="async"
                     width={logo.width}
                     height={logo.height}
-                    alt={logo.alt}
+                    alt={logo.alt || logo.name}
+                    title={logo.name || logo.alt}
                     className="awards-grid__image"
                     style={{
                       maxHeight: logo.maxHeight || "70px",
@@ -109,7 +110,8 @@ export default function BrandLogos({
                         decoding="async"
                         width={logo.width}
                         height={logo.height}
-                        alt={logo.alt}
+                        alt={logo.alt || logo.name}
+                        title={logo.name || logo.alt}
                         className="awards-grid__image awards-marquee-img"
                       />
                       <BrandLogoOverlayLink logo={logo} />
@@ -126,15 +128,16 @@ export default function BrandLogos({
                         key={`r2-${logo.id || logo.name}-${idx}`}
                         className="awards-grid__item awards-marquee-item"
                       >
-                        <img
-                          src={logo.src}
-                          loading="lazy"
-                          decoding="async"
-                          width={logo.width}
-                          height={logo.height}
-                          alt={logo.alt}
-                          className="awards-grid__image awards-marquee-img"
-                        />
+                      <img
+                        src={logo.src}
+                        loading="lazy"
+                        decoding="async"
+                        width={logo.width}
+                        height={logo.height}
+                        alt={logo.alt || logo.name}
+                        title={logo.name || logo.alt}
+                        className="awards-grid__image awards-marquee-img"
+                      />
                         <BrandLogoOverlayLink logo={logo} />
                       </div>
                     ))}

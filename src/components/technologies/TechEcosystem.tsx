@@ -70,6 +70,7 @@ export default function TechEcosystem({
                       width={56}
                       height={56}
                       alt={item.alt ?? `${item.name} logo`}
+                      title={item.alt ?? `${item.name} logo`}
                       className="tech-ecosystem-item-image tf-eco-icon-img"
                     />
                   </div>

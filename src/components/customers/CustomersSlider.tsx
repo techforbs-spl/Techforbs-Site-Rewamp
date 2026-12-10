@@ -54,7 +54,8 @@ export default function CustomersSlider({
               src={card.bgImage}
               width={540}
               height={460}
-              alt={card.brand}
+              alt={`${card.brand} showcase background`}
+              title={`${card.brand} Showcase`}
               loading="lazy"
               decoding="async"
             />
@@ -67,6 +68,7 @@ export default function CustomersSlider({
                 height={48}
                 src={card.logo}
                 alt={card.brand}
+                title={card.brand}
                 className="customers__item-logo"
               />
             </div>

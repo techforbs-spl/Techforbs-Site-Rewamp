@@ -788,7 +788,7 @@ body {
   position: absolute !important;
   top: 0.5rem !important;
   left: 50% !important;
-  transform: translateX(-50%) scale(var(--hero-bg-scale, 1)) !important;
+  transform: translateX(-50%) scale(var(--hero-bg-scale, 1));
   transform-origin: 78% 40% !important;
   filter: brightness(0.86) contrast(1.04) !important;
   will-change: transform;
@@ -2613,11 +2613,14 @@ body {
   outline: none !important;
 }
 
-.contact__form-field.contact__form-textarea {
+.contact__form-field.contact__form-textarea,
+.contact__form-field.is-text-area {
+  min-height: 9.3125rem !important;
   height: 9.3125rem !important;
   padding-top: 1rem !important;
   padding-bottom: 1rem !important;
-  resize: none !important;
+  line-height: 1.5 !important;
+  resize: vertical !important;
 }
 
 .button-wrapper.contact__form-buttons {
@@ -12750,5 +12753,150 @@ footer.footer,
   .tf-tech-page .tech-hero-bg {
     height: clamp(19.5rem, 80vw, 23.5rem) !important;
     object-position: 86% 52% !important;
+  }
+}
+
+/* ==========================================================================
+   FRAME-0 SMOOTH OPENING ENTRANCE & SCROLL LOCK (ALL DEVICES & ALL ROUTES)
+   Runs on CSS first-paint (t = 0ms) without post-hydration flash or CLS.
+   ========================================================================== */
+html.tf-opening-lock,
+html.tf-opening-lock body {
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+@keyframes tfNavDropIn {
+  from {
+    opacity: 0.02;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tfHeroStageZoom {
+  from {
+    transform: translateX(-50%) scale(1.045);
+  }
+  to {
+    transform: translateX(-50%) scale(var(--hero-bg-scale, 1));
+  }
+}
+
+@keyframes tfHeroInnerStageZoom {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes tfHeroLineMask {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tfHeroFadeRise {
+  from {
+    opacity: 0.02;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tfHeroBagIntro {
+  from {
+    opacity: 0.04;
+    transform: translate3d(0, 24px, 0) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.tf-opening-active .header {
+    animation: tfNavDropIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
+  }
+
+  /* Home Hero Frame-0 Coordinated Opening */
+  html.tf-opening-active .hero__content-top-bg {
+    animation: tfHeroStageZoom 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+  }
+
+  html.tf-opening-active .hero-text-line-1 .hero-word-text {
+    animation: tfHeroLineMask 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+
+  html.tf-opening-active .hero-text-line-2 .hero-word-text {
+    animation: tfHeroLineMask 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  }
+
+  html.tf-opening-active .hero__content-text,
+  html.tf-opening-active .hero__content-buttons {
+    animation: tfHeroFadeRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  }
+
+  html.tf-opening-active .hero-3d-stage-container .hero__3d-wrapper.hero-poster-float {
+    animation: tfHeroBagIntro 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both,
+      tfHeroPosterFloat 3.6s ease-in-out 1s infinite;
+  }
+
+  html.tf-opening-active .hero-3d-stage-container .hero__3d-wrapper:not(.hero-poster-float) {
+    animation: tfHeroBagIntro 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+
+  /* Inner Pages (Services, Tech, Hire, About, Portfolio, Blog) Frame-0 Opening */
+  html.tf-opening-active .services-hero .service-hero-bg,
+  html.tf-opening-active .tf-tech-hero .tech-hero-bg,
+  html.tf-opening-active .article-hero-bg {
+    animation: tfHeroInnerStageZoom 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0s both;
+  }
+
+  html.tf-opening-active .services-hero .service_logo,
+  html.tf-opening-active .services-hero .service-hero-title,
+  html.tf-opening-active .tf-tech-hero .tech-hero-title,
+  html.tf-opening-active .tf-hire-hero-title,
+  html.tf-opening-active .tf-blog-page .blog-hero-title,
+  html.tf-opening-active .tf-portfolio-page .cases-hero-title-wrap,
+  html.tf-opening-active .case-template-hero .case-template-hero-label,
+  html.tf-opening-active .case-template-hero .case-template-hero-title,
+  html.tf-opening-active .article-hero .news_info,
+  html.tf-opening-active .article-hero-title {
+    animation: tfHeroFadeRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+
+  html.tf-opening-active .services-hero .service-hero__content-text,
+  html.tf-opening-active .tf-tech-hero .tech-hero-text,
+  html.tf-opening-active .tf-hire-hero-desc,
+  html.tf-opening-active .tf-blog-page .blog-hero-text,
+  html.tf-opening-active .tf-portfolio-page .cases-hero-text {
+    animation: tfHeroFadeRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  }
+
+  html.tf-opening-active .services-hero .button-wrap,
+  html.tf-opening-active .services-hero .tf-hero-btn-wrap,
+  html.tf-opening-active .tf-tech-hero .button-wrap,
+  html.tf-opening-active .tf-hire-hero-actions {
+    animation: tfHeroFadeRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  }
+
+  html.tf-opening-active .tf-hire-hero-monument,
+  html.tf-opening-active .tf-hero-window,
+  html.tf-opening-active .tf-portfolio-page .cases-hero-windows,
+  html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
+    animation: tfHeroBagIntro 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
   }
 }

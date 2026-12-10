@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cx } from "@/components/types";
 import { navigateToSection } from "@/components/smooth-scroll/SmoothScroll";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import { handleImageFallback } from "@/lib/imageFallback";
 import type { CmsNavItem, CmsNavSubLink, ServiceIconKey } from "@/data/siteCmsDefaults";
 
 export interface NavbarProps {
@@ -466,6 +467,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
                               width={36}
                               height={36}
                               alt={sub.label}
+                              title={sub.label}
                               className="header__nav-sub-icon"
                               style={{ width: "36px", height: "36px", objectFit: "contain" }}
                             />
@@ -506,22 +508,26 @@ export default function Navbar({ className }: NavbarProps = {}) {
             style={{ display: "flex", alignItems: "center" }}
           >
             <img
-              src={navCfg.logoDesktop}
+              src={navCfg.logoDesktop || "/images/brand/techforbs-logo-white.webp"}
               loading="eager"
               fetchPriority="high"
               width={200}
               height={27}
+              onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
               className="header__logo-image header__logo-image--desktop"
               alt={navCfg.logoAlt || "TechForbs"}
+              title={navCfg.logoAlt || "TechForbs"}
             />
             <img
-              src={navCfg.logoMobile}
+              src={navCfg.logoMobile || "/images/brand/techforbs-emblem.webp"}
               loading="eager"
               fetchPriority="high"
               width={36}
               height={23}
+              onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
               className="header__logo-image header__logo-image--mobile"
               alt={navCfg.logoAlt || "TechForbs"}
+              title={navCfg.logoAlt || "TechForbs"}
             />
           </Link>
 

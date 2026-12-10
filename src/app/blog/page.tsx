@@ -25,11 +25,13 @@ export default function BlogPage() {
             <div className="tech-hero-gradient" />
             <div className="blog-hero-inner">
               <img
-                src="/images/blog/blog-hero.avif"
-                alt=""
+                src="/images/blog/blog-hero.webp"
+                alt="TechForbs technology blog editorial backdrop"
+                title="TechForbs Technology Blog"
+                width={2136}
+                height={1101}
                 loading="eager"
                 className="tech-hero-bg"
-                aria-hidden="true"
               />
               <div className="service-hero__content">
                 <div className="services-hero-title-wrap">
@@ -92,6 +94,9 @@ export default function BlogPage() {
                           itemProp="image"
                           src={post.coverImage}
                           alt={post.title}
+                          title={post.title}
+                          width={1200}
+                          height={900}
                           loading="lazy"
                           className="news__img"
                         />

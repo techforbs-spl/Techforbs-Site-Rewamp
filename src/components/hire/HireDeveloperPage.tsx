@@ -250,12 +250,13 @@ export default function HireDeveloperPage({
                           width={120}
                           height={120}
                           alt="Sunil Panchani, Founder & Director of TechForbs"
+                          title="Sunil Panchani, Founder & Director of TechForbs"
                           className="img_cover"
                         />
                       </div>
                       <div className="cta-bn__content">
                         <div className="cta-bn__name">Sunil Panchani</div>
-                        <div className="cta-bn__position">Founder &amp; Director, TechForbs</div>
+                        <div className="cta-bn__position">Founder &amp; Director</div>
                       </div>
                     </div>
                     <a
@@ -452,6 +453,12 @@ export default function HireDeveloperPage({
           <TestimonialsSection
             label="TESTIMONIALS"
             title="What Client Says About TechForbs?"
+            excludeKeywords={
+              config.slug === "hire-wordpress-developers" ||
+              config.slug === "hire-woocommerce-developers"
+                ? ["shopify"]
+                : undefined
+            }
           />
 
           {/* =================================================================

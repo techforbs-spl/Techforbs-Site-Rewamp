@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { PortfolioShowcaseItem } from "@/data/siteData";
 import type { PortfolioCaseStudy } from "@/data/portfolioCaseStudies";
+import { handleImageFallback } from "@/lib/imageFallback";
 import Navbar from "@/components/navigation/Navbar";
 import PortfolioCard from "@/components/portfolio/PortfolioCard";
 import ContactSection from "@/components/contact/ContactSection";
@@ -60,25 +61,7 @@ export default function PortfolioCaseStudyView({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
-      // Hero stagger entrance
-      gsap.fromTo(
-        [
-          ".case-template-hero .case-template-hero-label",
-          ".case-template-hero .case-template-hero-title",
-          ".case-template-hero .case-template-hero-thumb-wrapper",
-        ],
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.78,
-          stagger: 0.1,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        }
-      );
-
-      // Narrative sections reveal on scroll
+      // Hero entrance is handled immediately on frame 0 via CSS; animate narrative sections on scroll.
       const sections = rootRef.current?.querySelectorAll(
         "main > section:not(.case-template-hero) .case-container"
       );
@@ -159,7 +142,13 @@ export default function PortfolioCaseStudyView({
                 <img
                   src={study.heroImage}
                   alt={`${study.brand} project hero showcase`}
+                  title={`${study.brand} project hero showcase`}
+                  width={1440}
+                  height={860}
                   loading="eager"
+                  onError={(e) =>
+                    handleImageFallback(e, "/images/portfolio/techforbs-home-hero.jpg")
+                  }
                   className="tf-case-hero-img"
                 />
               </div>
@@ -251,7 +240,13 @@ export default function PortfolioCaseStudyView({
                   <img
                     src={study.challengeImage}
                     alt={`${study.brand} architecture overview`}
+                    title={`${study.brand} architecture overview`}
+                    width={1440}
+                    height={860}
                     loading="lazy"
+                    onError={(e) =>
+                      handleImageFallback(e, "/images/portfolio/techforbs-home-hero.jpg")
+                    }
                     className="img_cover"
                   />
                 </div>
@@ -283,7 +278,16 @@ export default function PortfolioCaseStudyView({
                         <img
                           src={study.quoteAuthorAvatar}
                           alt={study.quoteAuthorName}
+                          title={study.quoteAuthorName}
+                          width={320}
+                          height={320}
                           loading="lazy"
+                          onError={(e) =>
+                            handleImageFallback(
+                              e,
+                              "/images/technologies/sunil-panchani-director.webp"
+                            )
+                          }
                           className="img_cover tf-case-author-avatar"
                         />
                       </div>
@@ -357,7 +361,13 @@ export default function PortfolioCaseStudyView({
                   <img
                     src={study.implementationImage}
                     alt={`${study.brand} implementation showcase`}
+                    title={`${study.brand} implementation showcase`}
+                    width={1440}
+                    height={860}
                     loading="lazy"
+                    onError={(e) =>
+                      handleImageFallback(e, "/images/portfolio/techforbs-home-hero.jpg")
+                    }
                     className="img_cover"
                   />
                 </div>
@@ -423,7 +433,13 @@ export default function PortfolioCaseStudyView({
                         <img
                           src={imgSrc}
                           alt={`${study.brand} visual ${idx + 1}`}
+                          title={`${study.brand} visual ${idx + 1}`}
+                          width={1440}
+                          height={860}
                           loading="lazy"
+                          onError={(e) =>
+                            handleImageFallback(e, "/images/portfolio/techforbs-home-hero.jpg")
+                          }
                           className="img_cover"
                         />
                       </div>

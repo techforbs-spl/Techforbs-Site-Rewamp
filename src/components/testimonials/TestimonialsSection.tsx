@@ -14,6 +14,8 @@ export interface TestimonialsSectionProps extends SectionBaseProps {
   title?: string;
   /** Testimonial cards. Defaults to the six verified TechForbs clients. */
   testimonials?: StackedTestimonial[];
+  /** Optional lowercase keywords excluded from matching testimonials (e.g. ["shopify"] on WP/WooCommerce pages). */
+  excludeKeywords?: string[];
 }
 
 /**
@@ -38,9 +40,13 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
   const className = props.className;
   const label = props.label ?? cmsTesti.label;
   const title = props.title ?? cmsTesti.title;
-  const testimonials = (props.testimonials ?? cmsTesti.items).filter(
-    (t) => t.visible !== false
-  );
+  const normalizedExcludes = (props.excludeKeywords ?? []).map((kw) => kw.toLowerCase());
+  const testimonials = (props.testimonials ?? cmsTesti.items).filter((t) => {
+    if (t.visible === false) return false;
+    if (normalizedExcludes.length === 0) return true;
+    const haystack = `${t.name} ${t.company} ${t.pullQuote} ${t.fullQuote}`.toLowerCase();
+    return !normalizedExcludes.some((kw) => haystack.includes(kw));
+  });
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const deckRef = useRef<HTMLDivElement | null>(null);
@@ -382,6 +388,7 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                       <img
                         src={resolveTestimonialAvatar(t.avatar, t.name)}
                         alt={t.name}
+                        title={t.name}
                         width={56}
                         height={56}
                         className="testimonials-deck-avatar"
@@ -399,6 +406,7 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                       <img
                         src={t.logo}
                         alt={t.company}
+                        title={t.company}
                         width={140}
                         height={42}
                         className="testimonial-card__brand-logo"

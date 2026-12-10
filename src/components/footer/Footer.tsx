@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { cx } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import { handleImageFallback } from "@/lib/imageFallback";
 import type { CmsFooterConfig } from "@/data/siteCmsDefaults";
 
 export interface FooterProps {
@@ -40,12 +41,14 @@ export default function Footer({ className, config }: FooterProps = {}) {
                   className="footer__logo-link w-inline-block w--current"
                 >
                   <img
-                    src={footer.logoSrc}
+                    src={footer.logoSrc || "/images/brand/techforbs-logo-white.webp"}
                     loading="lazy"
                     decoding="async"
                     width={220}
                     height={30}
+                    onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
                     alt={footer.logoAlt || "TechForbs"}
+                    title={footer.logoAlt || "TechForbs"}
                     className="footer__logo-image"
                     style={{
                       height: "36px",
@@ -102,6 +105,7 @@ export default function Footer({ className, config }: FooterProps = {}) {
                         width={20}
                         height={20}
                         alt={footer.socialLabel || "TechForbs on LinkedIn"}
+                        title={footer.socialLabel || "TechForbs on LinkedIn"}
                         className="button-socials-icon"
                         style={{ width: "20px", height: "20px", display: "block" }}
                       />
@@ -133,7 +137,9 @@ export default function Footer({ className, config }: FooterProps = {}) {
                       <img
                         src={footer.emblemSrc}
                         loading="lazy"
+                        onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
                         alt="TechForbs brand mark"
+                        title="TechForbs Brand Emblem"
                         width={28}
                         height={18}
                         style={{

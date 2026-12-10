@@ -12,9 +12,13 @@ const EMBEDDED_SHOPIFY_SVG = `<svg width="56" height="56" viewBox="0 0 56 56" fi
 <path d="M29.3889 20.0573L27.266 26.3719C27.266 26.3719 25.4061 25.3792 23.1263 25.3792C19.7839 25.3792 19.6157 27.4767 19.6157 28.0053C19.6157 30.8893 27.1335 31.9943 27.1335 38.7496C27.1335 44.0644 23.7626 47.4867 19.2174 47.4867C13.7631 47.4867 10.9739 44.0922 10.9739 44.0922L12.4343 39.267C12.4343 39.267 15.3014 41.7285 17.7207 41.7285C19.3016 41.7285 19.9446 40.4839 19.9446 39.5744C19.9446 35.8125 13.7769 35.6447 13.7769 29.463C13.7769 24.2602 17.5113 19.2253 25.0494 19.2253C27.954 19.2253 29.3889 20.0573 29.3889 20.0573Z" fill="white"/>
 </svg>`;
 
-export default function Hero3DCanvas() {
+export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
   const [hasWebGLFallback, setHasWebGLFallback] = useState(false);
 
   useEffect(() => {
@@ -230,16 +234,17 @@ export default function Hero3DCanvas() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const entranceStart = performance.now();
-    const entranceDurationMs = 950;
+    const entranceDurationMs = 700;
     const entranceState = {
-      scale: prefersReducedMotion ? 1 : 0.78,
-      spinOffset: prefersReducedMotion ? 0 : -Math.PI * 0.85,
-      yOffset: prefersReducedMotion ? 0 : -6,
+      scale: prefersReducedMotion ? 1 : 0.96,
+      spinOffset: prefersReducedMotion ? 0 : -Math.PI * 0.25,
+      yOffset: prefersReducedMotion ? 0 : -2,
     };
 
     // Continuous Autonomous Floating & Subtle Bobbing Animation
     let animId: number;
     let lastTime = entranceStart;
+    let signaledReady = false;
 
     function animate(now: number) {
       animId = requestAnimationFrame(animate);
@@ -249,9 +254,9 @@ export default function Hero3DCanvas() {
       if (!prefersReducedMotion) {
         const progress = Math.min(1, (now - entranceStart) / entranceDurationMs);
         const eased = 1 - Math.pow(1 - progress, 3);
-        entranceState.scale = 0.78 + (1 - 0.78) * eased;
-        entranceState.spinOffset = -Math.PI * 0.85 * (1 - eased);
-        entranceState.yOffset = -6 * (1 - eased);
+        entranceState.scale = 0.96 + (1 - 0.96) * eased;
+        entranceState.spinOffset = -Math.PI * 0.25 * (1 - eased);
+        entranceState.yOffset = -2 * (1 - eased);
       }
 
       // 1. Continuous smooth rotation around Y axis + entrance spin offset
@@ -274,6 +279,10 @@ export default function Hero3DCanvas() {
       logoGroup.rotation.z = floatRollZ;
 
       renderer.render(scene, camera);
+      if (!signaledReady) {
+        signaledReady = true;
+        onReadyRef.current?.();
+      }
     }
 
     animId = requestAnimationFrame(animate);
@@ -314,6 +323,7 @@ export default function Hero3DCanvas() {
         <Image
           src="/images/brand/shopify-hero-logo.png"
           alt="Shopify Partner"
+          title="Shopify Partner"
           width={280}
           height={320}
           priority

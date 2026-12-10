@@ -1,0 +1,51 @@
+# TechForbs Services Private Limited
+
+> TechForbs engineers high-converting Shopify stores, enterprise WordPress & WooCommerce platforms, custom React/Next.js & Node.js/Laravel web applications, and AI automation systems for fast-growing global brands.
+
+- Website: https://www.techforbs.com
+- Contact Email: info@techforbs.com
+- Direct Phone: +91 971 401 9476
+- Headquarters: E-1219, Ganesh Glory 11, S.G. Highway, Ahmedabad, Gujarat 382470, India
+
+## Core Pages
+- [Home](https://www.techforbs.com/): Overview of TechForbs digital engineering, clients, portfolio, and contact.
+- [Portfolio](https://www.techforbs.com/portfolio): Case studies across Shopify Plus, WordPress LMS, B2B WooCommerce, fintech, and architecture.
+- [About TechForbs](https://www.techforbs.com/about): Leadership, engineering philosophy, and delivery model.
+- [Blog](https://www.techforbs.com/blog): Technical guides covering AI, cloud computing, clean code, and SEO.
+
+## Technologies
+- [Shopify Development](https://www.techforbs.com/technologies/shopify)
+- [WooCommerce Development](https://www.techforbs.com/technologies/woocommerce)
+- [WordPress Agency](https://www.techforbs.com/technologies/wordpress-development-agency)
+- [React & Next.js](https://www.techforbs.com/technologies/react)
+- [Node.js](https://www.techforbs.com/technologies/node-js)
+- [Laravel](https://www.techforbs.com/technologies/laravel)
+- [PHP](https://www.techforbs.com/technologies/php)
+- [Drupal](https://www.techforbs.com/technologies/drupal)
+
+## Services
+- [Web Development](https://www.techforbs.com/services/web-development)
+- [E-commerce Development](https://www.techforbs.com/services/ecommerce-development)
+- [Shopify Services](https://www.techforbs.com/services/shopify-services)
+- [WordPress Services](https://www.techforbs.com/services/wordpress-services)
+- [AI & Automation](https://www.techforbs.com/services/ai-automation)
+- [Custom Software](https://www.techforbs.com/services/custom-software)
+- [API Integrations](https://www.techforbs.com/services/api-integrations)
+- [UI/UX Design](https://www.techforbs.com/services/ui-ux-design)
+- [Web Design](https://www.techforbs.com/services/web-design)
+- [Website Optimization](https://www.techforbs.com/services/website-optimization)
+- [Dedicated Engineering Teams](https://www.techforbs.com/services/dedicated-team)
+- [Digital Marketing](https://www.techforbs.com/services/digital-marketing)
+- [Email Marketing](https://www.techforbs.com/services/email-marketing)
+- [IT Consultation](https://www.techforbs.com/services/it-consultation)
+- [Mobile Development](https://www.techforbs.com/services/mobile-development)
+
+## Hire Dedicated Developers
+- [Hire Shopify Developers](https://www.techforbs.com/hire-shopify-developers)
+- [Hire WordPress Developers](https://www.techforbs.com/hire-wordpress-developers)
+- [Hire WooCommerce Developers](https://www.techforbs.com/hire-woocommerce-developers)
+- [Hire React Developers](https://www.techforbs.com/hire-react-developers)
+- [Hire Node.js Developers](https://www.techforbs.com/hire-node-js-developers)
+- [Hire Laravel Developers](https://www.techforbs.com/hire-laravel-developers)
+- [Hire PHP Developers](https://www.techforbs.com/hire-php-developers)
+- [Hire UI/UX Designers](https://www.techforbs.com/hire-ui-ux-designers)

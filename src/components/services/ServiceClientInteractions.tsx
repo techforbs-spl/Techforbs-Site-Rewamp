@@ -118,8 +118,10 @@ export default function ServiceClientInteractions() {
         });
       }
 
-      // Fade up reveals
-      const fadeElements = document.querySelectorAll(".fade-up-alt, .tech-service-card, .tech-service-item");
+      // Fade up reveals (hero uses frame-0 CSS animation so exclude hero elements here)
+      const fadeElements = document.querySelectorAll(
+        ".fade-up-alt:not(.services-hero .fade-up-alt), .tech-service-card, .tech-service-item"
+      );
       fadeElements.forEach((el) => {
         gsap.fromTo(
           el,

@@ -123,12 +123,13 @@ export default function CtaBanner({
               width={120}
               height={120}
               alt="Sunil Panchani photo, Founder & Director of TechForbs"
+              title="Sunil Panchani, Founder & Director of TechForbs"
               className="img_cover"
             />
           </div>
           <div className="cta-bn__content">
             <h4 className="cta-bn__name">Sunil Panchani</h4>
-            <p className="cta-bn__position">Founder &amp; Director, TechForbs</p>
+            <p className="cta-bn__position">Founder &amp; Director</p>
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@ import LegalPageView, { type LegalSectionItem } from "@/components/legal/LegalPa
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Terms & Conditions | TechForbs",
+  title: "Terms & Conditions of Service | TechForbs",
   description:
     "Terms of Service Agreement governing your use of www.techforbs.com and TechForbs Services Private Limited products and services.",
   path: "/terms",

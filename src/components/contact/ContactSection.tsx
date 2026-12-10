@@ -7,7 +7,7 @@ import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import ContactMarquee from "./ContactMarquee";
 
-const FALLBACK_RECAPTCHA_SITE_KEY = "6LdqKz8uAAAAADTmPiaH3f92NIh3hPc-_2BFP42G";
+const FALLBACK_RECAPTCHA_SITE_KEY = "6LdhCz0uAAAAAF9BW7DXFiiRUtiGof1BT4c6UvL4";
 const BUILD_TIME_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "").trim();
 const CONTACT_API_URL =
   (process.env.NEXT_PUBLIC_CONTACT_API_URL ?? "").trim().replace(/\/+$/, "") || "/api/contact";
@@ -23,30 +23,69 @@ declare global {
 
 function loadRecaptchaScript(siteKey: string): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
-  if (window.grecaptcha) return Promise.resolve();
 
   const existing = document.getElementById("google-recaptcha-v3") as HTMLScriptElement | null;
   if (existing) {
-    return new Promise((resolve, reject) => {
+    if (existing.dataset.siteKey === siteKey) {
       if (window.grecaptcha) {
-        resolve();
-        return;
+        return Promise.resolve();
       }
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Failed to load reCAPTCHA")), {
-        once: true,
-      });
-    });
+      if (existing.dataset.loaded === "1") {
+        // Script previously loaded or errored without initializing grecaptcha; replace cleanly
+        existing.remove();
+      } else {
+        return new Promise((resolve, reject) => {
+          const poll = window.setInterval(() => {
+            if (window.grecaptcha) {
+              window.clearInterval(poll);
+              resolve();
+            }
+          }, 80);
+          existing.addEventListener(
+            "load",
+            () => {
+              existing.dataset.loaded = "1";
+              window.clearInterval(poll);
+              resolve();
+            },
+            { once: true }
+          );
+          existing.addEventListener(
+            "error",
+            () => {
+              window.clearInterval(poll);
+              existing.remove();
+              reject(new Error("Failed to load reCAPTCHA"));
+            },
+            { once: true }
+          );
+          window.setTimeout(() => {
+            window.clearInterval(poll);
+            if (window.grecaptcha) resolve();
+            else reject(new Error("Timed out loading reCAPTCHA"));
+          }, 8000);
+        });
+      }
+    } else {
+      existing.remove();
+    }
   }
 
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.id = "google-recaptcha-v3";
+    script.dataset.siteKey = siteKey;
     script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load reCAPTCHA"));
+    script.onload = () => {
+      script.dataset.loaded = "1";
+      resolve();
+    };
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("Failed to load reCAPTCHA"));
+    };
     document.head.appendChild(script);
   });
 }
@@ -57,11 +96,32 @@ async function getRecaptchaToken(siteKey: string): Promise<string> {
     throw new Error("reCAPTCHA failed to initialize. Please refresh and try again.");
   }
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("reCAPTCHA timed out. Please refresh and try again."));
+    }, 9000);
+
     window.grecaptcha?.ready(() => {
       window.grecaptcha
         ?.execute(siteKey, { action: "contact_submit" })
-        .then(resolve)
-        .catch(() => reject(new Error("reCAPTCHA verification failed. Please try again.")));
+        .then((token) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          resolve(token);
+        })
+        .catch(() => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          reject(
+            new Error(
+              "reCAPTCHA verification could not run on this domain. Please refresh or email info@techforbs.com."
+            )
+          );
+        });
     });
   });
 }
@@ -117,7 +177,10 @@ function GlobalDeliveryHubList({
           <img
             src={partnerFlag || "/images/ui/flag-ca.svg"}
             loading="lazy"
+            width={16}
+            height={16}
             alt={`${partnerName} - ${partnerDesc}`}
+            title={`${partnerName} - ${partnerDesc}`}
             className="contact__info-item-icon contact__info-item-icon--partner contact__partner-flag"
           />
           <strong className={cx("contact__info-item-text contact__partner-name", textClassName)}>
@@ -169,8 +232,8 @@ export default function ContactSection(props: ContactSectionProps = {}) {
       triggered = true;
       let activeKey = BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY;
 
-      // When posting cross-origin (e.g., Hostinger -> Vercel API), sync public siteKey from API if unset at build time
-      if (!BUILD_TIME_SITE_KEY && CONTACT_API_URL.startsWith("http")) {
+      // Always sync active public siteKey from API runtime config if not baked in at build time
+      if (!BUILD_TIME_SITE_KEY) {
         try {
           const cfgRes = await fetch(CONTACT_API_URL, { method: "GET", cache: "no-store" });
           if (cfgRes.ok) {
@@ -337,8 +400,10 @@ export default function ContactSection(props: ContactSectionProps = {}) {
         <img
           src={cmsContact.backgroundImage || "/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"}
           loading="lazy"
-          alt=""
-          aria-hidden="true"
+          width={2136}
+          height={1101}
+          alt="TechForbs global contact section backdrop"
+          title="TechForbs Global Contact Backdrop"
           className="contact__inner-bg"
         />
 
@@ -388,7 +453,10 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-in.svg"
                       loading="lazy"
+                      width={16}
+                      height={16}
                       alt="India office location icon"
+                      title="India Office"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text">
@@ -401,7 +469,10 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-global.svg"
                       loading="lazy"
+                      width={16}
+                      height={16}
                       alt="Global direct contact icon"
+                      title="Global Direct Contact"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text">
@@ -485,8 +556,9 @@ export default function ContactSection(props: ContactSectionProps = {}) {
               <textarea
                 id={`${fieldIdPrefix}-message`}
                 placeholder="PROJECT DETAILS / MESSAGE"
+                rows={4}
                 maxLength={5000}
-                className="contact__form-field is-text-area w-input"
+                className="contact__form-field contact__form-textarea is-text-area w-input"
                 required
                 disabled={submitting}
                 value={formData.message}
@@ -525,7 +597,10 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-in.svg"
                       loading="lazy"
+                      width={16}
+                      height={16}
                       alt="India office location icon"
+                      title="India Office"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text text-uppercase body-smaller weight-600">
@@ -538,7 +613,10 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                     <img
                       src="/images/ui/flag-global.svg"
                       loading="lazy"
+                      width={16}
+                      height={16}
                       alt="Global direct contact icon"
+                      title="Global Direct Contact"
                       className="contact__info-item-icon"
                     />
                     <p className="contact__info-item-text text-uppercase body-smaller weight-600">

@@ -17,7 +17,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getBlogPostBySlug(slug);
   if (!post) {
-    return { title: "Article Not Found | TechForbs Blog" };
+    return buildPageMetadata({
+      title: "Article Not Found | TechForbs Blog",
+      description:
+        "The requested TechForbs engineering article could not be found. Browse our latest insights on AI, cloud computing, and SEO.",
+      path: "/blog",
+      noIndex: true,
+    });
   }
   return buildPageMetadata({
     title: post.metaTitle,
@@ -50,11 +56,13 @@ export default async function BlogPostPage({
             <div className="tech-hero-gradient" />
             <div className="article-hero-inner">
               <img
-                src="/images/blog/blog-hero.avif"
-                alt=""
+                src="/images/blog/blog-hero.webp"
+                alt="TechForbs engineering article header backdrop"
+                title="TechForbs Engineering Blog"
+                width={2136}
+                height={1101}
                 loading="eager"
                 className="article-hero-bg"
-                aria-hidden="true"
               />
 
               <Link href="/blog" className="tf-article-back">
@@ -98,6 +106,9 @@ export default async function BlogPostPage({
             <img
               src={post.coverImage}
               alt={post.title}
+              title={post.title}
+              width={1200}
+              height={900}
               loading="eager"
               className="article_cover"
             />

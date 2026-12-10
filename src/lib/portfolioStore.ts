@@ -6,7 +6,11 @@ import {
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
-import { collectCmsAssetUrls, readSiteCmsConfig } from "@/lib/cmsStore";
+import {
+  collectCmsAssetUrls,
+  readSiteCmsConfig,
+  resolveVerifiedAssetUrl,
+} from "@/lib/cmsStore";
 import {
   buildDefaultCaseStudyForCard,
   DEFAULT_DIRECTOR_AVATAR,
@@ -303,6 +307,55 @@ function normalizePortfolioList(raw: unknown): PortfolioShowcaseItem[] | null {
   return normalized.length > 0 || raw.length === 0 ? normalized : null;
 }
 
+const DEFAULT_SHOWCASE_BY_ID = new Map(
+  PORTFOLIO_SHOWCASE_DATA.map((item) => [item.id, item])
+);
+
+function sanitizeShowcaseAssets(items: PortfolioShowcaseItem[]): PortfolioShowcaseItem[] {
+  return items.map((item) => {
+    const def = DEFAULT_SHOWCASE_BY_ID.get(item.id);
+    const defaultImg = def?.image || "/images/portfolio/techforbs-home-hero.jpg";
+    const defaultLogo = def?.logoSrc || "/images/brand/techforbs-logo-white.webp";
+    return {
+      ...item,
+      image: resolveVerifiedAssetUrl(item.image, defaultImg),
+      logoSrc: resolveVerifiedAssetUrl(item.logoSrc, defaultLogo),
+    };
+  });
+}
+
+function sanitizeCaseStudyAssets(study: PortfolioCaseStudy): PortfolioCaseStudy {
+  const def = PORTFOLIO_CASE_STUDIES[study.id];
+  const fallbackHero = def?.heroImage || "/images/portfolio/techforbs-home-hero.jpg";
+  const fallbackChallenge = def?.challengeImage || fallbackHero;
+  const fallbackImpl = def?.implementationImage || fallbackHero;
+  const cleanRole =
+    typeof study.quoteAuthorRole === "string"
+      ? study.quoteAuthorRole.replace(/,\s*TechForbs$/i, "").trim()
+      : "Founder & Director";
+  return {
+    ...study,
+    heroImage: resolveVerifiedAssetUrl(study.heroImage, fallbackHero),
+    challengeImage: resolveVerifiedAssetUrl(study.challengeImage, fallbackChallenge),
+    implementationImage: resolveVerifiedAssetUrl(study.implementationImage, fallbackImpl),
+    quoteAuthorRole: cleanRole || "Founder & Director",
+    quoteAuthorAvatar: resolveVerifiedAssetUrl(
+      study.quoteAuthorAvatar,
+      DEFAULT_DIRECTOR_AVATAR
+    ),
+    galleryImages: [
+      resolveVerifiedAssetUrl(
+        study.galleryImages[0],
+        def?.galleryImages[0] || fallbackHero
+      ),
+      resolveVerifiedAssetUrl(
+        study.galleryImages[1],
+        def?.galleryImages[1] || fallbackHero
+      ),
+    ],
+  };
+}
+
 export async function readPortfolioShowcase(): Promise<{
   items: PortfolioShowcaseItem[];
   source: PortfolioStoreSource;
@@ -311,7 +364,7 @@ export async function readPortfolioShowcase(): Promise<{
     try {
       const mysqlItems = await readPortfolioFromMysql();
       if (mysqlItems) {
-        return { items: mysqlItems, source: "mysql" };
+        return { items: sanitizeShowcaseAssets(mysqlItems), source: "mysql" };
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -325,7 +378,7 @@ export async function readPortfolioShowcase(): Promise<{
     const parsed = JSON.parse(raw) as unknown;
     const fileItems = normalizePortfolioList(parsed);
     if (fileItems) {
-      return { items: fileItems, source: "file" };
+      return { items: sanitizeShowcaseAssets(fileItems), source: "file" };
     }
   } catch {
     // Missing or unreadable file falls back cleanly to default seeded 10 brands
@@ -418,9 +471,12 @@ export async function readAllPortfolioCaseStudies(
 
   if (!items) return storedMap;
 
-  const filled: Record<string, PortfolioCaseStudy> = { ...storedMap };
+  const filled: Record<string, PortfolioCaseStudy> = {};
+  for (const [id, st] of Object.entries(storedMap)) {
+    filled[id] = sanitizeCaseStudyAssets(st);
+  }
   for (const card of items) {
-    filled[card.id] = validateCaseStudyInput(storedMap[card.id], card);
+    filled[card.id] = sanitizeCaseStudyAssets(validateCaseStudyInput(storedMap[card.id], card));
   }
   return filled;
 }
@@ -430,14 +486,15 @@ export async function readPortfolioCaseStudyById(
 ): Promise<PortfolioCaseStudy | null> {
   if (isMysqlConfigured()) {
     try {
-      return await readCaseStudyFromMysql(id);
+      const study = await readCaseStudyFromMysql(id);
+      return study ? sanitizeCaseStudyAssets(study) : null;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn("[portfolioStore] MySQL single case study read failed:", msg);
     }
   }
   const localMap = await readLocalCaseStudiesFile();
-  return localMap[id] ?? null;
+  return localMap[id] ? sanitizeCaseStudyAssets(localMap[id]) : null;
 }
 
 export async function writePortfolioCaseStudy(

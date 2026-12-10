@@ -72,11 +72,19 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang="en" className={`dark ${sora.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${sora.variable}`}>
       <body suppressHydrationWarning className="bg-[#101010] text-white font-sans antialiased">
-        <SiteCmsProvider initialCms={cmsConfig} initialPortfolio={portfolioItems}>
-          {children}
-        </SiteCmsProvider>
+        <script
+          id="tf-opening-guard"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var r=document.documentElement;var p=location.pathname||"/";if(p.indexOf("/admin")===0)return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(location.hash||(location.search&&location.search.indexOf("scrollY=")!==-1))return;try{if(sessionStorage.getItem("scrollTarget"))return;}catch(e){}r.classList.add("tf-opening-active","tf-opening-lock");var bW=function(e){e.preventDefault();};var bT=function(e){e.preventDefault();};var bK=function(e){var k=e.keyCode;if(k===32||k===33||k===34||k===35||k===36||k===38||k===40)e.preventDefault();};var u=function(){if(!r.classList.contains("tf-opening-lock"))return;r.classList.remove("tf-opening-lock");window.removeEventListener("wheel",bW,true);window.removeEventListener("touchmove",bT,true);window.removeEventListener("keydown",bK,true);};window.addEventListener("wheel",bW,{passive:false,capture:true});window.addEventListener("touchmove",bT,{passive:false,capture:true});window.addEventListener("keydown",bK,{passive:false,capture:true});window.addEventListener("pageshow",function(ev){if(ev&&ev.persisted){u();r.classList.remove("tf-opening-active");}});window.__tfUnlockOpeningScroll=u;window.setTimeout(u,920);window.setTimeout(function(){r.classList.remove("tf-opening-active");},1100);}catch(e){}})();`,
+          }}
+        />
+        <div className="tf-site-layer">
+          <SiteCmsProvider initialCms={cmsConfig} initialPortfolio={portfolioItems}>
+            {children}
+          </SiteCmsProvider>
+        </div>
         {GA_MEASUREMENT_ID ? <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} /> : null}
       </body>
     </html>

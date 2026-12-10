@@ -3,9 +3,9 @@ import LegalPageView, { type LegalSectionItem } from "@/components/legal/LegalPa
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Privacy Policy | TechForbs",
+  title: "Privacy, Cancellation & Refund Policy | TechForbs",
   description:
-    "Cancellation and Refund Policy of TechForbs Services Private Limited in relation to the Solutions rendered on the Website.",
+    "Privacy, cancellation, and refund policy of TechForbs Services Private Limited governing solutions ordered on www.techforbs.com.",
   path: "/privacy",
   keywords: [
     "TechForbs Privacy Policy",

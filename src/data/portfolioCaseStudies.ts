@@ -72,7 +72,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“From Shopify Plus high-traffic campaign drops to Maxopolis’s Next.js athlete leaderboards, we engineered a digital ecosystem built for serious sports performance.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Streamlining goal-based discovery and athlete rewards",
     insightsParagraphs: [
@@ -138,7 +138,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     country: "Canada & North America",
     industry: "Clinical Nutraceuticals",
     services: [
-      "WooCommerce & Shopify Engineering",
+      "WooCommerce & WordPress Engineering",
       "B2B Practitioner Role Gating",
       "Application Firewall Hardening",
       "Clinical Resource UX",
@@ -147,7 +147,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We translated Dr. James Meschino’s clinical formulations into a secure digital platform where patients order confidently and healthcare clinics manage wholesale replenishment effortlessly.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Designing trust architecture for healthcare practitioners and patients",
     insightsParagraphs: [
@@ -160,7 +160,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
       "Clinical Reference & Brochure Library",
       "Healthy Aging Supplement Merchandising",
     ],
-    techStack: ["WordPress", "WooCommerce", "WooCommerce Wholesale", "PHP", "Shopify"],
+    techStack: ["WordPress", "WooCommerce", "WooCommerce Wholesale", "PHP", "MySQL"],
     implementationHeading: "Role-aware pricing, clinical documentation, and firewall security",
     implementationParagraphs: [
       "Utilizing custom WooCommerce Wholesale role rules, TechForbs configured catalog pricing visibility so public visitors view SRP while approved North American healthcare professionals unlock clinic wholesale rates automatically on sign-in.",
@@ -201,7 +201,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     id: "03-kilongwan",
     brand: "Kilon'Gwan",
     headline: "Multi-currency Shopify D2C apparel flagship for Kilon'Gwan",
-    heroImage: "/images/portfolio/details/03-kilongwan/tf-kilongwan-hero.avif",
+    heroImage: "/images/portfolio/details/03-kilongwan/tf-kilongwan-hero.webp",
     aboutHeading:
       "Specializing in ultra-comfortable breathable modal essentials, unisex sleepwear, and 2-pack base layers, Kilon'Gwan teamed up with TechForbs to launch a fast international Shopify storefront engineered for mobile shoppers.",
     websiteUrl: "https://www.kilongwan.com",
@@ -217,7 +217,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We turned Kilon’Gwan’s comfort-first identity into a clean, tactile Shopify storefront where shoppers move from lookbook discovery to multi-currency checkout in seconds.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Designing fast variant discovery for everyday essentials",
     insightsParagraphs: [
@@ -287,7 +287,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We built an accredited digital academy where healthcare professionals master clinical nutrition across six structured modules and capstone assessments at their own pace.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Structuring multi-module clinical curricula and practitioner tools",
     insightsParagraphs: [
@@ -357,7 +357,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We turned complex sublingual curcumin bioavailability science and clinical webinars into an intuitive commerce platform patients and doctors trust.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Translating bioavailability research into clear shopper confidence",
     insightsParagraphs: [
@@ -432,7 +432,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We crafted Finarkein’s enterprise digital presence to express the engineering rigor, open-finance consent security, and AI intelligence trusted by India’s top lenders.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Designing modular enterprise storytelling around real BFSI outcomes",
     insightsParagraphs: [
@@ -507,7 +507,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We automated Hype Distribution’s wholesale floor with role-gated pricing tiers, instant master-case ordering, and live warehouse stock synchronization.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Engineering procurement speed for commercial shop buyers",
     insightsParagraphs: [
@@ -582,7 +582,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“Together with Digicio, we engineered a digital innovation flagship uniting executive cloud & AI strategy with high-converting WordPress and Shopify execution.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Translating multi-cloud & eCommerce expertise into buyer clarity",
     insightsParagraphs: [
@@ -657,7 +657,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We crafted a restrained architectural canvas for Bridge Studio where Form, Function, and Feasibility shine across every built residence and landmark tower.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Designing digital space with architectural discipline",
     insightsParagraphs: [
@@ -732,7 +732,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     quoteText:
       "“We turned 15+ years of Seacrest Beach coastal hospitality and the largest bike fleet on Scenic 30A into an effortless mobile reservation and Pavilion guide.”",
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Designing fast rider matching for beach-bound families",
     insightsParagraphs: [
@@ -821,7 +821,7 @@ export function buildDefaultCaseStudyForCard(
     challengeImage: item.image,
     quoteText: `“We engineered ${item.brand}’s platform around clarity, speed, and long-term technical scalability so every customer touchpoint performs seamlessly.”`,
     quoteAuthorName: "Sunil Panchani",
-    quoteAuthorRole: "Founder & Director, TechForbs",
+    quoteAuthorRole: "Founder & Director",
     quoteAuthorAvatar: SUNIL_AVATAR,
     insightsHeading: "Shaping a digital experience built to convert",
     insightsParagraphs: [

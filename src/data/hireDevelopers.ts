@@ -126,7 +126,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
       expertiseParagraphs: [
         "With over a decade of experience, our team thoroughly understands your business needs, challenges, and goals. We deliver tailor-made solutions that align with your market requirements and help you achieve measurable success.",
-        "At Techforbs, we constantly evolve by leveraging cutting-edge tools, technologies, and resources to provide exceptional Shopify development services. Our certified Shopify developers specialize in creating personalized and scalable solutions tailored to your unique customer base.",
+        "At TechForbs, we constantly evolve by leveraging cutting-edge tools, technologies, and resources to provide exceptional Shopify development services. Our certified Shopify developers specialize in creating personalized and scalable solutions tailored to your unique customer base.",
       ],
       capabilitiesList: [
         "Custom Shopify Theme Development",
@@ -136,13 +136,13 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
         "Shopify Customization and Personalization",
       ],
       closingParagraphs: [
-        "Shopify has emerged as one of the fastest-growing eCommerce platforms, thanks to its flexibility and scalability. By hiring Shopify developers from Techforbs, you’ll gain access to a team of certified experts dedicated to achieving your business objectives.",
+        "Shopify has emerged as one of the fastest-growing eCommerce platforms, thanks to its flexibility and scalability. By hiring Shopify developers from TechForbs, you’ll gain access to a team of certified experts dedicated to achieving your business objectives.",
         "Let us help you unlock the full potential of Shopify and drive your business forward.",
-        "Are you ready to hire Shopify developers who are experienced, certified, and committed to delivering exceptional results? Contact Techforbs now, and let’s turn your vision into reality.",
+        "Are you ready to hire Shopify developers who are experienced, certified, and committed to delivering exceptional results? Contact TechForbs now, and let’s turn your vision into reality.",
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -328,7 +328,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -518,7 +518,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -707,7 +707,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -896,7 +896,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -1020,7 +1020,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
 
   "hire-react-developers": {
     slug: "hire-react-developers",
-    metaTitle: "Hire React Developers | Next.js & Frontend Experts | TechForbs",
+    metaTitle: "Hire React Developers | Next.js UI Experts | TechForbs",
     metaDescription:
       "Hire dedicated React developers to build fast, interactive web applications, Next.js storefronts, and scalable design systems with TechForbs.",
     keywords: [
@@ -1079,7 +1079,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -1267,7 +1267,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },
@@ -1455,7 +1455,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
     },
     numbers: {
-      heading: "Techforbs In Numbers",
+      heading: "TechForbs In Numbers",
       stats: [
         { value: "14+", label: "Years of Experience" },
         { value: "24+", label: "Satisfied Clients" },

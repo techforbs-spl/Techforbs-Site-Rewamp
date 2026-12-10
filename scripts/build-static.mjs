@@ -41,7 +41,7 @@ import { notFound } from "next/navigation";
 import PortfolioCaseStudyView from "@/components/portfolio/PortfolioCaseStudyView";
 import { getPortfolioCaseStudy } from "@/data/portfolioCaseStudies";
 import { PORTFOLIO_SHOWCASE_DATA } from "@/data/siteData";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, getCaseStudySeoMeta } from "@/lib/seo";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -60,15 +60,19 @@ export async function generateMetadata({
 
   if (!resolved) {
     return buildPageMetadata({
-      title: "Case Study Not Found | TechForbs",
-      description: "Explore TechForbs client case studies and digital solutions.",
+      title: "Portfolio Case Study Not Found | TechForbs",
+      description:
+        "The requested portfolio case study could not be found. Browse verified Shopify, WordPress, and custom web projects by TechForbs.",
       path: "/portfolio",
+      noIndex: true,
     });
   }
 
+  const seoMeta = getCaseStudySeoMeta(resolved.study);
+
   return buildPageMetadata({
-    title: \`\${resolved.study.brand} Case Study | TechForbs\`,
-    description: resolved.study.aboutHeading,
+    title: seoMeta.title,
+    description: seoMeta.description,
     path: \`/portfolio/\${resolved.study.id}\`,
     keywords: [resolved.study.brand, resolved.study.industry, ...resolved.study.tags],
     image: resolved.study.heroImage,
@@ -121,6 +125,7 @@ function main() {
   // Remove server-only routes unsupported by Next.js `output: "export"` inside staging copy only.
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "api"), { recursive: true, force: true });
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "admin"), { recursive: true, force: true });
+  fs.rmSync(path.join(STAGE_DIR, "src", "app", "[slug]"), { recursive: true, force: true });
 
   // Switch staged /portfolio and /portfolio/[slug] pages to static export + runtime Vercel API sync.
   fs.writeFileSync(

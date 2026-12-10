@@ -210,7 +210,14 @@ export function AdminImageField({
 
       <div className="tf-adm-upload-body">
         {value ? (
-          <img src={value} alt={label} className="tf-adm-thumb" />
+          <img
+            src={value}
+            alt={label}
+            title={label}
+            width={48}
+            height={48}
+            className="tf-adm-thumb"
+          />
         ) : (
           <div className="tf-adm-thumb" aria-hidden="true" />
         )}

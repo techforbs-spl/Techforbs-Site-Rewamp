@@ -43,14 +43,19 @@ export default function AboutPageView() {
               <img
                 src="/images/services/web-development/web-dev-hero-blue.png"
                 loading="eager"
+                width={2000}
+                height={1107}
                 alt="TechForbs technology stack"
+                title="TechForbs Technology Stack"
                 className="service-hero-bg"
               />
               <img
                 src="/images/services/web-development/hero-decor.svg"
                 loading="lazy"
-                alt=""
-                aria-hidden="true"
+                width={884}
+                height={879}
+                alt="TechForbs engineering geometric accent"
+                title="TechForbs Hero Accent"
                 className="service-hero-inner-decor"
               />
               <div className="service-hero__content width-42">
@@ -256,6 +261,7 @@ export default function AboutPageView() {
                           width={120}
                           height={120}
                           alt="Sunil Panchani, Founder & Director of TechForbs"
+                          title="Sunil Panchani, Founder & Director of TechForbs"
                         />
                       </div>
                       <div className="tf-about-director-info">

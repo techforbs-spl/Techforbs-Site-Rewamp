@@ -312,6 +312,9 @@ export default function WordPressServicesPage() {
                     <img
                       src="/images/technologies/666afa6eb6685d452d4d6e53_wp-36-without-filters.svg"
                       alt="WordPress logo"
+                      title="WordPress"
+                      width={36}
+                      height={36}
                     />
                     <span className="tf-portal-hero-kicker">WORDPRESS EXPERTS</span>
                   </div>
@@ -470,8 +473,10 @@ export default function WordPressServicesPage() {
                         <div className="tf-hero-win-avatar">
                           <img
                             src="/images/technologies/666afa6eb6685d452d4d6e53_wp-36-without-filters.svg"
-                            alt=""
-                            aria-hidden="true"
+                            alt="WordPress CMS icon"
+                            title="WordPress CMS"
+                            width={36}
+                            height={36}
                             style={{ width: "0.85rem", height: "0.85rem", margin: 0, borderRadius: 0 }}
                           />
                         </div>

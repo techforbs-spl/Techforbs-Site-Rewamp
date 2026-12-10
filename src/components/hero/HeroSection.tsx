@@ -125,6 +125,8 @@ export default function HeroSection(props: HeroSectionProps = {}) {
   const [wordIndex, setWordIndex] = useState(0);
   const [wordVisible, setWordVisible] = useState(true);
   const [enable3D, setEnable3D] = useState(false);
+  const [is3DReady, setIs3DReady] = useState(false);
+  const [posterDismissed, setPosterDismissed] = useState(false);
 
   const wordCount = rotatingWords.length;
 
@@ -149,7 +151,13 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     };
   }, [wordCount, rotateInterval]);
 
-  // Mount Three.js 3D hero canvas smoothly after initial first-paint on both mobile & desktop
+  useEffect(() => {
+    if (!is3DReady) return;
+    const hideTimer = window.setTimeout(() => setPosterDismissed(true), 480);
+    return () => window.clearTimeout(hideTimer);
+  }, [is3DReady]);
+
+  // Mount Three.js 3D hero canvas cleanly after initial opening entrance on both mobile & desktop
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -168,7 +176,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     window.addEventListener("pointermove", onInteract, { once: true, passive: true });
     window.addEventListener("scroll", onInteract, { once: true, passive: true });
     window.addEventListener("wheel", onInteract, { once: true, passive: true });
-    const timer = window.setTimeout(activate, isMobile ? 7600 : 3800);
+    const timer = window.setTimeout(activate, isMobile ? 5400 : 2600);
 
     return () => {
       window.clearTimeout(timer);
@@ -223,6 +231,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
               width={2880}
               height={1101}
               alt={backgroundAlt}
+              title={backgroundAlt}
               fetchPriority="high"
               className="hero__content-top-bg"
               style={{
@@ -308,8 +317,37 @@ export default function HeroSection(props: HeroSectionProps = {}) {
 
               {/* 40% Right Part: 3D Shopify Model floating above the Square Stage */}
               <div className="hero-col-right">
-                <div className="hero-3d-stage-container">
-                  {enable3D ? <Hero3DCanvas /> : <HeroShopifyPoster />}
+                <div className="hero-3d-stage-container" style={{ position: "relative" }}>
+                  {!posterDismissed && (
+                    <div
+                      style={{
+                        position: enable3D ? "absolute" : "relative",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        zIndex: 1,
+                        opacity: is3DReady ? 0 : 1,
+                        transition: "opacity 0.45s ease-out",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <HeroShopifyPoster />
+                    </div>
+                  )}
+                  {enable3D && (
+                    <div
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                        height: "100%",
+                        zIndex: 2,
+                        opacity: is3DReady ? 1 : 0,
+                        transition: "opacity 0.45s ease-out",
+                      }}
+                    >
+                      <Hero3DCanvas onReady={() => setIs3DReady(true)} />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
