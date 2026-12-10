@@ -7607,11 +7607,59 @@ main {
 }
 
 @media screen and (max-width: 991px) {
+  /* Blog index mobile hero & grid spacing (desktop >= 992px untouched) */
+  .tf-blog-page .tech-hero {
+    min-height: auto !important;
+  }
+  .tf-blog-page .blog-hero-inner {
+    min-height: auto !important;
+    padding: 5.5rem 1.35rem 1.75rem !important;
+  }
+  .tf-blog-page .blog-hero-title {
+    font-size: clamp(1.9rem, 7.6vw, 2.5rem) !important;
+    line-height: 1.2 !important;
+    margin-bottom: 1.15rem !important;
+  }
+  .tf-blog-page .tf-hero-circled-word {
+    margin-left: 0.14em !important;
+  }
+  .tf-blog-page .blog-hero-text {
+    line-height: 1.55 !important;
+  }
   .tf-blog-page .news {
-    padding: 3rem 1.5rem 3.5rem !important;
+    padding: 1.25rem 1.15rem 2.75rem !important;
   }
   .tf-blog-page .news__list {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2.25rem 1.5rem !important;
+    margin-bottom: 2.5rem !important;
+  }
+  .tf-blog-thumb-wrap {
+    margin-bottom: 1rem !important;
+  }
+
+  /* Article detail pages (/blog/[slug]) mobile spacing */
+  .tf-article-page .article-hero {
+    margin-bottom: 1.25rem !important;
+  }
+  .tf-article-page .article-hero-inner {
+    padding: 5.5rem 1.35rem 1.75rem !important;
+  }
+  .tf-article-back {
+    margin-bottom: 1rem !important;
+  }
+  .tf-article-page .article__content {
+    padding: 0 1.15rem !important;
+    margin-bottom: 2.75rem !important;
+  }
+  .tf-article-page .article_cover {
+    margin-bottom: 1.75rem !important;
+  }
+  .tf-article-page .article__rich img {
+    margin: 1.15rem auto !important;
+  }
+  .tf-blog-cta-wrap {
+    padding: 1.25rem 1rem 2rem !important;
   }
 }
 
