@@ -135,6 +135,139 @@ async function verifyRecaptchaToken(
   return { ok: true };
 }
 
+interface ResendDomainListResponse {
+  data?: Array<{
+    name?: string;
+    status?: string;
+    capabilities?: { sending?: string };
+  }>;
+}
+
+async function postToResendApi(
+  apiKey: string,
+  payload: {
+    from: string;
+    to: string[];
+    reply_to: string;
+    subject: string;
+    html: string;
+    text: string;
+  }
+): Promise<{ ok: boolean; status: number; bodyText: string }> {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
+  });
+  const bodyText = await res.text().catch(() => "");
+  return { ok: res.ok, status: res.status, bodyText };
+}
+
+async function sendViaResend(params: {
+  name: string;
+  email: string;
+  message: string;
+}): Promise<void> {
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey || /^your_/i.test(apiKey)) {
+    throw new Error("Missing RESEND_API_KEY environment variable.");
+  }
+
+  const toEmail = (process.env.CONTACT_TO_EMAIL || "info@techforbs.com").trim();
+  const fromName = (
+    process.env.RESEND_FROM_NAME ||
+    process.env.CONTACT_FROM_NAME ||
+    "TechForbs Website"
+  ).trim();
+  const configuredFrom = (
+    process.env.RESEND_FROM_EMAIL ||
+    process.env.CONTACT_FROM_EMAIL ||
+    "noreply@bodhihealth.com"
+  ).trim();
+  const subject = `New Project Inquiry from ${params.name} | TechForbs`;
+  const html = buildEmailHtml(params.name, params.email, params.message);
+  const text = [
+    `New Project Inquiry - TechForbs`,
+    ``,
+    `Name: ${params.name}`,
+    `Email: ${params.email}`,
+    ``,
+    `Message:`,
+    params.message,
+  ].join("\n");
+
+  const firstAttempt = await postToResendApi(apiKey, {
+    from: `${fromName} <${configuredFrom}>`,
+    to: [toEmail],
+    reply_to: params.email,
+    subject,
+    html,
+    text,
+  });
+
+  if (firstAttempt.ok) return;
+
+  // If the configured sender domain isn't verified in Resend yet, discover an active verified domain dynamically.
+  if (
+    firstAttempt.status === 403 ||
+    firstAttempt.status === 422 ||
+    /domain is not verified|not verified/i.test(firstAttempt.bodyText)
+  ) {
+    try {
+      const domRes = await fetch("https://api.resend.com/domains", {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (domRes.ok) {
+        const domJson = (await domRes.json()) as ResendDomainListResponse;
+        const verified = domJson.data?.find(
+          (d) =>
+            d.name &&
+            d.status === "verified" &&
+            d.capabilities?.sending !== "disabled"
+        );
+        if (verified?.name && !configuredFrom.endsWith(`@${verified.name}`)) {
+          const fallbackFrom = `noreply@${verified.name}`;
+          const retry = await postToResendApi(apiKey, {
+            from: `${fromName} <${fallbackFrom}>`,
+            to: [toEmail],
+            reply_to: params.email,
+            subject,
+            html,
+            text,
+          });
+          if (retry.ok) return;
+          throw new Error(`Resend API error (${retry.status}): ${retry.bodyText}`);
+        }
+      }
+    } catch (fallbackErr) {
+      if (fallbackErr instanceof Error && fallbackErr.message.startsWith("Resend API error")) {
+        throw fallbackErr;
+      }
+    }
+  }
+
+  throw new Error(`Resend API error (${firstAttempt.status}): ${firstAttempt.bodyText}`);
+}
+
+async function sendContactEmail(params: {
+  name: string;
+  email: string;
+  message: string;
+}): Promise<void> {
+  const resendKey = (process.env.RESEND_API_KEY || "").trim();
+  if (resendKey && !/^your_/i.test(resendKey)) {
+    await sendViaResend(params);
+    return;
+  }
+  await sendViaBrevo(params);
+}
+
 interface EmailDispatchParams {
   fromEmail: string;
   fallbackFromEmail?: string;
@@ -398,7 +531,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await sendViaBrevo({ name, email, message });
+    await sendContactEmail({ name, email, message });
     await recordContactSubmission({
       name,
       email,
@@ -413,7 +546,10 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     const rawMsg = error instanceof Error ? error.message : String(error);
-    const safeDetail = rawMsg.replace(/x(?:key|smtp)sib-[A-Za-z0-9-]+/gi, "[redacted]").slice(0, 240);
+    const safeDetail = rawMsg
+      .replace(/x(?:key|smtp)sib-[A-Za-z0-9-]+/gi, "[redacted]")
+      .replace(/re_[A-Za-z0-9_-]+/gi, "[redacted]")
+      .slice(0, 240);
     console.error("[contact] Failed to deliver contact inquiry:", safeDetail);
     await recordContactSubmission({
       name,
