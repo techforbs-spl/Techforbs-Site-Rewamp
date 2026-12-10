@@ -47,8 +47,8 @@ export interface PortfolioCaseStudy {
 const SUNIL_AVATAR = "/images/technologies/sunil-panchani-director.webp";
 
 export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
-  "01-allmax": {
-    id: "01-allmax",
+  "allmax-nutrition": {
+    id: "allmax-nutrition",
     brand: "ALLMAX Nutrition",
     headline: "Shopify Plus commerce & Maxopolis fitness ecosystem for ALLMAX Nutrition",
     heroImage: "/images/portfolio/details/01-allmax/shot-1-hero.jpg",
@@ -122,8 +122,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Shopify Plus", "Next.js", "E-commerce", "D2C", "Performance"],
   },
 
-  "02-adeeva": {
-    id: "02-adeeva",
+  "adeeva-nutritionals": {
+    id: "adeeva-nutritionals",
     brand: "Adeeva",
     headline: "Clinical nutraceutical commerce & B2B practitioner portal for Adeeva Nutritionals",
     heroImage: "/images/portfolio/details/02-adeeva/tf-adeeva.webp",
@@ -197,8 +197,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["WooCommerce", "Nutraceuticals", "B2B Wholesale", "HealthTech"],
   },
 
-  "03-kilongwan": {
-    id: "03-kilongwan",
+  "kilongwan": {
+    id: "kilongwan",
     brand: "Kilon'Gwan",
     headline: "Multi-currency Shopify D2C apparel flagship for Kilon'Gwan",
     heroImage: "/images/portfolio/details/03-kilongwan/tf-kilongwan-hero.webp",
@@ -267,8 +267,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Shopify", "Fashion & Retail", "UX/UI", "Mobile Commerce"],
   },
 
-  "04-gima": {
-    id: "04-gima",
+  "gima-academy": {
+    id: "gima-academy",
     brand: "GLOBAL Integrative Medicine Academy (GIMA)",
     headline: "Accredited medical nutrition LMS & certification portal for GIMA",
     heroImage: "/images/portfolio/details/04-gima/shot-1-hero.jpg",
@@ -337,8 +337,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Education Tech", "WordPress", "WooCommerce", "LMS Portal"],
   },
 
-  "05-bodhi-health": {
-    id: "05-bodhi-health",
+  "bodhi-health": {
+    id: "bodhi-health",
     brand: "BODHI Health Inc.",
     headline: "Sublingual bioavailability commerce & clinical education platform for Bodhi Health",
     heroImage: "/images/portfolio/details/05-bodhi-health/shot-1-hero.jpg",
@@ -407,8 +407,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Shopify", "HealthTech", "Wellness UX", "Clinical Commerce"],
   },
 
-  "06-finarkein": {
-    id: "06-finarkein",
+  "finarkein": {
+    id: "finarkein",
     brand: "Finarkein",
     headline: "Open-finance Account Aggregator TSP & BFSI intelligence portal for Finarkein",
     heroImage: "/images/portfolio/details/06-finarkein/shot-1-hero.jpg",
@@ -482,8 +482,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Fintech", "Enterprise Portal", "BFSI Intelligence", "Open Finance"],
   },
 
-  "07-hype-distribution": {
-    id: "07-hype-distribution",
+  "hype-distribution": {
+    id: "hype-distribution",
     brand: "HYPE Distribution",
     headline: "B2B wholesale WooCommerce showroom & ERP catalog system for Hype Distribution",
     heroImage: "/images/portfolio/hype-distribution.png",
@@ -557,8 +557,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["WooCommerce", "B2B Wholesale", "ERP Integration", "WordPress"],
   },
 
-  "08-digicio": {
-    id: "08-digicio",
+  "digicio": {
+    id: "digicio",
     brand: "digicio (Digital Innovation)",
     headline: "Strategic digital innovation & multi-cloud hub for Digicio (Mississauga, ON)",
     heroImage: "/images/portfolio/08-digicio.webp",
@@ -632,8 +632,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Enterprise Platform", "Agency Partner", "Cloud Systems", "WordPress & Shopify"],
   },
 
-  "09-bridge-studio": {
-    id: "09-bridge-studio",
+  "bridge-studio": {
+    id: "bridge-studio",
     brand: "BRIDGE STUDIO",
     headline: "Architectural portfolio & spatial showcase for Bridge Studio (Ahmedabad)",
     heroImage: "/images/portfolio/details/09-bridge-studio/shot-1-hero.jpg",
@@ -707,8 +707,8 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     tags: ["Architecture", "Visual Portfolio", "WordPress", "Interactive UX"],
   },
 
-  "10-peddlers-30a": {
-    id: "10-peddlers-30a",
+  "peddlers-30a": {
+    id: "peddlers-30a",
     brand: "Peddlers 30A",
     headline: "Coastal bike rental fleet & Peddlers Pavilion hub for Peddlers 30A (Florida)",
     heroImage: "/images/portfolio/details/10-peddlers-30a/shot-1-hero.jpg",

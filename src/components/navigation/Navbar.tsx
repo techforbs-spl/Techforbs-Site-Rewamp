@@ -537,11 +537,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
             className={`header__mobile-wrapper ${mobileOpen ? "is-open" : ""}`}
           >
             <nav className="header__nav">
-              <ul
-                role="list"
-                className="header__nav-list"
-                style={{ backdropFilter: "blur(7px) saturate(180%) brightness(1.08)" }}
-              >
+              <ul role="list" className="header__nav-list">
                 {visibleItems.map(renderTopItem)}
               </ul>
             </nav>

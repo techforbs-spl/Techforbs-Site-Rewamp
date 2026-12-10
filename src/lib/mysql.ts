@@ -1,5 +1,6 @@
 import mysql, { type Pool, type PoolConnection, type RowDataPacket } from "mysql2/promise";
 import {
+  LEGACY_PORTFOLIO_SLUG_MAP,
   PORTFOLIO_SHOWCASE_DATA,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
@@ -144,6 +145,65 @@ declare global {
   var __techforbsMysqlPool: Pool | undefined;
   var __techforbsMysqlPoolKey: string | undefined;
   var __techforbsMysqlSchemaReady: Promise<void> | undefined;
+  var __techforbsLegacySlugsMigrated: boolean | undefined;
+}
+
+async function migrateLegacyPortfolioSlugsInMysql(pool: Pool): Promise<void> {
+  if (global.__techforbsLegacySlugsMigrated) return;
+  global.__techforbsLegacySlugsMigrated = true;
+
+  try {
+    for (const [oldId, newId] of Object.entries(LEGACY_PORTFOLIO_SLUG_MAP)) {
+      const [oldProjects] = await pool.query<CountRow[]>(
+        "SELECT COUNT(*) AS total FROM portfolio_projects WHERE id = ?",
+        [oldId]
+      );
+      if (Number(oldProjects[0]?.total ?? 0) > 0) {
+        const [newProjects] = await pool.query<CountRow[]>(
+          "SELECT COUNT(*) AS total FROM portfolio_projects WHERE id = ?",
+          [newId]
+        );
+        if (Number(newProjects[0]?.total ?? 0) === 0) {
+          await pool.query("UPDATE portfolio_projects SET id = ? WHERE id = ?", [
+            newId,
+            oldId,
+          ]);
+        } else {
+          await pool.query("DELETE FROM portfolio_projects WHERE id = ?", [oldId]);
+        }
+      }
+
+      const [oldCases] = await pool.query<CaseStudyRow[]>(
+        "SELECT id, study_json FROM portfolio_case_studies WHERE id = ?",
+        [oldId]
+      );
+      if (oldCases.length > 0) {
+        const [newCases] = await pool.query<CountRow[]>(
+          "SELECT COUNT(*) AS total FROM portfolio_case_studies WHERE id = ?",
+          [newId]
+        );
+        if (Number(newCases[0]?.total ?? 0) === 0) {
+          let updatedJson = oldCases[0].study_json;
+          try {
+            const parsed = JSON.parse(updatedJson) as Record<string, unknown>;
+            parsed.id = newId;
+            updatedJson = JSON.stringify(parsed);
+          } catch {
+            // Keep existing payload string
+          }
+          await pool.query(
+            "UPDATE portfolio_case_studies SET id = ?, study_json = ? WHERE id = ?",
+            [newId, updatedJson, oldId]
+          );
+        } else {
+          await pool.query("DELETE FROM portfolio_case_studies WHERE id = ?", [oldId]);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[mysql] Legacy slug migration skipped:", err);
+    global.__techforbsLegacySlugsMigrated = false;
+  }
 }
 
 function parseConnectionUrl(rawUrl: string): Partial<MysqlConfig> | null {
@@ -337,6 +397,7 @@ export async function readPortfolioFromMysql(): Promise<PortfolioShowcaseItem[] 
 
   const pool = getPool();
   await ensureMysqlSchema(pool);
+  await migrateLegacyPortfolioSlugsInMysql(pool);
 
   const [countRows] = await pool.query<CountRow[]>(
     "SELECT COUNT(*) AS total FROM portfolio_projects"
@@ -433,6 +494,7 @@ export async function readAllCaseStudiesFromMysql(): Promise<Record<string, Port
   if (!isMysqlConfigured()) return null;
   const pool = getPool();
   await ensureMysqlSchema(pool);
+  await migrateLegacyPortfolioSlugsInMysql(pool);
   await seedDefaultCaseStudiesIfEmpty(pool);
 
   const [rows] = await pool.query<CaseStudyRow[]>(
@@ -453,6 +515,7 @@ export async function readCaseStudyFromMysql(id: string): Promise<PortfolioCaseS
   if (!isMysqlConfigured()) return null;
   const pool = getPool();
   await ensureMysqlSchema(pool);
+  await migrateLegacyPortfolioSlugsInMysql(pool);
   await seedDefaultCaseStudiesIfEmpty(pool);
 
   const [rows] = await pool.query<CaseStudyRow[]>(

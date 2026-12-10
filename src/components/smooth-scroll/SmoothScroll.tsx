@@ -118,7 +118,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       startTimer = window.setTimeout(() => {
         window.removeEventListener("wheel", onWheel);
         void startLenis();
-      }, 4500);
+      }, 1150);
     }
 
     const scrollToElement = (el: Element, immediate = false) => {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import {
   PORTFOLIO_SHOWCASE_DATA,
+  resolveCanonicalPortfolioSlug,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
@@ -150,7 +151,7 @@ export function validatePortfolioItemInput(
 
   let id =
     typeof input.id === "string" && sanitizeSlug(input.id)
-      ? sanitizeSlug(input.id)
+      ? resolveCanonicalPortfolioSlug(sanitizeSlug(input.id))
       : sanitizeSlug(brand) || `project-${Date.now()}`;
 
   if (existingIds && existingIds.has(id)) {
@@ -472,8 +473,9 @@ export async function readAllPortfolioCaseStudies(
   if (!items) return storedMap;
 
   const filled: Record<string, PortfolioCaseStudy> = {};
-  for (const [id, st] of Object.entries(storedMap)) {
-    filled[id] = sanitizeCaseStudyAssets(st);
+  for (const [rawId, st] of Object.entries(storedMap)) {
+    const id = resolveCanonicalPortfolioSlug(rawId);
+    filled[id] = sanitizeCaseStudyAssets({ ...st, id });
   }
   for (const card of items) {
     filled[card.id] = sanitizeCaseStudyAssets(validateCaseStudyInput(storedMap[card.id], card));

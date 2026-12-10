@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
-  const disallow = ["/api/", "/admin", "/admin/", "/*.pdf"];
+  const disallow = ["/api/", "/admin", "/admin/", "/profile/", "/*.pdf"];
   return {
     rules: [
       {
