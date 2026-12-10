@@ -113,26 +113,6 @@ export default function HireDeveloperPage({
           <div className="tf-hire-hero-shell">
             <div className="tf-hire-hero-gradient" aria-hidden="true" />
             <section className="tf-hire-hero">
-              {/* Scattered ambient triangles & glowing blue/cyan shards */}
-              <svg
-                className="tf-hire-hero-particles"
-                viewBox="0 0 1440 680"
-                fill="none"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <polygon className="tf-cta-tri tf-cta-tri--1" points="145,258 158,242 163,262" fill="#00d2ff" fillOpacity="0.82" />
-                <polygon className="tf-cta-tri tf-cta-tri--2" points="256,160 266,148 271,164" fill="#0077ff" fillOpacity="0.85" />
-                <polygon className="tf-cta-tri tf-cta-tri--3" points="384,186 394,196 378,201" fill="#00e5ff" fillOpacity="0.72" />
-                <polygon className="tf-cta-tri tf-cta-tri--4" points="916,138 928,128 925,145" fill="#00d2ff" fillOpacity="0.86" />
-                <polygon className="tf-cta-tri tf-cta-tri--5" points="240,545 253,533 257,550" fill="#0077ff" fillOpacity="0.78" />
-                <polygon className="tf-cta-tri tf-cta-tri--6" points="642,462 652,473 636,478" fill="#00d2ff" fillOpacity="0.7" />
-                <line x1="380" y1="194" x2="394" y2="216" stroke="#00d2ff" strokeOpacity="0.48" strokeWidth="1.4" />
-                <line x1="992" y1="210" x2="972" y2="232" stroke="#0077ff" strokeOpacity="0.52" strokeWidth="1.5" />
-                <line x1="138" y1="452" x2="122" y2="470" stroke="#00d2ff" strokeOpacity="0.45" strokeWidth="1.4" />
-                <line x1="1325" y1="540" x2="1340" y2="554" stroke="#00e5ff" strokeOpacity="0.5" strokeWidth="1.4" />
-              </svg>
-
               <div className="container-1116">
                 <div className="tf-hire-hero-content">
                   <h1 className="tf-hire-hero-title">
@@ -147,15 +127,8 @@ export default function HireDeveloperPage({
                 </div>
               </div>
 
-              {/* Bottom-right tilted 3D glossy emblem */}
+              {/* Bottom-right tilted original brand emblem */}
               <HireMonumentEmblem kind={config.hero.icon} />
-
-              {/* Minimal bottom scroll indicator pill matching reference */}
-              <a
-                href="#hire-overview"
-                className="tf-hire-scroll-pill"
-                aria-label="Scroll to overview"
-              />
             </section>
           </div>
 

@@ -17,9 +17,8 @@ export interface CtaBannerProps {
 }
 
 /**
- * Shared CTA Banner styled with dark facet lighting, 6 continuously drifting
- * blue/cyan triangles, uniform rounded corners, page-tailored headline with
- * accent highlight + left CTA button, and Sunil Panchani portrait on the right.
+ * Shared CTA Banner styled with dark facet lighting, uniform rounded corners,
+ * page-tailored headline with accent highlight + left CTA button, and Sunil Panchani portrait on the right.
  */
 export default function CtaBanner({
   titlePrefix,
@@ -31,7 +30,7 @@ export default function CtaBanner({
 }: CtaBannerProps) {
   return (
     <div className={cx("cta-banner", className)}>
-      {/* Minimal geometric dark facet & 6 gently floating TechForbs blue/cyan triangles */}
+      {/* Minimal geometric dark facet backdrop */}
       <svg
         className="tf-cta-triangles-bg"
         viewBox="0 0 1200 360"
@@ -54,44 +53,6 @@ export default function CtaBanner({
         <rect width="1200" height="360" fill="url(#tfCtaBlueGlow)" />
         <polygon points="520,0 1200,0 1200,360 790,360" fill="url(#tfCtaFacet)" />
         <polygon points="0,360 320,190 590,360" fill="#0077ff" fillOpacity="0.028" />
-
-        {/* 6 Clean Floating Triangles */}
-        <polygon
-          className="tf-cta-tri tf-cta-tri--1"
-          points="72,248 84,234 90,251"
-          fill="#00a3ff"
-          fillOpacity="0.72"
-        />
-        <polygon
-          className="tf-cta-tri tf-cta-tri--2"
-          points="158,34 170,46 153,53"
-          fill="#00d2ff"
-          fillOpacity="0.82"
-        />
-        <polygon
-          className="tf-cta-tri tf-cta-tri--3"
-          points="426,56 440,46 435,64"
-          fill="#00e5ff"
-          fillOpacity="0.78"
-        />
-        <polygon
-          className="tf-cta-tri tf-cta-tri--4"
-          points="592,298 604,309 587,315"
-          fill="#00d2ff"
-          fillOpacity="0.62"
-        />
-        <polygon
-          className="tf-cta-tri tf-cta-tri--5"
-          points="842,42 855,34 850,49"
-          fill="#0077ff"
-          fillOpacity="0.85"
-        />
-        <polygon
-          className="tf-cta-tri tf-cta-tri--6"
-          points="1116,274 1128,262 1131,278"
-          fill="#00e5ff"
-          fillOpacity="0.75"
-        />
       </svg>
 
       <div className="cta-banner-caption">
