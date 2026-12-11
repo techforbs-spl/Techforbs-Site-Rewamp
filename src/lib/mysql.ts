@@ -1,5 +1,6 @@
 import mysql, { type Pool, type PoolConnection, type RowDataPacket } from "mysql2/promise";
 import {
+  LEGACY_PORTFOLIO_SLUG_MAP,
   PORTFOLIO_SHOWCASE_DATA,
   type PortfolioShowcaseCategory,
   type PortfolioShowcaseItem,
@@ -144,6 +145,125 @@ declare global {
   var __techforbsMysqlPool: Pool | undefined;
   var __techforbsMysqlPoolKey: string | undefined;
   var __techforbsMysqlSchemaReady: Promise<void> | undefined;
+  var __techforbsLegacySlugsMigrated: boolean | undefined;
+}
+
+async function migrateLegacyPortfolioSlugsInMysql(pool: Pool): Promise<void> {
+  if (global.__techforbsLegacySlugsMigrated) return;
+  global.__techforbsLegacySlugsMigrated = true;
+
+  try {
+    // Replace legacy Hype Distribution rows with Structural Acrylic Systems
+    const sasProject = PORTFOLIO_SHOWCASE_DATA.find(
+      (item) => item.id === "structural-acrylic-systems"
+    );
+    const sasStudy = PORTFOLIO_CASE_STUDIES["structural-acrylic-systems"];
+    if (sasProject) {
+      const [hypeRows] = await pool.query<PortfolioRow[]>(
+        `SELECT id, sort_order FROM portfolio_projects
+         WHERE id IN ('07-hype-distribution', 'hype-distribution') OR LOWER(brand) LIKE '%hype%'`
+      );
+      if (hypeRows.length > 0) {
+        const targetSortOrder = hypeRows[0].sort_order ?? 6;
+        await pool.query(
+          `DELETE FROM portfolio_projects
+           WHERE id IN ('07-hype-distribution', 'hype-distribution', 'structural-acrylic-systems')
+              OR LOWER(brand) LIKE '%hype%'`
+        );
+        await pool.query(
+          `INSERT INTO portfolio_projects (
+            id, sort_order, brand, title, description, image, image_public_id,
+            bg_color, logo_src, logo_public_id, logo_alt, logo_mode, category,
+            industry, deliverable, tags_json, is_published
+          ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 1)`,
+          [
+            sasProject.id,
+            targetSortOrder,
+            sasProject.brand,
+            sasProject.title,
+            sasProject.description,
+            sasProject.image,
+            sasProject.bgColor || "#0c3556",
+            sasProject.logoSrc,
+            sasProject.logoAlt || sasProject.brand,
+            sasProject.logoMode === "original" ? "original" : "white-filter",
+            sasProject.category,
+            sasProject.industry,
+            sasProject.deliverable,
+            JSON.stringify(sasProject.tags),
+          ]
+        );
+      }
+    }
+    if (sasStudy) {
+      const [hypeCases] = await pool.query<CountRow[]>(
+        `SELECT COUNT(*) AS total FROM portfolio_case_studies
+         WHERE id IN ('07-hype-distribution', 'hype-distribution')`
+      );
+      if (Number(hypeCases[0]?.total ?? 0) > 0) {
+        await pool.query(
+          "DELETE FROM portfolio_case_studies WHERE id IN ('07-hype-distribution', 'hype-distribution')"
+        );
+        await pool.query(
+          `INSERT INTO portfolio_case_studies (id, study_json)
+           VALUES (?, ?)
+           ON DUPLICATE KEY UPDATE study_json = VALUES(study_json)`,
+          [sasStudy.id, JSON.stringify(sasStudy)]
+        );
+      }
+    }
+
+    for (const [oldId, newId] of Object.entries(LEGACY_PORTFOLIO_SLUG_MAP)) {
+      const [oldProjects] = await pool.query<CountRow[]>(
+        "SELECT COUNT(*) AS total FROM portfolio_projects WHERE id = ?",
+        [oldId]
+      );
+      if (Number(oldProjects[0]?.total ?? 0) > 0) {
+        const [newProjects] = await pool.query<CountRow[]>(
+          "SELECT COUNT(*) AS total FROM portfolio_projects WHERE id = ?",
+          [newId]
+        );
+        if (Number(newProjects[0]?.total ?? 0) === 0) {
+          await pool.query("UPDATE portfolio_projects SET id = ? WHERE id = ?", [
+            newId,
+            oldId,
+          ]);
+        } else {
+          await pool.query("DELETE FROM portfolio_projects WHERE id = ?", [oldId]);
+        }
+      }
+
+      const [oldCases] = await pool.query<CaseStudyRow[]>(
+        "SELECT id, study_json FROM portfolio_case_studies WHERE id = ?",
+        [oldId]
+      );
+      if (oldCases.length > 0) {
+        const [newCases] = await pool.query<CountRow[]>(
+          "SELECT COUNT(*) AS total FROM portfolio_case_studies WHERE id = ?",
+          [newId]
+        );
+        if (Number(newCases[0]?.total ?? 0) === 0) {
+          let updatedJson = oldCases[0].study_json;
+          try {
+            const parsed = JSON.parse(updatedJson) as Record<string, unknown>;
+            parsed.id = newId;
+            updatedJson = JSON.stringify(parsed);
+          } catch {
+            // Keep existing payload string
+          }
+          await pool.query(
+            "UPDATE portfolio_case_studies SET id = ?, study_json = ? WHERE id = ?",
+            [newId, updatedJson, oldId]
+          );
+        } else {
+          await pool.query("DELETE FROM portfolio_case_studies WHERE id = ?", [oldId]);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[mysql] Legacy slug migration skipped:", err);
+    global.__techforbsLegacySlugsMigrated = false;
+  }
 }
 
 function parseConnectionUrl(rawUrl: string): Partial<MysqlConfig> | null {
@@ -337,6 +457,7 @@ export async function readPortfolioFromMysql(): Promise<PortfolioShowcaseItem[] 
 
   const pool = getPool();
   await ensureMysqlSchema(pool);
+  await migrateLegacyPortfolioSlugsInMysql(pool);
 
   const [countRows] = await pool.query<CountRow[]>(
     "SELECT COUNT(*) AS total FROM portfolio_projects"
@@ -433,6 +554,7 @@ export async function readAllCaseStudiesFromMysql(): Promise<Record<string, Port
   if (!isMysqlConfigured()) return null;
   const pool = getPool();
   await ensureMysqlSchema(pool);
+  await migrateLegacyPortfolioSlugsInMysql(pool);
   await seedDefaultCaseStudiesIfEmpty(pool);
 
   const [rows] = await pool.query<CaseStudyRow[]>(
@@ -453,6 +575,7 @@ export async function readCaseStudyFromMysql(id: string): Promise<PortfolioCaseS
   if (!isMysqlConfigured()) return null;
   const pool = getPool();
   await ensureMysqlSchema(pool);
+  await migrateLegacyPortfolioSlugsInMysql(pool);
   await seedDefaultCaseStudiesIfEmpty(pool);
 
   const [rows] = await pool.query<CaseStudyRow[]>(

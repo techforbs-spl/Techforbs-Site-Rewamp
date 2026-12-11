@@ -7,6 +7,10 @@ import { useSiteCms } from "@/components/cms/SiteCmsContext";
 
 const Hero3DCanvas = dynamic(() => import("./Hero3DCanvas"), { ssr: false });
 
+if (typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  void import("./Hero3DCanvas");
+}
+
 function HeroShopifyPoster() {
   return (
     <div
@@ -126,7 +130,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
   const [wordVisible, setWordVisible] = useState(true);
   const [enable3D, setEnable3D] = useState(false);
   const [is3DReady, setIs3DReady] = useState(false);
-  const [posterDismissed, setPosterDismissed] = useState(false);
+  const [useFallbackPoster, setUseFallbackPoster] = useState(false);
 
   const wordCount = rotatingWords.length;
 
@@ -151,42 +155,41 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     };
   }, [wordCount, rotateInterval]);
 
-  useEffect(() => {
-    if (!is3DReady) return;
-    const hideTimer = window.setTimeout(() => setPosterDismissed(true), 480);
-    return () => window.clearTimeout(hideTimer);
-  }, [is3DReady]);
-
-  // Mount Three.js 3D hero canvas cleanly after initial opening entrance on both mobile & desktop
+  // Mount Three.js 3D hero canvas immediately on load across desktop & mobile (zero static SVG swap)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setUseFallbackPoster(true);
+      return;
+    }
 
-    let done = false;
-    const activate = () => {
-      if (done) return;
-      done = true;
-      setEnable3D(true);
-    };
+    try {
+      const canvas = document.createElement("canvas");
+      const hasWebgl = Boolean(
+        canvas.getContext("webgl2") ||
+          canvas.getContext("webgl") ||
+          canvas.getContext("experimental-webgl")
+      );
+      if (!hasWebgl) {
+        setUseFallbackPoster(true);
+        return;
+      }
+    } catch {
+      setUseFallbackPoster(true);
+      return;
+    }
 
-    const isMobile = window.innerWidth < 768;
-    const onInteract = () => activate();
-    window.addEventListener("pointerdown", onInteract, { once: true, passive: true });
-    window.addEventListener("touchstart", onInteract, { once: true, passive: true });
-    window.addEventListener("pointermove", onInteract, { once: true, passive: true });
-    window.addEventListener("scroll", onInteract, { once: true, passive: true });
-    window.addEventListener("wheel", onInteract, { once: true, passive: true });
-    const timer = window.setTimeout(activate, isMobile ? 5400 : 2600);
-
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointerdown", onInteract);
-      window.removeEventListener("touchstart", onInteract);
-      window.removeEventListener("pointermove", onInteract);
-      window.removeEventListener("scroll", onInteract);
-      window.removeEventListener("wheel", onInteract);
-    };
+    setEnable3D(true);
   }, []);
+
+  // Graceful fallback only if WebGL fails to initialize within 4.5s
+  useEffect(() => {
+    if (!enable3D || is3DReady) return;
+    const safetyTimer = window.setTimeout(() => {
+      setUseFallbackPoster(true);
+    }, 4500);
+    return () => window.clearTimeout(safetyTimer);
+  }, [enable3D, is3DReady]);
 
   void animateHeader;
 
@@ -318,17 +321,29 @@ export default function HeroSection(props: HeroSectionProps = {}) {
               {/* 40% Right Part: 3D Shopify Model floating above the Square Stage */}
               <div className="hero-col-right">
                 <div className="hero-3d-stage-container" style={{ position: "relative" }}>
-                  {!posterDismissed && (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      margin: "auto",
+                      width: "clamp(240px, 60vw, 320px)",
+                      height: "clamp(240px, 60vw, 320px)",
+                      borderRadius: "50%",
+                      background:
+                        "radial-gradient(circle, rgba(149, 191, 71, 0.14) 0%, rgba(0, 190, 255, 0.08) 48%, transparent 74%)",
+                      pointerEvents: "none",
+                      opacity: is3DReady ? 0.55 : 0.9,
+                      transition: "opacity 0.5s ease-out",
+                    }}
+                  />
+                  {useFallbackPoster && !is3DReady && (
                     <div
                       style={{
-                        position: enable3D ? "absolute" : "relative",
-                        inset: 0,
+                        position: "relative",
                         width: "100%",
                         height: "100%",
                         zIndex: 1,
-                        opacity: is3DReady ? 0 : 1,
-                        transition: "opacity 0.45s ease-out",
-                        pointerEvents: "none",
                       }}
                     >
                       <HeroShopifyPoster />
@@ -336,13 +351,18 @@ export default function HeroSection(props: HeroSectionProps = {}) {
                   )}
                   {enable3D && (
                     <div
+                      className="hero__3d-wrapper"
                       style={{
                         position: "relative",
                         width: "100%",
                         height: "100%",
                         zIndex: 2,
                         opacity: is3DReady ? 1 : 0,
-                        transition: "opacity 0.45s ease-out",
+                        transform: is3DReady
+                          ? "translate3d(0, 0, 0) scale(1)"
+                          : "translate3d(0, 20px, 0) scale(0.9)",
+                        transition:
+                          "opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                     >
                       <Hero3DCanvas onReady={() => setIs3DReady(true)} />

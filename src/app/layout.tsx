@@ -29,6 +29,28 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "TechForbs",
+    "Shopify Experts",
+    "Shopify Plus Development",
+    "Enterprise Web Development",
+    "WordPress Development Agency",
+    "AI Automation",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   alternates: {
     canonical: "/",
   },
@@ -61,6 +83,38 @@ export const metadata: Metadata = {
   },
 };
 
+const ORGANIZATION_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "TechForbs Services Private Limited",
+      alternateName: "TechForbs",
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/brand/techforbs-logo-white.webp`,
+      email: "info@techforbs.com",
+      telephone: "+91-971-401-9476",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "E-1219, Ganesh Glory 11, S.G. Highway",
+        addressLocality: "Ahmedabad",
+        addressRegion: "Gujarat",
+        postalCode: "382470",
+        addressCountry: "IN",
+      },
+      sameAs: ["https://in.linkedin.com/company/techforbs"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export default async function RootLayout({
   children,
 }: {
@@ -75,9 +129,15 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning className={`dark ${sora.variable}`}>
       <body suppressHydrationWarning className="bg-[#101010] text-white font-sans antialiased">
         <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(ORGANIZATION_SCHEMA),
+          }}
+        />
+        <script
           id="tf-opening-guard"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var r=document.documentElement;var p=location.pathname||"/";if(p.indexOf("/admin")===0)return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(location.hash||(location.search&&location.search.indexOf("scrollY=")!==-1))return;try{if(sessionStorage.getItem("scrollTarget"))return;}catch(e){}r.classList.add("tf-opening-active","tf-opening-lock");var bW=function(e){e.preventDefault();};var bT=function(e){e.preventDefault();};var bK=function(e){var k=e.keyCode;if(k===32||k===33||k===34||k===35||k===36||k===38||k===40)e.preventDefault();};var u=function(){if(!r.classList.contains("tf-opening-lock"))return;r.classList.remove("tf-opening-lock");window.removeEventListener("wheel",bW,true);window.removeEventListener("touchmove",bT,true);window.removeEventListener("keydown",bK,true);};window.addEventListener("wheel",bW,{passive:false,capture:true});window.addEventListener("touchmove",bT,{passive:false,capture:true});window.addEventListener("keydown",bK,{passive:false,capture:true});window.addEventListener("pageshow",function(ev){if(ev&&ev.persisted){u();r.classList.remove("tf-opening-active");}});window.__tfUnlockOpeningScroll=u;window.setTimeout(u,920);window.setTimeout(function(){r.classList.remove("tf-opening-active");},1100);}catch(e){}})();`,
+            __html: `(function(){try{var r=document.documentElement;var p=location.pathname||"/";if(p.indexOf("/admin")===0||p.indexOf("/profile")===0)return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(location.hash||(location.search&&location.search.indexOf("scrollY=")!==-1))return;try{if(sessionStorage.getItem("scrollTarget"))return;}catch(e){}r.classList.add("tf-opening-active","tf-opening-lock");var bW=function(e){e.preventDefault();};var bT=function(e){e.preventDefault();};var bK=function(e){var k=e.keyCode;if(k===32||k===33||k===34||k===35||k===36||k===38||k===40)e.preventDefault();};var u=function(){if(!r.classList.contains("tf-opening-lock"))return;r.classList.remove("tf-opening-lock");window.removeEventListener("wheel",bW,true);window.removeEventListener("touchmove",bT,true);window.removeEventListener("keydown",bK,true);};window.addEventListener("wheel",bW,{passive:false,capture:true});window.addEventListener("touchmove",bT,{passive:false,capture:true});window.addEventListener("keydown",bK,{passive:false,capture:true});window.addEventListener("pageshow",function(ev){if(ev&&ev.persisted){u();r.classList.remove("tf-opening-active");}});window.__tfUnlockOpeningScroll=u;window.setTimeout(u,920);window.setTimeout(function(){r.classList.remove("tf-opening-active");},1100);}catch(e){}})();`,
           }}
         />
         <div className="tf-site-layer">

@@ -105,7 +105,7 @@ export const SERVICES_SECTIONS = [
 
 // EXACT 10 BRAND LOGOS (Pass #15 +20% visible optical footprint enhancement)
 // Row 1: ALLMAX, Adeeva, Kilongwan, GIMA, Bodhi Health
-// Row 2: Finarkein, Hype Distribution, Digicio, Bridge Studio, Peddlers
+// Row 2: Finarkein, Structural Acrylic Systems, Digicio, Bridge Studio, Peddlers
 export const BRAND_LOGOS: BrandLogo[] = [
   // ROW 1
   {
@@ -164,13 +164,14 @@ export const BRAND_LOGOS: BrandLogo[] = [
     maxWidth: "280px",
   },
   {
-    name: "Hype Distribution",
-    src: "/images/clients/hype-distribution.webp",
-    alt: "Hype Distribution",
-    width: 225,
-    height: 177,
-    maxHeight: "98px",
-    maxWidth: "225px",
+    name: "Structural Acrylic Systems",
+    src: "/images/clients/sas-logo.webp",
+    alt: "Structural Acrylic Systems",
+    width: 245,
+    height: 120,
+    maxHeight: "76px",
+    maxWidth: "245px",
+    link: "https://structuralacrylicsystems.com/",
   },
   {
     name: "Digicio",
@@ -232,11 +233,11 @@ export const CUSTOMERS_CARDS: CustomerCard[] = [
     description: "Pioneering open-finance data infrastructure and developer ecosystem powering high-scale transactions.",
   },
   {
-    id: "customer-05-hype",
-    brand: "HYPE Distribution",
-    logo: "/images/customers/logos/hype-logo-white.png",
-    bgImage: "/images/customers/customer-05-hype.webp",
-    description: "High-capacity wholesale distribution network and digital B2B commerce platform with automated logistics.",
+    id: "customer-05-sas",
+    brand: "Structural Acrylic Systems",
+    logo: "/images/clients/sas-logo.webp",
+    bgImage: "/images/customers/sas-our-customer.jpeg",
+    description: "Houston-based engineering leader designing, fabricating, and installing monolithic acrylic pool panels and aquarium structures.",
   },
   {
     id: "customer-06-digicio",
@@ -265,13 +266,33 @@ export const CUSTOMERS_CARDS: CustomerCard[] = [
 // Slide 04: GLOBAL Integrative Medicine Academy (GIMA)
 // Slide 05: BODHI Health Inc.
 // Slide 06: Finarkein
-// Slide 07: HYPE Distribution
+// Slide 07: Structural Acrylic Systems
 // Slide 08: digicio (Digital Innovation)
 // Slide 09: BRIDGE STUDIO
 // Slide 10: Peddlers 30A
+// EXACT 10-BRAND PORTFOLIO CAROUSEL (Clean Readable Slugs)
+export const LEGACY_PORTFOLIO_SLUG_MAP: Record<string, string> = {
+  "01-allmax": "allmax-nutrition",
+  "02-adeeva": "adeeva-nutritionals",
+  "03-kilongwan": "kilongwan",
+  "04-gima": "gima-academy",
+  "05-bodhi-health": "bodhi-health",
+  "06-finarkein": "finarkein",
+  "07-hype-distribution": "structural-acrylic-systems",
+  "hype-distribution": "structural-acrylic-systems",
+  "08-digicio": "digicio",
+  "09-bridge-studio": "bridge-studio",
+  "10-peddlers-30a": "peddlers-30a",
+};
+
+export function resolveCanonicalPortfolioSlug(rawSlug: string): string {
+  const key = rawSlug.trim();
+  return LEGACY_PORTFOLIO_SLUG_MAP[key] ?? key;
+}
+
 export const PORTFOLIO_DATA: PortfolioItem[] = [
   {
-    id: "01-allmax",
+    id: "allmax-nutrition",
     brand: "ALLMAX Nutrition",
     title: "ALLMAX: High-Performance Sports Nutrition",
     description: "Enterprise high-throughput e-commerce architecture engineered for direct-to-consumer international scale.",
@@ -281,7 +302,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Sports Nutrition",
   },
   {
-    id: "03-kilongwan",
+    id: "kilongwan",
     brand: "Kilon'Gwan",
     title: "Kilon'Gwan: Premium Lifestyle Apparel",
     description: "Modern apparel brand expanding across international markets with high-conversion Shopify architecture.",
@@ -291,7 +312,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Fashion & Apparel",
   },
   {
-    id: "04-gima",
+    id: "gima-academy",
     brand: "GLOBAL Integrative Medicine Academy (GIMA)",
     title: "GIMA: Global Integrative Medicine Academy",
     description: "Global education academy & healthcare training platform with comprehensive student portal.",
@@ -301,7 +322,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Medical Education",
   },
   {
-    id: "05-bodhi-health",
+    id: "bodhi-health",
     brand: "BODHI Health Inc.",
     title: "Bodhi Health: Precision Sublingual Technology",
     description: "Science-backed supplement platform with breakthrough curcumin oral strips for rapid bioavailability.",
@@ -311,7 +332,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "HealthTech & Bioavailability",
   },
   {
-    id: "06-finarkein",
+    id: "finarkein",
     brand: "Finarkein",
     title: "Finarkein: Open-Finance Data Ecosystem",
     description: "Enterprise open-finance data infrastructure and developer platform facilitating high-volume transactions.",
@@ -321,17 +342,17 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Fintech & Data Infrastructure",
   },
   {
-    id: "07-hype-distribution",
-    brand: "HYPE Distribution",
-    title: "Hype Distribution: Digital Showroom & Wholesale",
-    description: "High-capacity digital showroom and retail platform engineered with custom pricing and automated catalog.",
-    image: "/images/portfolio/07-hype-distribution.webp",
-    bgColor: "#bcadd9",
-    tags: ["WooCommerce", "B2B Wholesale", "ERP Integration", "Catalog Automation"],
-    industry: "Wholesale & Distribution",
+    id: "structural-acrylic-systems",
+    brand: "Structural Acrylic Systems",
+    title: "Structural Acrylic Systems: Engineered Acrylic Architecture",
+    description: "Custom digital showroom and architectural engineering portal for monolithic acrylic pool panels, public aquariums, and underwater structures.",
+    image: "/images/portfolio/sas-carousal.jpg",
+    bgColor: "#0c3556",
+    tags: ["WordPress", "Architectural Web", "Custom Engineering", "Lead Capture"],
+    industry: "Structural Acrylic Engineering",
   },
   {
-    id: "08-digicio",
+    id: "digicio",
     brand: "digicio (Digital Innovation)",
     title: "Digicio: Strategic Technology Innovation Partner",
     description: "Full-service enterprise transformation agency platform engineered with seamless headless integration.",
@@ -341,7 +362,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Technology & Digital Innovation",
   },
   {
-    id: "09-bridge-studio",
+    id: "bridge-studio",
     brand: "BRIDGE STUDIO",
     title: "Bridge Studio: Architecture & Spatial Design Portfolio",
     description: "High-performance visual portfolio and spatial design showcase with immersive gallery interactions.",
@@ -351,7 +372,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     industry: "Architecture & Design",
   },
   {
-    id: "10-peddlers-30a",
+    id: "peddlers-30a",
     brand: "Peddlers 30A",
     title: "Peddlers 30A: Premier Coastal Bike Rentals & Retail",
     description: "Turnkey fleet rental reservation and coastal e-commerce store with real-time booking pipelines.",
@@ -380,7 +401,7 @@ export interface PortfolioShowcaseItem extends PortfolioItem {
 const PORTFOLIO_BASE_MAP = new Map(PORTFOLIO_DATA.map((item) => [item.id, item]));
 
 const ADEEVA_SHOWCASE_BASE: PortfolioItem = {
-  id: "02-adeeva",
+  id: "adeeva-nutritionals",
   brand: "Adeeva",
   title: "Adeeva: Evidence-Based Clinical Nutraceuticals",
   description:
@@ -403,30 +424,30 @@ function pickPortfolioByIds(ids: string[]): PortfolioItem[] {
 }
 
 export const WOOCOMMERCE_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
-  "02-adeeva",
-  "07-hype-distribution",
-  "08-digicio",
-  "04-gima",
-  "06-finarkein",
-  "09-bridge-studio",
+  "adeeva-nutritionals",
+  "structural-acrylic-systems",
+  "digicio",
+  "gima-academy",
+  "finarkein",
+  "bridge-studio",
 ]);
 
 export const WORDPRESS_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
-  "08-digicio",
-  "02-adeeva",
-  "07-hype-distribution",
-  "04-gima",
-  "06-finarkein",
-  "09-bridge-studio",
+  "digicio",
+  "adeeva-nutritionals",
+  "structural-acrylic-systems",
+  "gima-academy",
+  "finarkein",
+  "bridge-studio",
 ]);
 
 export const SHOPIFY_PORTFOLIO_DATA: PortfolioItem[] = pickPortfolioByIds([
-  "01-allmax",
-  "03-kilongwan",
-  "10-peddlers-30a",
-  "05-bodhi-health",
-  "06-finarkein",
-  "04-gima",
+  "allmax-nutrition",
+  "kilongwan",
+  "peddlers-30a",
+  "bodhi-health",
+  "finarkein",
+  "gima-academy",
 ]);
 
 const SHOWCASE_SPECS: Array<{
@@ -435,21 +456,21 @@ const SHOWCASE_SPECS: Array<{
   category: PortfolioShowcaseCategory;
   deliverable: string;
 }> = [
-  { id: "01-allmax", logoIndex: 0, category: "ecommerce", deliverable: "Shopify Plus Scale Architecture" },
-  { id: "02-adeeva", logoIndex: 1, category: "healthcare", deliverable: "Clinical Nutraceutical Commerce" },
-  { id: "03-kilongwan", logoIndex: 2, category: "ecommerce", deliverable: "Global D2C Storefront & UX" },
-  { id: "04-gima", logoIndex: 3, category: "healthcare", deliverable: "Medical Academy & LMS Portal" },
-  { id: "05-bodhi-health", logoIndex: 4, category: "healthcare", deliverable: "Subscription Health Storefront" },
-  { id: "06-finarkein", logoIndex: 5, category: "enterprise", deliverable: "Open-Finance Developer Portal" },
-  { id: "07-hype-distribution", logoIndex: 6, category: "ecommerce", deliverable: "B2B Wholesale & ERP Sync" },
-  { id: "08-digicio", logoIndex: 7, category: "enterprise", deliverable: "Enterprise Headless Platform" },
-  { id: "09-bridge-studio", logoIndex: 8, category: "experience", deliverable: "Spatial Architecture Showcase" },
-  { id: "10-peddlers-30a", logoIndex: 9, category: "experience", deliverable: "Live Fleet Booking & Retail" },
+  { id: "allmax-nutrition", logoIndex: 0, category: "ecommerce", deliverable: "Shopify Plus Scale Architecture" },
+  { id: "adeeva-nutritionals", logoIndex: 1, category: "healthcare", deliverable: "Clinical Nutraceutical Commerce" },
+  { id: "kilongwan", logoIndex: 2, category: "ecommerce", deliverable: "Global D2C Storefront & UX" },
+  { id: "gima-academy", logoIndex: 3, category: "healthcare", deliverable: "Medical Academy & LMS Portal" },
+  { id: "bodhi-health", logoIndex: 4, category: "healthcare", deliverable: "Subscription Health Storefront" },
+  { id: "finarkein", logoIndex: 5, category: "enterprise", deliverable: "Open-Finance Developer Portal" },
+  { id: "structural-acrylic-systems", logoIndex: 6, category: "enterprise", deliverable: "Architectural Showcase & Engineering" },
+  { id: "digicio", logoIndex: 7, category: "enterprise", deliverable: "Enterprise Headless Platform" },
+  { id: "bridge-studio", logoIndex: 8, category: "experience", deliverable: "Spatial Architecture Showcase" },
+  { id: "peddlers-30a", logoIndex: 9, category: "experience", deliverable: "Live Fleet Booking & Retail" },
 ];
 
 export const PORTFOLIO_SHOWCASE_DATA: PortfolioShowcaseItem[] = SHOWCASE_SPECS.map((spec) => {
   const base =
-    spec.id === "02-adeeva" ? ADEEVA_SHOWCASE_BASE : PORTFOLIO_BASE_MAP.get(spec.id)!;
+    spec.id === "adeeva-nutritionals" ? ADEEVA_SHOWCASE_BASE : PORTFOLIO_BASE_MAP.get(spec.id)!;
   const brandLogo = BRAND_LOGOS[spec.logoIndex];
   return {
     ...base,

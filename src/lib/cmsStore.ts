@@ -295,7 +295,7 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         .slice(0, 12)
     : d.home.buildFor.cards;
 
-  const logos = Array.isArray(brandLogos.logos)
+  const rawLogos = Array.isArray(brandLogos.logos)
     ? brandLogos.logos
         .map((entry, idx) => {
           const o = asObj(entry);
@@ -318,7 +318,18 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         .slice(0, 24)
     : d.home.brandLogos.logos;
 
-  const customerCards = Array.isArray(customers.cards)
+  const sasDefaultLogo = d.home.brandLogos.logos.find(
+    (l) => l.name === "Structural Acrylic Systems"
+  );
+  const logos = sasDefaultLogo
+    ? rawLogos.map((logo) =>
+        /hype/i.test(logo.name) || /hype/i.test(logo.alt) || /hype/i.test(logo.src)
+          ? { ...sasDefaultLogo, id: logo.id || sasDefaultLogo.id }
+          : logo
+      )
+    : rawLogos;
+
+  const rawCustomerCards = Array.isArray(customers.cards)
     ? customers.cards
         .map((entry, idx) => {
           const o = asObj(entry);
@@ -334,6 +345,17 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         })
         .slice(0, 24)
     : d.home.customers.cards;
+
+  const sasDefaultCustomer = d.home.customers.cards.find(
+    (c) => c.id === "customer-05-sas"
+  );
+  const customerCards = sasDefaultCustomer
+    ? rawCustomerCards.map((card) =>
+        card.id === "customer-05-hype" || /hype/i.test(card.brand) || /hype/i.test(card.bgImage)
+          ? { ...sasDefaultCustomer }
+          : card
+      )
+    : rawCustomerCards;
 
   const categories = Array.isArray(solutions.categories)
     ? solutions.categories

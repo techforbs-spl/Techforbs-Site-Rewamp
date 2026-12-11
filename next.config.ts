@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     ? {
         outputFileTracingIncludes: {
           "/api/portfolio-pdf": ["./private-assets/**/*"],
-          "/\\[slug\\]": ["./private-assets/**/*"],
+          "/profile/[slug]": ["./private-assets/**/*"],
         },
         async headers() {
           const noIndexHeaders = [
@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
             },
           ];
           return [
+            { source: "/profile/:path*", headers: noIndexHeaders },
             { source: "/admin", headers: noIndexHeaders },
             { source: "/admin/:path*", headers: noIndexHeaders },
             { source: "/api/portfolio-pdf", headers: noIndexHeaders },

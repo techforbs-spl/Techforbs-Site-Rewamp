@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import PortfolioCaseStudyView from "@/components/portfolio/PortfolioCaseStudyView";
 import { getPortfolioCaseStudy } from "@/data/portfolioCaseStudies";
+import { resolveCanonicalPortfolioSlug } from "@/data/siteData";
 import {
   readPortfolioCaseStudyById,
   readPortfolioShowcase,
@@ -16,11 +17,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const canonicalSlug = resolveCanonicalPortfolioSlug(slug);
   const [{ items }, storedStudy] = await Promise.all([
     readPortfolioShowcase(),
-    readPortfolioCaseStudyById(slug),
+    readPortfolioCaseStudyById(canonicalSlug),
   ]);
-  const resolved = getPortfolioCaseStudy(slug, items, storedStudy);
+  const resolved = getPortfolioCaseStudy(canonicalSlug, items, storedStudy);
 
   if (!resolved) {
     return buildPageMetadata({
@@ -49,11 +51,16 @@ export default async function PortfolioCaseStudyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const canonicalSlug = resolveCanonicalPortfolioSlug(slug);
+  if (canonicalSlug !== slug) {
+    permanentRedirect(`/portfolio/${canonicalSlug}`);
+  }
+
   const [{ items }, storedStudy] = await Promise.all([
     readPortfolioShowcase(),
-    readPortfolioCaseStudyById(slug),
+    readPortfolioCaseStudyById(canonicalSlug),
   ]);
-  const resolved = getPortfolioCaseStudy(slug, items, storedStudy);
+  const resolved = getPortfolioCaseStudy(canonicalSlug, items, storedStudy);
 
   if (!resolved) {
     notFound();

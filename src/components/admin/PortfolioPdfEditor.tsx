@@ -53,8 +53,8 @@ export default function PortfolioPdfEditor({
     .replace(/^\/+|\/+$/g, "")
     .replace(/\.pdf$/i, "");
 
-  const activeFullUrl = `https://www.techforbs.com/${savedConfig.slug}`;
-  const previewDraftUrl = `https://www.techforbs.com/${normalizedDraft || savedConfig.slug}`;
+  const activeFullUrl = `https://www.techforbs.com/profile/${savedConfig.slug}`;
+  const previewDraftUrl = `https://www.techforbs.com/profile/${normalizedDraft || savedConfig.slug}`;
   const sizeMb =
     savedConfig.fileSizeBytes > 0
       ? `${(savedConfig.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB`
@@ -85,7 +85,7 @@ export default function PortfolioPdfEditor({
               {copied ? "Copied Active Link ✓" : "Copy Client Link"}
             </button>
             <Link
-              href={`/${savedConfig.slug}`}
+              href={`/profile/${savedConfig.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               className="tf-adm-btn-brass tf-adm-is-sm"
@@ -118,7 +118,7 @@ export default function PortfolioPdfEditor({
             {activeFullUrl}
           </div>
           <div style={{ fontSize: "12px", color: "var(--adm-ink-muted)" }}>
-            Saved Slug: <code>/{savedConfig.slug}</code> · Last Updated:{" "}
+            Saved Slug: <code>/profile/{savedConfig.slug}</code> · Last Updated:{" "}
             {new Date(savedConfig.updatedAt).toLocaleString()} · Storage:{" "}
             {savedConfig.source === "mysql" ? "Hostinger MySQL Live" : "Local Config"}
           </div>

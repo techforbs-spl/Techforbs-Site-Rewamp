@@ -6,6 +6,7 @@ import { cx } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import { handleImageFallback } from "@/lib/imageFallback";
 import type { CmsFooterConfig } from "@/data/siteCmsDefaults";
+import FooterCrowd from "./FooterCrowd";
 
 export interface FooterProps {
   /** Extra class names appended to the <footer> element. */
@@ -28,7 +29,8 @@ export default function Footer({ className, config }: FooterProps = {}) {
   const legal = footer.legalLinks.filter((link) => link.visible !== false);
 
   return (
-    <footer className={cx("footer", className)}>
+    <>
+      <footer className={cx("footer", className)}>
       <div className="container">
         <div className="footer-inner">
           <div className="footer_row">
@@ -170,6 +172,8 @@ export default function Footer({ className, config }: FooterProps = {}) {
           </div>
         </div>
       </div>
-    </footer>
+      </footer>
+      <FooterCrowd />
+    </>
   );
 }

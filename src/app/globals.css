@@ -316,19 +316,22 @@ body {
 }
 
 .awards-grid {
-  grid-column-gap: 2.25rem !important;
-  grid-row-gap: 2.25rem !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-column-gap: clamp(1rem, 2vw, 2rem) !important;
+  grid-row-gap: 2rem !important;
 }
 
 .awards-grid__item {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 1rem 1.25rem !important;
+  padding: 0.85rem 0.65rem !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   filter: grayscale(100%) brightness(2.2) contrast(1.1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.22)) !important;
   transition: filter 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
   position: relative !important;
-  min-height: 135px !important;
+  min-height: 130px !important;
   box-sizing: border-box !important;
 }
 
@@ -341,52 +344,52 @@ body {
 /* Client Logo Optical Balance (+20% size enhancement) */
 .awards-grid__item img[alt="ALLMAX Nutrition"] {
   max-height: 68px !important;
-  max-width: 290px !important;
+  max-width: min(100%, 240px) !important;
 }
 
 .awards-grid__item img[alt="Adeeva Health"] {
   max-height: 78px !important;
-  max-width: 250px !important;
+  max-width: min(100%, 215px) !important;
 }
 
 .awards-grid__item img[alt="Kilongwan"] {
   max-height: 64px !important;
-  max-width: 290px !important;
+  max-width: min(100%, 240px) !important;
 }
 
 .awards-grid__item img[alt="GIMA"] {
   max-height: 68px !important;
-  max-width: 270px !important;
+  max-width: min(100%, 230px) !important;
 }
 
 .awards-grid__item img[alt="Bodhi Health"] {
   max-height: 86px !important;
-  max-width: 245px !important;
+  max-width: min(100%, 210px) !important;
 }
 
 .awards-grid__item img[alt="Finarkein"] {
   max-height: 70px !important;
-  max-width: 280px !important;
+  max-width: min(100%, 235px) !important;
 }
 
-.awards-grid__item img[alt="Hype Distribution"] {
-  max-height: 98px !important;
-  max-width: 225px !important;
+.awards-grid__item img[alt="Structural Acrylic Systems"] {
+  max-height: 76px !important;
+  max-width: min(100%, 225px) !important;
 }
 
 .awards-grid__item img[alt="Digicio"] {
   max-height: 72px !important;
-  max-width: 265px !important;
+  max-width: min(100%, 225px) !important;
 }
 
 .awards-grid__item img[alt="Bridge Studio"] {
   max-height: 78px !important;
-  max-width: 250px !important;
+  max-width: min(100%, 215px) !important;
 }
 
 .awards-grid__item img[alt="Peddlers"] {
   max-height: 74px !important;
-  max-width: 275px !important;
+  max-width: min(100%, 230px) !important;
 }
 
 /* ==========================================================================

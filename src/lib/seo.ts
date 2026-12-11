@@ -20,53 +20,71 @@ interface PortfolioCaseStudySeoOverride {
   description: string;
 }
 
+export const DEFAULT_KEYWORDS = [
+  "TechForbs",
+  "Shopify Experts",
+  "Enterprise Web Development",
+  "WordPress Development Agency",
+  "Custom Software Development",
+  "AI Automation",
+];
+
+function buildFallbackKeywords(title: string): string[] {
+  const cleanedTitle = title
+    .replace(/\s*\|\s*TechForbs.*$/i, "")
+    .split(/[|:,—-]+/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 2 && part.length <= 45);
+  return Array.from(new Set([...cleanedTitle, ...DEFAULT_KEYWORDS])).slice(0, 8);
+}
+
 const PORTFOLIO_SEO_OVERRIDES: Record<string, PortfolioCaseStudySeoOverride> = {
-  "01-allmax": {
+  "allmax-nutrition": {
     title: "ALLMAX Nutrition Shopify Plus Case Study | TechForbs",
     description:
       "TechForbs scaled ALLMAX Nutrition's Shopify Plus storefront for 70+ sports supplements alongside Maxopolis, a custom Next.js athlete community.",
   },
-  "02-adeeva": {
+  "adeeva-nutritionals": {
     title: "Adëeva Nutritionals Storefront Case Study | TechForbs",
     description:
       "TechForbs engineered Adëeva Nutritionals' North American Shopify D2C storefront and practitioner-gated wholesale portal led by Dr. James Meschino.",
   },
-  "03-kilongwan": {
+  kilongwan: {
     title: "Kilon'Gwan Apparel Shopify Case Study | TechForbs",
     description:
       "Kilon'Gwan partnered with TechForbs to launch a high-speed international Shopify storefront for breathable modal essentials and mobile shopping.",
   },
-  "04-gima": {
+  "gima-academy": {
     title: "GIMA Medical Education Portal Case Study | TechForbs",
     description:
       "TechForbs engineered Global Integrative Medicine Academy's WordPress and WooCommerce LMS portal for regulated clinical nutrition certification.",
   },
-  "05-bodhi-health": {
+  "bodhi-health": {
     title: "BODHI Health eCommerce Case Study | TechForbs",
     description:
       "TechForbs built Bodhi Health Inc.'s science-led Shopify flagship in Ontario, spotlighting fast-absorbing Sublingual Curcumin strip technology.",
   },
-  "06-finarkein": {
+  finarkein: {
     title: "Finarkein Fintech AI Platform Case Study | TechForbs",
     description:
       "TechForbs partnered with Finarkein to showcase autonomous BFSI data analytics serving SBI Cards, Hero FinCorp, Aditya Birla Capital, and UTI.",
   },
-  "07-hype-distribution": {
-    title: "HYPE Distribution B2B Wholesale Study | TechForbs",
+  "structural-acrylic-systems": {
+    title: "Structural Acrylic Systems Case Study | TechForbs",
     description:
-      "TechForbs engineered Hype Distribution's age-verified (21+) WooCommerce B2B wholesale hub in Texas for high-volume bulk ordering and fulfillment.",
+      "TechForbs engineered Structural Acrylic Systems' digital flagship showcasing monolithic acrylic pool panels, FEA load modeling, and global marine installations.",
   },
-  "08-digicio": {
+  digicio: {
     title: "Digicio Enterprise Tech Partner Study | TechForbs",
     description:
       "TechForbs collaborates with Canadian technology partner Digicio on cloud infrastructure, cybersecurity, AI analytics, WordPress, and Shopify builds.",
   },
-  "09-bridge-studio": {
+  "bridge-studio": {
     title: "BRIDGE STUDIO Architecture Case Study | TechForbs",
     description:
       "TechForbs designed and developed Bridge Studio's bespoke digital architecture portfolio in Ahmedabad to showcase spatial and commercial projects.",
   },
-  "10-peddlers-30a": {
+  "peddlers-30a": {
     title: "Peddlers 30A Coastal Commerce Case Study | TechForbs",
     description:
       "TechForbs crafted Peddlers 30A's scenic Florida digital flagship unifying bike rentals, live music event discovery, and pavilion retail commerce.",
@@ -144,15 +162,23 @@ export function buildPageMetadata({
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonicalUrl = normalizedPath === "/" ? SITE_URL : `${SITE_URL}${normalizedPath}`;
 
+  const resolvedKeywords = !noIndex
+    ? keywords?.length
+      ? keywords
+      : buildFallbackKeywords(title)
+    : undefined;
+
   return {
     title,
     description,
-    ...(keywords?.length ? { keywords } : {}),
+    ...(resolvedKeywords?.length ? { keywords: resolvedKeywords } : {}),
     robots: noIndex
       ? {
           index: false,
           follow: false,
           nocache: true,
+          noarchive: true,
+          nosnippet: true,
           googleBot: {
             index: false,
             follow: false,
@@ -162,9 +188,15 @@ export function buildPageMetadata({
       : {
           index: true,
           follow: true,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+          "max-video-preview": -1,
           googleBot: {
             index: true,
             follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
           },
         },
     alternates: {

@@ -19,7 +19,7 @@ export async function generateMetadata({
       title: "Private Portfolio Link Not Found | TechForbs",
       description:
         "This private TechForbs portfolio document link is invalid or has been replaced.",
-      path: `/${slug}`,
+      path: `/profile/${slug}`,
       noIndex: true,
     });
   }
@@ -28,7 +28,7 @@ export async function generateMetadata({
     title: `${active.displayName} | Private Deck | TechForbs`,
     description:
       "Confidential TechForbs company profile and digital engineering portfolio shared via private link.",
-    path: `/${active.slug}`,
+    path: `/profile/${active.slug}`,
     noIndex: true,
   });
 }

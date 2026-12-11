@@ -54,8 +54,6 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
 
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const ctx = gsap.context(() => {
-        const stageEl = sectionRef.current?.closest("#solutions-portfolio-stage") ?? undefined;
-
         const path = circlePathRef.current;
         if (path) {
           const length = path.getTotalLength ? path.getTotalLength() : 800;
@@ -66,7 +64,6 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
 
             ScrollTrigger.create({
               trigger: sectionRef.current,
-              pinnedContainer: stageEl,
               start: "top 68%",
               once: true,
               onEnter: () => {
@@ -173,6 +170,9 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
               items={items}
               onSwiperReady={(swiper) => {
                 swiperRef.current = swiper;
+                void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+                  ScrollTrigger.refresh();
+                });
               }}
             />
           ) : (

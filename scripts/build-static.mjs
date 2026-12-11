@@ -40,7 +40,7 @@ const STATIC_PORTFOLIO_SLUG_PAGE = `import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PortfolioCaseStudyView from "@/components/portfolio/PortfolioCaseStudyView";
 import { getPortfolioCaseStudy } from "@/data/portfolioCaseStudies";
-import { PORTFOLIO_SHOWCASE_DATA } from "@/data/siteData";
+import { PORTFOLIO_SHOWCASE_DATA, resolveCanonicalPortfolioSlug } from "@/data/siteData";
 import { buildPageMetadata, getCaseStudySeoMeta } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -56,7 +56,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const resolved = getPortfolioCaseStudy(slug, PORTFOLIO_SHOWCASE_DATA);
+  const resolved = getPortfolioCaseStudy(
+    resolveCanonicalPortfolioSlug(slug),
+    PORTFOLIO_SHOWCASE_DATA
+  );
 
   if (!resolved) {
     return buildPageMetadata({
@@ -85,7 +88,10 @@ export default async function PortfolioCaseStudyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const resolved = getPortfolioCaseStudy(slug, PORTFOLIO_SHOWCASE_DATA);
+  const resolved = getPortfolioCaseStudy(
+    resolveCanonicalPortfolioSlug(slug),
+    PORTFOLIO_SHOWCASE_DATA
+  );
 
   if (!resolved) {
     notFound();
@@ -125,6 +131,7 @@ function main() {
   // Remove server-only routes unsupported by Next.js `output: "export"` inside staging copy only.
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "api"), { recursive: true, force: true });
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "admin"), { recursive: true, force: true });
+  fs.rmSync(path.join(STAGE_DIR, "src", "app", "profile"), { recursive: true, force: true });
   fs.rmSync(path.join(STAGE_DIR, "src", "app", "[slug]"), { recursive: true, force: true });
 
   // Switch staged /portfolio and /portfolio/[slug] pages to static export + runtime Vercel API sync.
