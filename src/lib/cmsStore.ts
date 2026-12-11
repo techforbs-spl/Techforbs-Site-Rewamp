@@ -386,8 +386,8 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
           .slice(0, 16)
       : d.home.solutions.categories
   ).map((cat) =>
-    cat.id === "shopify-dev" && /certified\s+shopify/i.test(cat.tag)
-      ? { ...cat, tag: "Shopify Plus Experts" }
+    /^\s*certified\s+/i.test(cat.tag)
+      ? { ...cat, tag: cat.tag.replace(/^\s*certified\s+/i, "") }
       : cat
   );
 

@@ -182,8 +182,8 @@ body {
 @media (max-width: 991px) {
   .section--hero .hero__content-top {
     min-height: 100svh !important;
-    padding-top: 5.5rem !important;
-    padding-bottom: 2.25rem !important;
+    padding-top: 5.35rem !important;
+    padding-bottom: 2.85rem !important;
     justify-content: center !important;
   }
 
@@ -246,13 +246,14 @@ body {
     order: 3 !important;
     width: 100% !important;
     flex: none !important;
-    margin-top: 0.6rem !important;
+    margin-top: 0.15rem !important;
   }
 
   .hero-3d-stage-container {
     max-width: 375px !important;
-    height: clamp(295px, 41svh, 365px) !important;
-    margin: 0 auto -0.75rem !important;
+    height: clamp(275px, 38svh, 345px) !important;
+    margin: -0.25rem auto 1.45rem !important;
+    padding-bottom: 0.9rem !important;
   }
 
   .hero__content-buttons {
@@ -260,17 +261,17 @@ body {
   }
 
   .hero__content-top-bg {
-    height: calc(100svh + 3.75rem) !important;
+    height: calc(100svh + 3.25rem) !important;
     top: 0.25rem !important;
     bottom: auto !important;
-    object-position: 76% 45% !important;
+    object-position: 76% 44% !important;
   }
 }
 
 @media (max-width: 480px) {
   .section--hero .hero__content-top {
-    padding-top: 5.25rem !important;
-    padding-bottom: 1.75rem !important;
+    padding-top: 4.95rem !important;
+    padding-bottom: 2.5rem !important;
   }
 
   .hero-word-text {
@@ -278,13 +279,14 @@ body {
   }
 
   .hero-3d-stage-container {
-    max-width: 350px !important;
-    height: clamp(275px, 39svh, 340px) !important;
-    margin: 0.65rem auto -0.85rem !important;
+    max-width: 345px !important;
+    height: clamp(260px, 36svh, 325px) !important;
+    margin: 0 auto 1.55rem !important;
+    padding-bottom: 1rem !important;
   }
 
   .hero__content-top-bg {
-    height: calc(100svh + 4.25rem) !important;
+    height: calc(100svh + 3.5rem) !important;
     top: 0.25rem !important;
     object-position: 76% 42% !important;
   }
@@ -317,27 +319,27 @@ body {
    CHANGE 03: TEN BRAND LOGOS VISIBILITY, SIZE ENHANCEMENT (+20%) & HOVER
    ========================================================================== */
 .section--awards-grid.is_home {
-  padding-top: 4.5rem !important;
-  padding-bottom: 4.5rem !important;
+  padding-top: 2.25rem !important;
+  padding-bottom: 2.25rem !important;
 }
 
 .awards-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   grid-column-gap: clamp(1rem, 2vw, 2rem) !important;
-  grid-row-gap: 2rem !important;
+  grid-row-gap: 1rem !important;
 }
 
 .awards-grid__item {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0.85rem 0.65rem !important;
+  padding: 0.45rem 0.55rem !important;
   min-width: 0 !important;
   max-width: 100% !important;
   filter: grayscale(100%) brightness(2.2) contrast(1.1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.22)) !important;
   transition: filter 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
   position: relative !important;
-  min-height: 130px !important;
+  min-height: 76px !important;
   box-sizing: border-box !important;
 }
 

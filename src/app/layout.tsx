@@ -14,7 +14,7 @@ const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "G-KLGJT163XV";
 
 export const viewport: Viewport = {
-  themeColor: "#00beff",
+  themeColor: "#0077ff",
 };
 
 // Display face for the hero headline.
@@ -80,6 +80,10 @@ export const metadata: Metadata = {
     ],
     shortcut: "/favicon.ico",
     apple: "/favicon.png",
+  },
+  other: {
+    "msapplication-navbutton-color": "#0077ff",
+    "apple-mobile-web-app-status-bar-style": "black-translucent",
   },
 };
 
