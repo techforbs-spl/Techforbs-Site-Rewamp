@@ -54,7 +54,6 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
   const nearViewport = useNearViewport(sectionRef, "550px 0px");
 
   const [rawActiveIndex, setActiveIndex] = useState(0);
-  const [hasTransitioned, setHasTransitioned] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -71,29 +70,25 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
   const nextSlide = useCallback(() => {
     if (total <= 0) return;
     setSlideDir("next");
-    setHasTransitioned(true);
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
   const prevSlide = useCallback(() => {
     if (total <= 0) return;
     setSlideDir("prev");
-    setHasTransitioned(true);
     setActiveIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
   const goToSlide = (index: number) => {
     setSlideDir(index >= activeIndex ? "next" : "prev");
-    setHasTransitioned(true);
     setActiveIndex(index);
   };
 
-  // Auto-advance every 2.8s only once section is near viewport (pauses while hovered or swiping)
+  // Auto-advance every 2.8s continuously once near viewport (pauses while hovered or swiping)
   useEffect(() => {
     if (!mounted || !nearViewport || isHovered || isDragging || total <= 1) return;
     const interval = setInterval(() => {
       setSlideDir("next");
-      setHasTransitioned(true);
       setActiveIndex((prev) => (prev + 1) % total);
     }, 2800);
     return () => clearInterval(interval);
@@ -351,9 +346,9 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                 slotClass = "orbital-slot--left";
                 isAriaHidden = false;
               } else if (offset === total - 1) {
-                // SLOT C: Right Completed Card (tilted +14deg, visible after first transition or click)
-                slotClass = hasTransitioned ? "orbital-slot--right" : "orbital-slot--initial-hidden-right";
-                isAriaHidden = !hasTransitioned;
+                // SLOT C: Right Completed Card (tilted +13deg, always visible for seamless closed circular orbit)
+                slotClass = "orbital-slot--right";
+                isAriaHidden = false;
               } else if (offset === 2) {
                 // Pre-stage Queue Left
                 slotClass = "orbital-slot--queue-left";

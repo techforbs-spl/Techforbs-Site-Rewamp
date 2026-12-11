@@ -182,8 +182,8 @@ body {
 @media (max-width: 991px) {
   .section--hero .hero__content-top {
     min-height: 100svh !important;
-    padding-top: 4.5rem !important;
-    padding-bottom: 12vh !important;
+    padding-top: 5.5rem !important;
+    padding-bottom: 2.25rem !important;
     justify-content: center !important;
   }
 
@@ -198,7 +198,7 @@ body {
     gap: 0.75rem !important;
     min-height: auto !important;
     margin-top: 0 !important;
-    padding-top: 0.5rem !important;
+    padding-top: 0.35rem !important;
     padding-bottom: 0 !important;
   }
 
@@ -214,11 +214,11 @@ body {
 
   .hero-headline-lines {
     align-items: center !important;
-    gap: 0.2rem !important;
+    gap: 0.15rem !important;
   }
 
   .hero-word-text {
-    font-size: clamp(2.15rem, 9vw, 3.4rem) !important;
+    font-size: clamp(2rem, 8.6vw, 3.2rem) !important;
     line-height: 1.08 !important;
     font-weight: 700 !important;
   }
@@ -236,9 +236,9 @@ body {
   }
 
   .hero__content-text p {
-    font-size: clamp(0.8125rem, 3.3vw, 0.95rem) !important;
-    line-height: 1.48 !important;
-    color: rgba(255, 255, 255, 0.72) !important;
+    font-size: clamp(0.84rem, 3.3vw, 0.96rem) !important;
+    line-height: 1.5 !important;
+    color: rgba(255, 255, 255, 0.74) !important;
     margin: 0 auto !important;
   }
 
@@ -246,13 +246,13 @@ body {
     order: 3 !important;
     width: 100% !important;
     flex: none !important;
-    margin-top: 0.25rem !important;
+    margin-top: 0.6rem !important;
   }
 
   .hero-3d-stage-container {
-    max-width: 370px !important;
-    height: clamp(275px, 37vh, 345px) !important;
-    margin: 0 auto !important;
+    max-width: 375px !important;
+    height: clamp(295px, 41svh, 365px) !important;
+    margin: 0 auto -0.75rem !important;
   }
 
   .hero__content-buttons {
@@ -260,27 +260,33 @@ body {
   }
 
   .hero__content-top-bg {
-    object-position: 78% center !important;
+    height: calc(100svh + 3.75rem) !important;
+    top: 0.25rem !important;
+    bottom: auto !important;
+    object-position: 76% 45% !important;
   }
 }
 
 @media (max-width: 480px) {
   .section--hero .hero__content-top {
-    padding-top: 4.25rem !important;
-    padding-bottom: 13vh !important;
+    padding-top: 5.25rem !important;
+    padding-bottom: 1.75rem !important;
   }
 
   .hero-word-text {
-    font-size: clamp(2.05rem, 9.2vw, 2.75rem) !important;
+    font-size: clamp(1.95rem, 8.8vw, 2.65rem) !important;
   }
 
   .hero-3d-stage-container {
-    max-width: 340px !important;
-    height: clamp(260px, 35vh, 320px) !important;
+    max-width: 350px !important;
+    height: clamp(275px, 39svh, 340px) !important;
+    margin: 0.65rem auto -0.85rem !important;
   }
 
   .hero__content-top-bg {
-    object-position: 78% center !important;
+    height: calc(100svh + 4.25rem) !important;
+    top: 0.25rem !important;
+    object-position: 76% 42% !important;
   }
 }
 

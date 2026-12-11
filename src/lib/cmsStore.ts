@@ -357,33 +357,39 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
       )
     : rawCustomerCards;
 
-  const categories = Array.isArray(solutions.categories)
-    ? solutions.categories
-        .map((entry, idx) => {
-          const o = asObj(entry);
-          const fb = d.home.solutions.categories[idx] ?? d.home.solutions.categories[0];
-          const rawItems = Array.isArray(o.items) ? o.items : fb.items;
-          const items = rawItems
-            .map((it) => {
-              const io = asObj(it);
-              const t = typeof io.title === "string" ? io.title.trim().slice(0, 120) : "";
-              if (!t) return null;
-              const desc = typeof io.desc === "string" && io.desc.trim() ? io.desc.trim().slice(0, 300) : undefined;
-              return desc ? { title: t, desc } : { title: t };
-            })
-            .filter((x): x is { title: string; desc?: string } => x !== null)
-            .slice(0, 24);
-          return {
-            id: str(o.id, `sol-${idx + 1}`, 64),
-            name: str(o.name, fb.name, 100),
-            tag: str(o.tag, fb.tag, 100),
-            description: str(o.description, fb.description, 600),
-            items: items.length > 0 ? items : fb.items,
-            visible: boolVal(o.visible, true),
-          };
-        })
-        .slice(0, 16)
-    : d.home.solutions.categories;
+  const categories = (
+    Array.isArray(solutions.categories)
+      ? solutions.categories
+          .map((entry, idx) => {
+            const o = asObj(entry);
+            const fb = d.home.solutions.categories[idx] ?? d.home.solutions.categories[0];
+            const rawItems = Array.isArray(o.items) ? o.items : fb.items;
+            const items = rawItems
+              .map((it) => {
+                const io = asObj(it);
+                const t = typeof io.title === "string" ? io.title.trim().slice(0, 120) : "";
+                if (!t) return null;
+                const desc = typeof io.desc === "string" && io.desc.trim() ? io.desc.trim().slice(0, 300) : undefined;
+                return desc ? { title: t, desc } : { title: t };
+              })
+              .filter((x): x is { title: string; desc?: string } => x !== null)
+              .slice(0, 24);
+            return {
+              id: str(o.id, `sol-${idx + 1}`, 64),
+              name: str(o.name, fb.name, 100),
+              tag: str(o.tag, fb.tag, 100),
+              description: str(o.description, fb.description, 600),
+              items: items.length > 0 ? items : fb.items,
+              visible: boolVal(o.visible, true),
+            };
+          })
+          .slice(0, 16)
+      : d.home.solutions.categories
+  ).map((cat) =>
+    cat.id === "shopify-dev" && /certified\s+shopify/i.test(cat.tag)
+      ? { ...cat, tag: "Shopify Plus Experts" }
+      : cat
+  );
 
   const testimonialItems = Array.isArray(testimonials.items)
     ? testimonials.items
@@ -444,12 +450,18 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
     nav.menuVersion
   );
 
+  const rawNavLogoMobile = assetStr(nav.logoMobile, d.navbar.logoMobile);
+  const resolvedNavLogoMobile =
+    rawNavLogoMobile === "/images/brand/techforbs-emblem.webp"
+      ? d.navbar.logoMobile
+      : rawNavLogoMobile;
+
   return {
     navbar: {
       menuVersion: 2,
       visible: boolVal(nav.visible, d.navbar.visible),
       logoDesktop: assetStr(nav.logoDesktop, d.navbar.logoDesktop),
-      logoMobile: assetStr(nav.logoMobile, d.navbar.logoMobile),
+      logoMobile: resolvedNavLogoMobile,
       logoAlt: str(nav.logoAlt, d.navbar.logoAlt, 80),
       cta: {
         visible: boolVal(navCta.visible, d.navbar.cta.visible),
@@ -547,13 +559,19 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
         formTitle: str(contact.formTitle, d.home.contact.formTitle, 100),
         formSubtitle: str(contact.formSubtitle, d.home.contact.formSubtitle, 200),
         submitButtonLabel: str(contact.submitButtonLabel, d.home.contact.submitButtonLabel, 60),
-        marqueeText: str(contact.marqueeText, d.home.contact.marqueeText, 300),
+        marqueeText: str(contact.marqueeText, d.home.contact.marqueeText, 300).replace(
+          /Certified Specialists/gi,
+          "Dedicated Specialists"
+        ),
         backgroundImage: assetStr(contact.backgroundImage, d.home.contact.backgroundImage),
       },
     },
     footer: {
       visible: boolVal(footer.visible, d.footer.visible),
-      logoSrc: assetStr(footer.logoSrc, d.footer.logoSrc),
+      logoSrc:
+        assetStr(footer.logoSrc, d.footer.logoSrc) === "/images/brand/techforbs-logo-white.webp"
+          ? d.footer.logoSrc
+          : assetStr(footer.logoSrc, d.footer.logoSrc),
       logoAlt: str(footer.logoAlt, d.footer.logoAlt, 80),
       column1Links: sanitizeFooterLinks(footer.column1Links, d.footer.column1Links),
       column2Links: sanitizeFooterLinks(footer.column2Links, d.footer.column2Links),
@@ -564,7 +582,7 @@ export function normalizeSiteCmsConfig(raw: unknown): SiteCmsConfig {
       addressLine: str(footer.addressLine, d.footer.addressLine, 240),
       deliveryLine: str(footer.deliveryLine, d.footer.deliveryLine, 200),
       contactLine: str(footer.contactLine, d.footer.contactLine, 200),
-      emblemSrc: assetStr(footer.emblemSrc, d.footer.emblemSrc),
+      emblemSrc: "",
       copyrightText: str(footer.copyrightText, d.footer.copyrightText, 160),
       legalLinks: sanitizeFooterLinks(footer.legalLinks, d.footer.legalLinks),
     },

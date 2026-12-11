@@ -519,17 +519,29 @@ export default function Navbar({ className }: NavbarProps = {}) {
               title={navCfg.logoAlt || "TechForbs"}
             />
             <img
-              src={navCfg.logoMobile || "/images/brand/techforbs-emblem.webp"}
+              src={
+                !navCfg.logoMobile || navCfg.logoMobile === "/images/brand/techforbs-emblem.webp"
+                  ? "/images/brand/techforbs-horizontal-mobile-white.png"
+                  : navCfg.logoMobile
+              }
               loading="eager"
               fetchPriority="high"
-              width={36}
-              height={23}
-              onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
+              width={210}
+              height={28}
+              onError={(e) => handleImageFallback(e, "/images/brand/techforbs-horizontal-mobile-white.png")}
               className="header__logo-image header__logo-image--mobile"
               alt={navCfg.logoAlt || "TechForbs"}
               title={navCfg.logoAlt || "TechForbs"}
             />
           </Link>
+
+          {mobileOpen && (
+            <div
+              className="header__mobile-backdrop"
+              onClick={closeAll}
+              aria-hidden="true"
+            />
+          )}
 
           {/* Navigation Wrapper */}
           <div

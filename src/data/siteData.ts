@@ -557,7 +557,7 @@ export const SOLUTIONS: SolutionCategory[] = [
   {
     id: "shopify-dev",
     name: "Shopify Development",
-    tag: "Certified Shopify Plus Experts",
+    tag: "Shopify Plus Experts",
     description:
       "Enterprise Shopify and Shopify Plus engineering tailored for global direct-to-consumer and B2B brands. From bespoke Liquid theme architecture to complex custom app ecosystems and performance optimization.",
     items: [

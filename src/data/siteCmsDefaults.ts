@@ -259,7 +259,7 @@ export function getDefaultSiteCmsConfig(): SiteCmsConfig {
       menuVersion: 2,
       visible: true,
       logoDesktop: "/images/brand/techforbs-logo-white.webp",
-      logoMobile: "/images/brand/techforbs-emblem.webp",
+      logoMobile: "/images/brand/techforbs-horizontal-mobile-white.png",
       logoAlt: "TechForbs",
       cta: {
         visible: true,
@@ -486,14 +486,14 @@ export function getDefaultSiteCmsConfig(): SiteCmsConfig {
         formSubtitle: "OUR TEAM WILL RESPOND TO YOU WITHIN 1 BUSINESS DAY",
         submitButtonLabel: "Submit request",
         marqueeText:
-          "Global Innovation · Scalable Web Platforms · Certified Specialists · TechForbs Delivery",
+          "Global Innovation · Scalable Web Platforms · Dedicated Specialists · TechForbs Delivery",
         backgroundImage: "/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp",
       },
     },
     footer: {
       visible: true,
-      logoSrc: "/images/brand/techforbs-logo-white.webp",
-      logoAlt: "TechForbs",
+      logoSrc: "/images/brand/techforbs-services-horizontal-white.png",
+      logoAlt: "TechForbs Services Pvt. Ltd.",
       column1Links: [
         { id: "ftr-portfolio", label: "Portfolio", href: "/portfolio", visible: true },
         { id: "ftr-teams", label: "Dedicated teams", href: "/services/dedicated-team", visible: true },
@@ -511,7 +511,7 @@ export function getDefaultSiteCmsConfig(): SiteCmsConfig {
         "India (HQ) — E-1219, Ganesh Glory 11, S.G. Highway, Ahmedabad, Gujarat 382470",
       deliveryLine: "Global Client Delivery: US · UK · Canada · Australia · Europe",
       contactLine: "Email: info@techforbs.com  |  Direct: +91 971 401 9476",
-      emblemSrc: "/images/brand/techforbs-emblem.webp",
+      emblemSrc: "",
       copyrightText: "© 2026 TechForbs. All rights reserved",
       legalLinks: [
         { id: "ftr-privacy", label: "Privacy", href: "/privacy", visible: true },

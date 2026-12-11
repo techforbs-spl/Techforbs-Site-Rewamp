@@ -8,7 +8,7 @@ export interface ContactMarqueeProps extends SectionBaseProps {
 }
 
 const DEFAULT_MARQUEE_TEXT =
-  "Global Innovation · Scalable Web Platforms · Certified Specialists · TechForbs Delivery";
+  "Global Innovation · Scalable Web Platforms · Dedicated Specialists · TechForbs Delivery";
 
 /**
  * Shared scrolling marquee ribbon placed right above the Footer (reused across

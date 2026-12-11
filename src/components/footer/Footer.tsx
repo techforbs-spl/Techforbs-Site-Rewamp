@@ -43,19 +43,25 @@ export default function Footer({ className, config }: FooterProps = {}) {
                   className="footer__logo-link w-inline-block w--current"
                 >
                   <img
-                    src={footer.logoSrc || "/images/brand/techforbs-logo-white.webp"}
+                    src={
+                      !footer.logoSrc || footer.logoSrc === "/images/brand/techforbs-logo-white.webp"
+                        ? "/images/brand/techforbs-services-horizontal-white.png"
+                        : footer.logoSrc
+                    }
                     loading="lazy"
                     decoding="async"
-                    width={220}
-                    height={30}
-                    onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
-                    alt={footer.logoAlt || "TechForbs"}
-                    title={footer.logoAlt || "TechForbs"}
+                    width={260}
+                    height={48}
+                    onError={(e) =>
+                      handleImageFallback(e, "/images/brand/techforbs-services-horizontal-white.png")
+                    }
+                    alt={footer.logoAlt || "TechForbs Services Pvt. Ltd."}
+                    title={footer.logoAlt || "TechForbs Services Pvt. Ltd."}
                     className="footer__logo-image"
                     style={{
-                      height: "36px",
+                      height: "46px",
                       width: "auto",
-                      maxWidth: "220px",
+                      maxWidth: "260px",
                       objectFit: "contain",
                     }}
                   />
@@ -134,26 +140,6 @@ export default function Footer({ className, config }: FooterProps = {}) {
             <div className="footer_col">
               <div className="footer__bottom-inner">
                 <div className="footer_emblem-rights">
-                  {footer.emblemSrc && (
-                    <div className="footer__emblem">
-                      <img
-                        src={footer.emblemSrc}
-                        loading="lazy"
-                        onError={(e) => handleImageFallback(e, "/images/techforbs-logo-white.png")}
-                        alt="TechForbs brand mark"
-                        title="TechForbs Brand Emblem"
-                        width={28}
-                        height={18}
-                        style={{
-                          height: "18px",
-                          width: "auto",
-                          opacity: 0.95,
-                          display: "inline-block",
-                          verticalAlign: "middle",
-                        }}
-                      />
-                    </div>
-                  )}
                   <div className="footer__rights">
                     <div className="footer_address-text">{footer.copyrightText}</div>
                   </div>

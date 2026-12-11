@@ -497,7 +497,7 @@ export default function HireDeveloperPage({
           </section>
 
           {/* =================================================================
-              10. CONNECT WITH CERTIFIED EXPERTS + FOOTER
+              10. CONNECT WITH EXPERTS + FOOTER
               ================================================================= */}
           <ContactSection
             label={config.contact.badge}

@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import { type SolutionCategory } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+
+const SolutionsMobileSlider = dynamic(() => import("./SolutionsMobileSlider"), {
+  ssr: false,
+});
 
 export type { ServiceSubpoint, SolutionCategory } from "@/data/siteData";
 export { SOLUTIONS } from "@/data/siteData";
@@ -144,7 +149,8 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
         </div>
 
         <div className="solutions__inner-content">
-          <div className="solutions__tabs w-tabs">
+          {/* Desktop / Laptop (Pinned 6-Card Sequencer Stage) */}
+          <div className="solutions__tabs w-tabs tf-solutions-desktop">
             {/* Left Tabs Nav (1-to-1 Sync with scroll progress) */}
             <div className="solutions__tabs-nav w-tab-menu" role="tablist">
               {solutions.map((item, index) => {
@@ -240,6 +246,11 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
                 );
               })}
             </div>
+          </div>
+
+          {/* Mobile / Tablet (Single-Line Auto-Swiping Horizontal Carousel) */}
+          <div className="tf-solutions-mobile">
+            <SolutionsMobileSlider solutions={solutions} />
           </div>
         </div>
       </div>

@@ -83,9 +83,9 @@ export interface HireDeveloperConfig {
 export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
   "hire-shopify-developers": {
     slug: "hire-shopify-developers",
-    metaTitle: "Hire Shopify Developers | Certified Experts | TechForbs",
+    metaTitle: "Hire Shopify Developers | Dedicated Experts | TechForbs",
     metaDescription:
-      "Hire Shopify developers to build high-performing, scalable, and conversion-focused eCommerce stores. Certified Shopify experts at TechForbs.",
+      "Hire Shopify developers to build high-performing, scalable, and conversion-focused eCommerce stores. Dedicated Shopify experts at TechForbs.",
     keywords: [
       "Hire Shopify Developers",
       "Shopify Expert",
@@ -95,7 +95,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
     ],
     hero: {
       icon: "shopify",
-      kicker: "24–48 HR ONBOARDING · CERTIFIED SHOPIFY TALENT",
+      kicker: "24–48 HR ONBOARDING · DEDICATED SHOPIFY TALENT",
       titlePrefix: "Hire",
       circledWord: "Shopify",
       titleSuffix: "Developers",
@@ -113,7 +113,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       heading: "Hire Shopify Developers:",
       subheading: "Unlock Your Business Potential",
       introParagraphs: [
-        "When you hire certified Shopify developers, you’re setting your business up for success. Our team of skilled designers, consultants, and Shopify experts bring years of experience and in-depth knowledge to the table, ensuring your eCommerce venture achieves remarkable results.",
+        "When you hire dedicated Shopify developers, you’re setting your business up for success. Our team of skilled designers, consultants, and Shopify experts bring years of experience and in-depth knowledge to the table, ensuring your eCommerce venture achieves remarkable results.",
         "In today’s competitive marketplace, having a reliable expert to manage and optimize your Shopify store is crucial. A professional Shopify developer can help elevate your business with precision and deliver a seamless experience on this premium platform.",
       ],
       benefitsLead:
@@ -126,7 +126,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
       expertiseParagraphs: [
         "With over a decade of experience, our team thoroughly understands your business needs, challenges, and goals. We deliver tailor-made solutions that align with your market requirements and help you achieve measurable success.",
-        "At TechForbs, we constantly evolve by leveraging cutting-edge tools, technologies, and resources to provide exceptional Shopify development services. Our certified Shopify developers specialize in creating personalized and scalable solutions tailored to your unique customer base.",
+        "At TechForbs, we constantly evolve by leveraging cutting-edge tools, technologies, and resources to provide exceptional Shopify development services. Our dedicated Shopify developers specialize in creating personalized and scalable solutions tailored to your unique customer base.",
       ],
       capabilitiesList: [
         "Custom Shopify Theme Development",
@@ -136,9 +136,9 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
         "Shopify Customization and Personalization",
       ],
       closingParagraphs: [
-        "Shopify has emerged as one of the fastest-growing eCommerce platforms, thanks to its flexibility and scalability. By hiring Shopify developers from TechForbs, you’ll gain access to a team of certified experts dedicated to achieving your business objectives.",
+        "Shopify has emerged as one of the fastest-growing eCommerce platforms, thanks to its flexibility and scalability. By hiring Shopify developers from TechForbs, you’ll gain access to a team of vetted experts dedicated to achieving your business objectives.",
         "Let us help you unlock the full potential of Shopify and drive your business forward.",
-        "Are you ready to hire Shopify developers who are experienced, certified, and committed to delivering exceptional results? Contact TechForbs now, and let’s turn your vision into reality.",
+        "Are you ready to hire Shopify developers who are experienced, senior-level, and committed to delivering exceptional results? Contact TechForbs now, and let’s turn your vision into reality.",
       ],
     },
     numbers: {
@@ -202,7 +202,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       {
         question: "Why should you hire a Shopify developer from TechForbs?",
         answer:
-          "TechForbs provides certified Shopify developers who are experts in theme development, SEO, performance tuning, and app integrations. With flexible hiring models, transparent communication, and scalable solutions, we help you build and grow your eCommerce business with confidence.",
+          "TechForbs provides dedicated Shopify developers who are experts in theme development, SEO, performance tuning, and app integrations. With flexible hiring models, transparent communication, and scalable solutions, we help you build and grow your eCommerce business with confidence.",
       },
       {
         question: "What services can you expect from TechForbs Shopify developers?",
@@ -215,9 +215,9 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           "Choose hourly for short-term tasks, dedicated to ongoing support, or a full team for complex, large-scale projects. Each model is tailored to match your goals, budget, and timeline. We help you pick the best fit for your needs.",
       },
       {
-        question: "Are TechForbs developers certified Shopify experts?",
+        question: "Are TechForbs developers vetted Shopify experts?",
         answer:
-          "You work with certified Shopify developers who stay updated with the latest platform features and best practices. They’re skilled in Liquid, performance optimization, and scalable development.",
+          "You work with senior Shopify developers who stay updated with the latest platform features and best practices. They’re skilled in Liquid, performance optimization, and scalable development.",
       },
       {
         question: "Can you migrate your existing store to Shopify?",
@@ -261,7 +261,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified Shopify Experts Today",
+      heading: "Connect with Shopify Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -403,9 +403,9 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
           "Choose hourly for urgent tasks, dedicated for consistent scaling, or a full team for advanced store builds and integrations.",
       },
       {
-        question: "Are TechForbs developers certified WooCommerce experts?",
+        question: "Are TechForbs developers vetted WooCommerce experts?",
         answer:
-          "Yes. Our developers are WooCommerce-certified with proven experience in custom solutions and WordPress frameworks.",
+          "Yes. Our developers have proven enterprise experience building custom WooCommerce solutions and WordPress commerce architectures.",
       },
       {
         question: "Can you migrate your existing store to WooCommerce?",
@@ -450,7 +450,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified WooCommerce Experts Today",
+      heading: "Connect with WooCommerce Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -489,7 +489,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       heading: "Hire WordPress Developers:",
       subheading: "Build Secure, Scalable Websites",
       introParagraphs: [
-        "When you hire certified WordPress developers from TechForbs, you're investing in unmatched versatility, security, and performance. Our skilled team of designers, plugin experts, and CMS specialists ensures your WordPress site meets modern standards and user expectations.",
+        "When you hire dedicated WordPress developers from TechForbs, you're investing in unmatched versatility, security, and performance. Our skilled team of designers, plugin experts, and CMS specialists ensures your WordPress site meets modern standards and user expectations.",
         "Whether you need custom themes, plugin development, WooCommerce integration, or site migration, our WordPress developers can help you scale efficiently with precision and agility.",
       ],
       benefitsLead:
@@ -503,7 +503,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       ],
       expertiseParagraphs: [
         "With 14+ years of experience, we bring deep understanding of industry verticals, user behavior, and technical architecture to deliver high-performing WordPress websites tailored to your goals.",
-        "From complex enterprise-grade websites to lightweight blogs and WooCommerce stores, our certified developers can manage the full development cycle design to deployment. We ensure quality, speed, and post-launch support.",
+        "From complex enterprise-grade websites to lightweight blogs and WooCommerce stores, our dedicated developers can manage the full development cycle design to deployment. We ensure quality, speed, and post-launch support.",
       ],
       capabilitiesList: [
         "Custom WordPress Theme Development",
@@ -579,7 +579,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       {
         question: "Why should you hire a WordPress developer from TechForbs?",
         answer:
-          "Because we bring certified WordPress experts, SEO strategists, and UX designers together to deliver business-focused websites. We align with your goals, timelines, and tools.",
+          "Because we bring senior WordPress engineers, SEO strategists, and UX designers together to deliver business-focused websites. We align with your goals, timelines, and tools.",
       },
       {
         question:
@@ -639,7 +639,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified WordPress Experts Today",
+      heading: "Connect with WordPress Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -828,7 +828,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified PHP Experts Today",
+      heading: "Connect with PHP Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -1011,7 +1011,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified UI/UX Designer Experts Today",
+      heading: "Connect with UI/UX Designer Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -1199,7 +1199,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified React Experts Today",
+      heading: "Connect with React Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -1387,7 +1387,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified Node.js Experts Today",
+      heading: "Connect with Node.js Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",
@@ -1575,7 +1575,7 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       },
     ],
     contact: {
-      heading: "Connect with Certified Laravel Experts Today",
+      heading: "Connect with Laravel Experts Today",
       subtitle:
         "Share your details below and we’ll get in touch to discuss a solution tailored to your goals.",
       badge: "Your Growth Is Our Priority",

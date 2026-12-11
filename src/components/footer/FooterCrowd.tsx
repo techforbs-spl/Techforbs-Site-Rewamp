@@ -24,20 +24,21 @@ interface WalkerConfig {
   accessory?: "backpack" | "tote" | "coffee";
 }
 
+// Staggered runway spacing (8 walkers evenly phased across left/right lanes so they never bunch together)
 const WALKERS: WalkerConfig[] = [
-  // Back depth plane (smaller, lighter opacity, unhurried pace behind center figure)
+  // Back depth plane (shorter, lighter silhouettes passing calmly behind center TF leader)
   {
     id: "wp-back",
     label: "WordPress",
     logoSrc: "/images/footer-3d/wordpress-3d.png",
     direction: "right",
     zIndex: 2,
-    bottomPx: 26,
+    bottomPx: 22,
     opacity: 0.72,
-    scale: 0.76,
-    durationSec: 34,
-    delaySec: -5,
-    strideSec: 1.06,
+    scale: 0.56,
+    durationSec: 40,
+    delaySec: -3,
+    strideSec: 1.08,
     topGarment: "#e2e8f0",
     sleeveBack: "#cbd5e1",
     pantsBack: "#334155",
@@ -52,11 +53,11 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/php-3d.png",
     direction: "left",
     zIndex: 2,
-    bottomPx: 28,
-    opacity: 0.68,
-    scale: 0.74,
-    durationSec: 37,
-    delaySec: -21,
+    bottomPx: 22,
+    opacity: 0.72,
+    scale: 0.56,
+    durationSec: 42,
+    delaySec: -8,
     strideSec: 1.1,
     topGarment: "#334155",
     sleeveBack: "#1e293b",
@@ -73,12 +74,12 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/laravel-3d.png",
     direction: "right",
     zIndex: 3,
-    bottomPx: 22,
+    bottomPx: 18,
     opacity: 0.82,
-    scale: 0.82,
-    durationSec: 30,
-    delaySec: -15,
-    strideSec: 0.98,
+    scale: 0.62,
+    durationSec: 40,
+    delaySec: -14,
+    strideSec: 1.02,
     topGarment: "#f8fafc",
     sleeveBack: "#e2e8f0",
     pantsBack: "#1e293b",
@@ -88,19 +89,39 @@ const WALKERS: WalkerConfig[] = [
     outfit: "trench",
     accessory: "tote",
   },
-  // Mid depth plane (passing just behind the center figure)
   {
-    id: "shopify-mid",
+    id: "woo-mid",
+    label: "WooCommerce",
+    logoSrc: "/images/footer-3d/woocommerce-3d.png",
+    direction: "left",
+    zIndex: 3,
+    bottomPx: 18,
+    opacity: 0.82,
+    scale: 0.62,
+    durationSec: 42,
+    delaySec: -20,
+    strideSec: 1.02,
+    topGarment: "#475569",
+    sleeveBack: "#334155",
+    pantsBack: "#1e293b",
+    pantsFront: "#0f172a",
+    shoeTone: "#f8fafc",
+    skinTone: "#e4bc9e",
+    outfit: "oxford",
+  },
+  // Foreground depth plane (staggered model pace, distinctly shorter than center TechForbs figure)
+  {
+    id: "shopify-fg",
     label: "Shopify",
     logoSrc: "/images/footer-3d/shopify-3d.png",
     direction: "right",
-    zIndex: 4,
-    bottomPx: 14,
-    opacity: 0.94,
-    scale: 0.9,
-    durationSec: 25,
-    delaySec: -3,
-    strideSec: 0.88,
+    zIndex: 7,
+    bottomPx: 8,
+    opacity: 0.96,
+    scale: 0.72,
+    durationSec: 40,
+    delaySec: -24,
+    strideSec: 0.94,
     topGarment: "#18181b",
     sleeveBack: "#09090b",
     pantsBack: "#3f3f46",
@@ -111,17 +132,17 @@ const WALKERS: WalkerConfig[] = [
     accessory: "backpack",
   },
   {
-    id: "js-mid",
+    id: "js-fg",
     label: "JavaScript",
     logoSrc: "/images/footer-3d/js-3d.png",
     direction: "left",
-    zIndex: 4,
-    bottomPx: 16,
-    opacity: 0.94,
-    scale: 0.88,
-    durationSec: 27,
-    delaySec: -11,
-    strideSec: 0.9,
+    zIndex: 7,
+    bottomPx: 10,
+    opacity: 0.96,
+    scale: 0.7,
+    durationSec: 42,
+    delaySec: -31,
+    strideSec: 0.96,
     topGarment: "#f1f5f9",
     sleeveBack: "#cbd5e1",
     pantsBack: "#334155",
@@ -132,38 +153,17 @@ const WALKERS: WalkerConfig[] = [
     accessory: "coffee",
   },
   {
-    id: "woo-mid",
-    label: "WooCommerce",
-    logoSrc: "/images/footer-3d/woocommerce-3d.png",
-    direction: "left",
-    zIndex: 3,
-    bottomPx: 20,
-    opacity: 0.86,
-    scale: 0.84,
-    durationSec: 32,
-    delaySec: -25,
-    strideSec: 0.96,
-    topGarment: "#475569",
-    sleeveBack: "#334155",
-    pantsBack: "#1e293b",
-    pantsFront: "#0f172a",
-    shoeTone: "#f8fafc",
-    skinTone: "#e4bc9e",
-    outfit: "oxford",
-  },
-  // Foreground depth plane (passes cleanly in front of the center figure)
-  {
     id: "react-fg",
     label: "React",
     logoSrc: "/images/footer-3d/react-3d.png",
     direction: "right",
-    zIndex: 7,
-    bottomPx: 5,
+    zIndex: 8,
+    bottomPx: 6,
     opacity: 1,
-    scale: 0.98,
-    durationSec: 22,
-    delaySec: -8,
-    strideSec: 0.82,
+    scale: 0.74,
+    durationSec: 40,
+    delaySec: -34,
+    strideSec: 0.92,
     topGarment: "#ffffff",
     sleeveBack: "#e2e8f0",
     pantsBack: "#334155",
@@ -179,12 +179,12 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/nodejs-3d.png",
     direction: "left",
     zIndex: 8,
-    bottomPx: 4,
+    bottomPx: 6,
     opacity: 1,
-    scale: 1.0,
-    durationSec: 24,
-    delaySec: -18,
-    strideSec: 0.84,
+    scale: 0.74,
+    durationSec: 42,
+    delaySec: -39,
+    strideSec: 0.92,
     topGarment: "#1e293b",
     sleeveBack: "#0f172a",
     pantsBack: "#475569",
@@ -193,47 +193,6 @@ const WALKERS: WalkerConfig[] = [
     skinTone: "#ecc8ae",
     outfit: "hoodie",
     accessory: "backpack",
-  },
-  {
-    id: "next-fg",
-    label: "Next.js",
-    logoSrc: "/images/footer-3d/nextjs-3d.png",
-    direction: "right",
-    zIndex: 7,
-    bottomPx: 7,
-    opacity: 0.98,
-    scale: 0.95,
-    durationSec: 26,
-    delaySec: -20,
-    strideSec: 0.86,
-    topGarment: "#cbd5e1",
-    sleeveBack: "#94a3b8",
-    pantsBack: "#1e293b",
-    pantsFront: "#0f172a",
-    shoeTone: "#ffffff",
-    skinTone: "#f3d5c0",
-    outfit: "trench",
-  },
-  {
-    id: "ts-fg",
-    label: "TypeScript",
-    logoSrc: "/images/footer-3d/typescript-3d.png",
-    direction: "left",
-    zIndex: 6,
-    bottomPx: 10,
-    opacity: 0.95,
-    scale: 0.92,
-    durationSec: 29,
-    delaySec: -2,
-    strideSec: 0.92,
-    topGarment: "#27272a",
-    sleeveBack: "#18181b",
-    pantsBack: "#52525b",
-    pantsFront: "#3f3f46",
-    shoeTone: "#ffffff",
-    skinTone: "#e4bc9e",
-    outfit: "blazer",
-    accessory: "tote",
   },
 ];
 
@@ -244,8 +203,8 @@ function TechHeadBadge({ walker }: { walker: WalkerConfig }) {
         src={walker.logoSrc}
         alt={walker.label}
         title={walker.label}
-        width={52}
-        height={52}
+        width={44}
+        height={44}
         decoding="async"
         className="tf-crowd__head-3d-img"
       />
@@ -450,8 +409,8 @@ function EditorialWalker({ walker }: { walker: WalkerConfig }) {
 
 /**
  * Light-theme editorial walking crowd band rendered strictly below the existing footer.
- * Official dark TechForbs 3D logo anchored at the center while depth-layered
- * commuters with real 3D technology logos as heads walk past on a bright gallery stage.
+ * Tall central TechForbs 3D figure anchored steadily at center while shorter staggered
+ * technology stack walkers pass calmly across the light gallery stage.
  */
 export default function FooterCrowd() {
   return (
@@ -472,7 +431,7 @@ export default function FooterCrowd() {
           <EditorialWalker key={walker.id} walker={walker} />
         ))}
 
-        {/* Center Standing Person with TechForbs 3D Logo Head */}
+        {/* Tall Center Standing Person with TechForbs 3D Logo Head */}
         <div className="tf-crowd__center-person-wrap">
           <div className="tf-crowd__center-floor-shadow" aria-hidden="true" />
           <div className="tf-crowd__center-person-inner">
@@ -481,8 +440,8 @@ export default function FooterCrowd() {
                 src="/images/footer-3d/techforbs-3d.png"
                 alt="TechForbs 3D Logo"
                 title="TechForbs 3D Logo"
-                width={66}
-                height={66}
+                width={74}
+                height={74}
                 className="tf-crowd__center-head-3d-img"
               />
             </div>
@@ -589,13 +548,6 @@ export default function FooterCrowd() {
             </svg>
           </div>
         </div>
-      </div>
-
-      <div className="tf-crowd__caption-bar">
-        <span>Standing steady while every technology stack moves forward.</span>
-        <span className="tf-crowd__caption-stacks">
-          WordPress · Shopify · JS · React · Node.js · PHP · WooCommerce · TypeScript
-        </span>
       </div>
     </section>
   );

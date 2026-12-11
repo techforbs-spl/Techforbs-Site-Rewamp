@@ -44,8 +44,32 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
 
   const sectionRef = useRef<HTMLElement>(null);
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
+  const [mobileOrbitIndex, setMobileOrbitIndex] = useState(0);
+  const [mobilePaused, setMobilePaused] = useState(false);
   const [mobileRevealed, setMobileRevealed] = useState<Record<number, boolean>>({ 0: true });
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const touchAxis = useRef<"x" | "y" | null>(null);
   const nearViewport = useNearViewport(sectionRef, "200px 0px");
+
+  // Mobile-only (<= 767px) continuous auto-rotating half-round orbital showcase synced with heading
+  useEffect(() => {
+    if (!nearViewport || typeof window === "undefined" || cards.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const mq = window.matchMedia("(max-width: 767px)");
+    if (!mq.matches || mobilePaused) return;
+
+    const timer = window.setInterval(() => {
+      setMobileOrbitIndex((prev) => {
+        const next = (prev + 1) % cards.length;
+        setActiveAudienceIndex(next);
+        return next;
+      });
+    }, 3000);
+
+    return () => window.clearInterval(timer);
+  }, [nearViewport, cards.length, mobilePaused]);
 
   const audienceStates = cards.map((card, idx) => ({
     key: card.id || `audience-${idx}`,
@@ -60,8 +84,9 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
     const slotEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card-slot");
     if (!slotEls || !slotEls.length) return;
 
-    // Mobile/Tablet (< 992px): use zero-cost IntersectionObserver for kinetic heading & smooth scroll reveal
-    if (window.innerWidth < 992 && typeof IntersectionObserver !== "undefined") {
+    // Tablet (768–991px): use zero-cost IntersectionObserver for kinetic heading & smooth reveal (<= 767px uses orbital marquee)
+    if (window.innerWidth < 992) {
+      if (window.innerWidth <= 767) return;
       const observers: IntersectionObserver[] = [];
       slotEls.forEach((slot, idx) => {
         const ioFocus = new IntersectionObserver(
@@ -252,7 +277,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
             </div>
           </div>
 
-          {/* Right Column: Visual Customer Cards */}
+          {/* Desktop & Tablet (>= 768px): Stacked Scroll-Synced Cards (Untouched) */}
           <div className="build-for__inner-right">
             {cards.map((card, idx) => (
               <div
@@ -308,6 +333,138 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Mobile Only (<= 767px): Self-Contained Continuous Half-Round Orbital Card Marquee */}
+          <div
+            className="bf-mobile-orbit"
+            aria-label="Audiences we build for showcase"
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              if (!t) return;
+              touchStartX.current = t.clientX;
+              touchStartY.current = t.clientY;
+              touchAxis.current = null;
+              setMobilePaused(true);
+            }}
+            onTouchMove={(e) => {
+              const t = e.touches[0];
+              if (!t || touchStartX.current === null || touchStartY.current === null) return;
+              const dx = t.clientX - touchStartX.current;
+              const dy = t.clientY - touchStartY.current;
+              if (!touchAxis.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+                touchAxis.current = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+              }
+            }}
+            onTouchEnd={(e) => {
+              const t = e.changedTouches[0];
+              if (t && touchStartX.current !== null && touchAxis.current !== "y") {
+                const dx = t.clientX - touchStartX.current;
+                if (Math.abs(dx) > 32) {
+                  setMobileOrbitIndex((prev) => {
+                    const next =
+                      dx < 0
+                        ? (prev + 1) % cards.length
+                        : (prev - 1 + cards.length) % cards.length;
+                    setActiveAudienceIndex(next);
+                    return next;
+                  });
+                }
+              }
+              touchStartX.current = null;
+              touchStartY.current = null;
+              touchAxis.current = null;
+              window.setTimeout(() => setMobilePaused(false), 1800);
+            }}
+          >
+            <div className="bf-mobile-orbit__stage">
+              {cards.map((card, idx) => {
+                const total = cards.length;
+                const offset = (idx - mobileOrbitIndex + total) % total;
+                let slotClass = "is-hidden";
+                if (offset === 0) slotClass = "is-center";
+                else if (offset === 1) slotClass = "is-right";
+                else if (offset === total - 1) slotClass = "is-left";
+                else if (offset === 2) slotClass = "is-queue-right";
+
+                return (
+                  <div
+                    key={`mob-${card.id || card.title}-${idx}`}
+                    className={cx("bf-mobile-orbit__slot", slotClass)}
+                    style={{ zIndex: offset === 0 ? 10 : offset === 1 || offset === total - 1 ? 2 : 0 }}
+                    aria-hidden={offset !== 0}
+                    onClick={() => {
+                      if (offset === 1) {
+                        const next = (mobileOrbitIndex + 1) % total;
+                        setMobileOrbitIndex(next);
+                        setActiveAudienceIndex(next);
+                      } else if (offset === total - 1) {
+                        const prev = (mobileOrbitIndex - 1 + total) % total;
+                        setMobileOrbitIndex(prev);
+                        setActiveAudienceIndex(prev);
+                      }
+                    }}
+                  >
+                    <div className="build-for__card bf-mobile-orbit__card">
+                      <div className="build-for__card-head">
+                        <div className="build-for__card-head-left">
+                          <Image
+                            loading="lazy"
+                            unoptimized={!card.icon.startsWith("/images/")}
+                            src={card.icon}
+                            alt={card.title}
+                            title={card.title}
+                            width={24}
+                            height={24}
+                            className="build-for__card-icon"
+                          />
+                          <h4 className="build-for__card-title">{card.title}</h4>
+                        </div>
+                        <div className="build-for__card-head-right">
+                          <div className="cms-tag is-bigger">{card.tag}</div>
+                        </div>
+                      </div>
+                      <Image
+                        loading="lazy"
+                        unoptimized={!card.image.startsWith("/images/")}
+                        src={card.image}
+                        alt={card.title}
+                        title={card.title}
+                        width={1114}
+                        height={627}
+                        className="build-for__card-image"
+                      />
+                      <div className="build-for__card-content">
+                        <div className="build-for__card-text">
+                          <p>{card.text}</p>
+                        </div>
+                        <div className="build-for__card-highlight">{card.highlight}</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {cards.length > 1 && (
+              <div className="bf-mobile-orbit__dots" aria-label="Audience slides">
+                {cards.map((card, idx) => (
+                  <button
+                    key={`mob-dot-${card.id || card.title}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setMobileOrbitIndex(idx);
+                      setActiveAudienceIndex(idx);
+                    }}
+                    className={cx(
+                      "bf-mobile-orbit__dot",
+                      mobileOrbitIndex === idx && "is-active"
+                    )}
+                    aria-label={`Show ${card.title}`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
