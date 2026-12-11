@@ -5784,8 +5784,8 @@ main {
 /* Hero Override: CHE IT customer-portal-development Framed Stage + Circled Keyword + Right System Stage */
 .tf-wp-portal-page .services-hero {
   position: relative !important;
-  height: auto !important;
-  min-height: clamp(39rem, 90svh, 54rem) !important;
+  height: 100vh !important;
+  min-height: 100svh !important;
   padding: 0.5rem !important;
   overflow: hidden !important;
   background-color: #101010 !important;
@@ -5811,7 +5811,7 @@ main {
   flex: 1 !important;
   width: 100% !important;
   max-width: none !important;
-  height: auto !important;
+  height: 100% !important;
   min-height: 100% !important;
   border-radius: 1.5rem 0.5rem !important;
   background: #16171b !important;
@@ -7159,7 +7159,14 @@ main {
 }
 
 @media screen and (max-width: 991px) {
+  .tf-wp-portal-page .services-hero {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
   .tf-wp-portal-page .service-hero-inner {
+    height: auto !important;
+    min-height: auto !important;
     padding-left: 1.25rem !important;
     padding-right: 1.25rem !important;
   }
@@ -7884,7 +7891,9 @@ main {
 .tf-hire-hero-shell {
   position: relative;
   background-color: #101010;
-  padding: 0.5rem 0.5rem 0;
+  height: 100vh;
+  min-height: 100svh;
+  padding: 0.5rem;
   overflow: hidden;
 }
 
@@ -7906,10 +7915,11 @@ main {
   z-index: 2;
   overflow: hidden;
   border-radius: 1.5rem 0.5rem;
-  min-height: clamp(430px, 56vh, 520px);
+  height: 100%;
+  min-height: 100%;
   display: flex;
   align-items: center;
-  padding: 7rem 0 4rem;
+  padding: 8.5rem 0 4.5rem;
   background: #16171b;
 }
 
@@ -7988,10 +7998,10 @@ main {
 
 .tf-hire-hero-monument {
   position: absolute;
-  right: clamp(1rem, 4.5vw, 5.5rem);
-  bottom: 0.25rem;
-  width: clamp(17rem, 25vw, 23rem);
-  height: clamp(17rem, 25vw, 23rem);
+  right: clamp(1.5rem, 5vw, 5.5rem);
+  bottom: 1.5rem;
+  width: clamp(19rem, 27vw, 25rem);
+  height: clamp(19rem, 27vw, 25rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8055,11 +8065,14 @@ main {
 
 @media screen and (max-width: 991px) {
   .tf-hire-hero-shell {
+    height: auto;
+    min-height: auto;
     padding: 0.35rem 0.35rem 0;
   }
 
   .tf-hire-hero {
     border-radius: 1.15rem 0.4rem;
+    height: auto;
     min-height: auto;
     flex-direction: column;
     align-items: stretch;
