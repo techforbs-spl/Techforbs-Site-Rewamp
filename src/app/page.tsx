@@ -58,12 +58,10 @@ export default function HomePage() {
             <CustomersSection />
           </Suspense>
 
-          {/* 5 & 6. Pinned What We Do + Portfolio Stage (no dead void between sections) */}
+          {/* 5 & 6. What We Do + Dual Half-Circle Portfolio Stage */}
           <Suspense>
-            <div id="solutions-portfolio-stage">
-              <SolutionsSection />
-              <PortfolioSection />
-            </div>
+            <SolutionsSection />
+            <PortfolioSection />
           </Suspense>
 
           {/* 7. Testimonials */}

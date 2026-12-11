@@ -48,7 +48,7 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: window.innerWidth >= 768,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -68,7 +68,8 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
 
     let { width, height } = getWrapDimensions();
 
-    const dpr = window.innerWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobileViewport = window.innerWidth < 768;
+    const dpr = isMobileViewport ? 0.9 : Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setSize(width, height);
     renderer.setPixelRatio(dpr);
 
@@ -102,21 +103,23 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
     logoGroup.rotation.set(initialRotX, initialRotY, 0);
     scene.add(logoGroup);
 
-    // Studio 3-point lighting for vivid, bright, natural Shopify bag volume
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.05);
+    // Studio lighting for crisp Shopify bag volume (leaner light count on mobile WebGL)
+    const ambientLight = new THREE.AmbientLight(0xffffff, isMobileViewport ? 1.15 : 1.05);
     scene.add(ambientLight);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
     keyLight.position.set(18, 40, 35);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.65);
-    fillLight.position.set(-25, 18, 25);
-    scene.add(fillLight);
+    if (!isMobileViewport) {
+      const fillLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      fillLight.position.set(-25, 18, 25);
+      scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffffff, 0.40);
-    rimLight.position.set(0, 45, -20);
-    scene.add(rimLight);
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.40);
+      rimLight.position.set(0, 45, -20);
+      scene.add(rimLight);
+    }
 
     // Autonomous Floating & Rotation State (Non-Interactive, Clean Levitation without Ground Shadow)
     let currentRotationY = initialRotY;
@@ -158,12 +161,11 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
           matSide = new THREE.MeshLambertMaterial({ color: 0x7CA836 });
         }
 
-        const isMobGeo = window.innerWidth < 768;
         const geom = new THREE.ExtrudeGeometry(shape, {
           depth: extrudeDepth,
-          bevelEnabled: true,
-          bevelSegments: isMobGeo ? 2 : 4,
-          curveSegments: isMobGeo ? 6 : 12,
+          bevelEnabled: !isMobileViewport,
+          bevelSegments: isMobileViewport ? 0 : 3,
+          curveSegments: isMobileViewport ? 4 : 10,
           steps: 1,
           bevelSize,
           bevelThickness,
@@ -241,15 +243,41 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
       yOffset: prefersReducedMotion ? 0 : -2,
     };
 
-    // Continuous Autonomous Floating & Subtle Bobbing Animation
-    let animId: number;
+    // Continuous Autonomous Floating & Subtle Bobbing Animation (adaptive frame budget + offscreen pause)
+    let animId = 0;
+    let cooldownTimer = 0;
+    let isVisible = true;
+    let isDestroyed = false;
     let lastTime = entranceStart;
+    let lastRenderAt = 0;
     let signaledReady = false;
+    let slowFrames = 0;
+
+    function queueNextFrame(waitMs = 0) {
+      if (isDestroyed || !isVisible) return;
+      if (waitMs > 0) {
+        cooldownTimer = window.setTimeout(() => {
+          if (!isDestroyed && isVisible) {
+            animId = requestAnimationFrame(animate);
+          }
+        }, waitMs);
+      } else {
+        animId = requestAnimationFrame(animate);
+      }
+    }
 
     function animate(now: number) {
-      animId = requestAnimationFrame(animate);
+      if (isDestroyed || !isVisible) return;
+
+      // Cap mobile hardware frame rate cleanly at ~30fps to save CPU/battery
+      if (isMobileViewport && lastRenderAt > 0 && now - lastRenderAt < 30) {
+        queueNextFrame();
+        return;
+      }
+
       const delta = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
+      lastRenderAt = now;
 
       if (!prefersReducedMotion) {
         const progress = Math.min(1, (now - entranceStart) / entranceDurationMs);
@@ -264,7 +292,7 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
       logoGroup.rotation.y = currentRotationY + entranceState.spinOffset;
 
       // 2. Continuous vertical sinusoidal bobbing + entrance Y offset
-      const floatCycle = now * 0.0018; // ~3.5s smooth cycle
+      const floatCycle = now * 0.0018;
       const bobOffset = Math.sin(floatCycle) * 3.6 * config.scale;
       logoGroup.position.y = config.logoY + entranceState.yOffset + bobOffset * entranceState.scale;
 
@@ -278,18 +306,58 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
       logoGroup.rotation.x = floatTiltX;
       logoGroup.rotation.z = floatRollZ;
 
+      const t0 = performance.now();
       renderer.render(scene, camera);
+      const renderCostMs = performance.now() - t0;
+
       if (!signaledReady) {
         signaledReady = true;
         onReadyRef.current?.();
       }
+
+      // If device software-rasterizes WebGL (>28ms/frame), ease cadence so main-thread input stays responsive
+      if (renderCostMs > 28) {
+        slowFrames += 1;
+        if (slowFrames >= 3 && renderer.getPixelRatio() > 0.7) {
+          renderer.setPixelRatio(0.7);
+        }
+        queueNextFrame(Math.min(420, Math.round(renderCostMs * 5)));
+        return;
+      }
+
+      slowFrames = 0;
+      queueNextFrame();
+    }
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          const nextVisible = entries.some((entry) => entry.isIntersecting);
+          if (nextVisible === isVisible) return;
+          isVisible = nextVisible;
+          if (isVisible) {
+            lastTime = performance.now();
+            queueNextFrame();
+          } else {
+            if (animId) cancelAnimationFrame(animId);
+            if (cooldownTimer) window.clearTimeout(cooldownTimer);
+            animId = 0;
+          }
+        },
+        { rootMargin: "120px 0px" }
+      );
+      io.observe(container);
     }
 
     animId = requestAnimationFrame(animate);
 
     // Cleanup
     return () => {
-      cancelAnimationFrame(animId);
+      isDestroyed = true;
+      io?.disconnect();
+      if (animId) cancelAnimationFrame(animId);
+      if (cooldownTimer) window.clearTimeout(cooldownTimer);
       window.removeEventListener("resize", onResize);
 
       scene.traverse((obj) => {

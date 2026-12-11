@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
@@ -21,6 +22,18 @@ declare global {
   }
 }
 
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
+
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
 function loadRecaptchaScript(siteKey: string): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
 
@@ -31,7 +44,6 @@ function loadRecaptchaScript(siteKey: string): Promise<void> {
         return Promise.resolve();
       }
       if (existing.dataset.loaded === "1") {
-        // Script previously loaded or errored without initializing grecaptcha; replace cleanly
         existing.remove();
       } else {
         return new Promise((resolve, reject) => {
@@ -133,13 +145,15 @@ export interface ContactSectionProps extends SectionBaseProps {
   title?: string;
   /** Optional supporting subheading under the main heading. */
   subtitle?: string;
+  /** Enable the Home expandable scroll box redesign (defaults true on `/`). */
+  expandOnScroll?: boolean;
   /**
    * Prefix for the form controls' own ids (`<prefix>-name`, `-email`,
    * `-message`). Change it alongside `id` when the section is used twice in
    * one document so the labels keep pointing at the right fields.
    */
   fieldIdPrefix?: string;
-  /** Called with the field values on submit, in addition to the built-in thank-you state. */
+  /** Called with the field values on submit, in addition to the built-in thank-you modal. */
   onSubmit?: (values: { name: string; email: string; message: string }) => void;
 }
 
@@ -196,9 +210,13 @@ function GlobalDeliveryHubList({
 }
 
 /**
- * "Contact Us" — office details beside the enquiry form.
+ * "Contact Us" — centered architectural grid box expanding smoothly on Home
+ * while preserving static subpage behavior, CMS copy, Resend `/api/contact`,
+ * and lazy Google reCAPTCHA v3 verification across all devices.
  */
 export default function ContactSection(props: ContactSectionProps = {}) {
+  const pathname = usePathname();
+  const enableExpand = props.expandOnScroll ?? pathname === "/";
   const { cms } = useSiteCms();
   const cmsContact = cms.home.contact;
   const hasExplicit = Boolean(props.label || props.title || props.subtitle);
@@ -212,6 +230,15 @@ export default function ContactSection(props: ContactSectionProps = {}) {
   const onSubmit = props.onSubmit;
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const seedRef = useRef<HTMLDivElement | null>(null);
+  const bgRef = useRef<HTMLImageElement | null>(null);
+  const colsRef = useRef<HTMLDivElement | null>(null);
+  const leftColRef = useRef<HTMLDivElement | null>(null);
+  const rightColRef = useRef<HTMLDivElement | null>(null);
+  const marqueeWrapRef = useRef<HTMLDivElement | null>(null);
+
   const nearViewport = useNearViewport(sectionRef, "550px 0px");
   const siteKeyRef = useRef<string>(BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY);
   const [submitting, setSubmitting] = useState(false);
@@ -223,6 +250,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
     message: "",
   });
 
+  // Lazy reCAPTCHA v3 initialization on interaction / near-viewport
   useEffect(() => {
     let cancelled = false;
     let triggered = false;
@@ -232,7 +260,6 @@ export default function ContactSection(props: ContactSectionProps = {}) {
       triggered = true;
       let activeKey = BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY;
 
-      // Always sync active public siteKey from API runtime config if not baked in at build time
       if (!BUILD_TIME_SITE_KEY) {
         try {
           const cfgRes = await fetch(CONTACT_API_URL, { method: "GET", cache: "no-store" });
@@ -250,7 +277,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
       if (cancelled) return;
       siteKeyRef.current = activeKey;
       loadRecaptchaScript(activeKey).catch(() => {
-        // Handled gracefully on submit if user submits before script settles
+        // Handled cleanly on submit if script settles later
       });
     };
 
@@ -297,10 +324,11 @@ export default function ContactSection(props: ContactSectionProps = {}) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showThankYouModal]);
 
+  // Expand-on-scroll animation (Home) OR clean subpage reveal — lazy-loaded via nearViewport
   useEffect(() => {
-    if (!nearViewport || !sectionRef.current) return;
+    if (!nearViewport || typeof window === "undefined") return;
     let cancelled = false;
-    let revertFn: (() => void) | undefined;
+    let cleanupFn: (() => void) | undefined;
 
     (async () => {
       const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
@@ -310,33 +338,174 @@ export default function ContactSection(props: ContactSectionProps = {}) {
       if (cancelled || !sectionRef.current) return;
       gsap.registerPlugin(ScrollTrigger);
 
+      if (!enableExpand) {
+        const ctx = gsap.context(() => {
+          gsap.fromTo(
+            ".contact__inner-left, .contact__inner-right",
+            { y: 20 },
+            {
+              y: 0,
+              duration: 0.6,
+              stagger: 0.12,
+              ease: "power2.out",
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 85%",
+                once: true,
+              },
+            }
+          );
+        }, sectionRef);
+        cleanupFn = () => ctx.revert();
+        return;
+      }
+
+      const section = sectionRef.current;
+      const stage = stageRef.current;
+      const box = boxRef.current;
+      const cols = colsRef.current;
+      if (!section || !stage || !box || !cols) return;
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      let cachedFullW = 1120;
+      let cachedFullH = 560;
+      let cachedIsMobile = false;
+
+      const measureTargetSize = () => {
+        const prevColsW = cols.style.width;
+        const w = Math.max(stage.clientWidth, 320);
+        cols.style.width = `${w.toFixed(1)}px`;
+        const h = Math.max(cols.scrollHeight, 440);
+        cols.style.width = prevColsW;
+        cachedFullW = w;
+        cachedFullH = h;
+        cachedIsMobile = window.innerWidth <= 991;
+      };
+
       const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".contact__inner-left, .contact__inner-right",
-          { y: 20 },
-          {
-            y: 0,
-            duration: 0.6,
-            stagger: 0.12,
-            ease: "power2.out",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 85%",
-              once: true,
-            },
+        const seed = seedRef.current;
+        const bg = bgRef.current;
+        const leftCol = leftColRef.current;
+        const rightCol = rightColRef.current;
+        const marqueeWrap = marqueeWrapRef.current;
+
+        const applyExpansion = (rawProgress: number) => {
+          const p = clamp01(rawProgress);
+          const fullW = cachedFullW;
+          const fullH = cachedFullH;
+          const isMobile = cachedIsMobile;
+
+          cols.style.width = p < 0.99 ? `${fullW.toFixed(1)}px` : "100%";
+
+          const startW = isMobile ? Math.min(270, fullW * 0.78) : Math.min(350, fullW * 0.36);
+          const startH = isMobile ? 225 : 290;
+
+          const boxT = easeInOutCubic(clamp01(p / 0.62));
+          if (p >= 0.99) {
+            box.style.width = "100%";
+            box.style.height = "auto";
+            box.style.setProperty("--contact-box-radius", "2rem 0.5rem");
+            box.style.setProperty("--contact-box-border", "rgba(0, 119, 255, 0.28)");
+          } else {
+            const curW = startW + (fullW - startW) * boxT;
+            const curH = startH + (fullH - startH) * boxT;
+            const rTL = 28 + (32 - 28) * boxT;
+            const rTR = 28 + (8 - 28) * boxT;
+            const rBR = 28 + (32 - 28) * boxT;
+            const rBL = 28 + (8 - 28) * boxT;
+
+            box.style.width = `${curW.toFixed(1)}px`;
+            box.style.height = `${curH.toFixed(1)}px`;
+            box.style.setProperty(
+              "--contact-box-radius",
+              `${rTL.toFixed(1)}px ${rTR.toFixed(1)}px ${rBR.toFixed(1)}px ${rBL.toFixed(1)}px`
+            );
+            box.style.setProperty(
+              "--contact-box-border",
+              boxT > 0.5
+                ? "rgba(0, 119, 255, 0.28)"
+                : `rgba(255, 255, 255, ${(0.14 + boxT * 0.14).toFixed(2)})`
+            );
           }
-        );
+
+          if (seed) {
+            const seedAlpha = 1 - clamp01((p - 0.12) / 0.24);
+            const seedScale = 1 - clamp01(p / 0.36) * 0.12;
+            seed.style.opacity = seedAlpha.toFixed(3);
+            seed.style.transform = `translate(-50%, -50%) scale(${seedScale.toFixed(3)})`;
+          }
+
+          if (bg) {
+            bg.style.opacity = (clamp01((p - 0.4) / 0.42) * 0.95).toFixed(3);
+          }
+
+          const leftT = easeOutCubic(clamp01((p - 0.45) / 0.42));
+          const rightT = easeOutCubic(clamp01((p - 0.55) / 0.42));
+
+          cols.style.pointerEvents = p > 0.72 ? "auto" : "none";
+
+          if (leftCol) {
+            leftCol.style.opacity = leftT.toFixed(3);
+            leftCol.style.transform = `translate3d(0, ${((1 - leftT) * 34).toFixed(1)}px, 0)`;
+          }
+          if (rightCol) {
+            rightCol.style.opacity = rightT.toFixed(3);
+            rightCol.style.transform = `translate3d(0, ${((1 - rightT) * 40).toFixed(1)}px, 0)`;
+          }
+
+          if (marqueeWrap) {
+            const marqT = easeOutCubic(clamp01((p - 0.62) / 0.35));
+            marqueeWrap.style.opacity = marqT.toFixed(3);
+            marqueeWrap.style.transform = `translate3d(0, ${((1 - marqT) * 18).toFixed(1)}px, 0)`;
+          }
+        };
+
+        measureTargetSize();
+
+        if (prefersReducedMotion) {
+          applyExpansion(1);
+          return;
+        }
+
+        const st = ScrollTrigger.create({
+          trigger: stage,
+          start: "top 90%",
+          end: "top 20%",
+          scrub: 0.45,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => applyExpansion(self.progress),
+          onRefresh: (self) => {
+            measureTargetSize();
+            applyExpansion(self.progress);
+          },
+        });
+
+        const handleResize = () => {
+          measureTargetSize();
+          applyExpansion(st.progress);
+        };
+        window.addEventListener("resize", handleResize);
+
+        applyExpansion(st.progress);
+
+        return () => {
+          window.removeEventListener("resize", handleResize);
+          st.kill();
+        };
       }, sectionRef);
 
-      revertFn = () => ctx.revert();
+      cleanupFn = () => ctx.revert();
     })();
 
     return () => {
       cancelled = true;
-      revertFn?.();
+      cleanupFn?.();
     };
-  }, [nearViewport]);
+  }, [enableExpand, nearViewport]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -389,274 +558,332 @@ export default function ContactSection(props: ContactSectionProps = {}) {
 
   const titleLines = title ? title.split(/\r?\n/) : [];
 
+  const renderDesktopLeft = () => (
+    <div
+      ref={leftColRef}
+      className={cx("contact__inner-left desktop", subtitle && "contact__inner-left--stacked")}
+    >
+      <div className={cx("contact__heading", subtitle && "contact__heading--has-subtitle")}>
+        <div className="contact__heading-label">
+          <div className="body-smaller text-uppercase section-label">{label}</div>
+        </div>
+        <div className="contact__heading-main">
+          <h3 className="contact-section__title title_regular">
+            {titleLines.length > 0 ? (
+              titleLines.map((line, i) => (
+                <React.Fragment key={i}>
+                  {i > 0 && <br />}
+                  {line}
+                </React.Fragment>
+              ))
+            ) : (
+              <>
+                Let&rsquo;s build your <br />
+                next digital <br />
+                flagship together
+              </>
+            )}
+          </h3>
+          {subtitle && <p className="contact-section__subtitle">{subtitle}</p>}
+        </div>
+      </div>
+
+      <div
+        itemType="https://schema.org/LocalBusiness"
+        itemScope
+        className="contact__info desktop"
+      >
+        <div className="contact__info-row">
+          <div className="contact__info-col">
+            <div className="contact__info-title">
+              <p className="contact__info-col-title">{cmsContact.hqHeading}</p>
+            </div>
+            <ul role="list" className="contact__info-list">
+              <li className="contact__info-item">
+                <img
+                  src="/images/ui/flag-in.svg"
+                  loading="lazy"
+                  width={16}
+                  height={16}
+                  alt="India office location icon"
+                  title="India Office"
+                  className="contact__info-item-icon"
+                />
+                <p className="contact__info-item-text">
+                  {cmsContact.hqLocation}
+                  <br />
+                  {cmsContact.hqAddress}
+                </p>
+              </li>
+              <li className="contact__info-item">
+                <img
+                  src="/images/ui/flag-global.svg"
+                  loading="lazy"
+                  width={16}
+                  height={16}
+                  alt="Global direct contact icon"
+                  title="Global Direct Contact"
+                  className="contact__info-item-icon"
+                />
+                <p className="contact__info-item-text">
+                  {cmsContact.directHeading}
+                  <br />
+                  {cmsContact.phone}
+                </p>
+              </li>
+            </ul>
+          </div>
+
+          <div className="contact__info-col">
+            <div className="contact__info-title">
+              <p className="contact__info-col-title">{cmsContact.deliveryHeading}</p>
+            </div>
+            <GlobalDeliveryHubList
+              partnerBadge={cmsContact.partnerBadge}
+              partnerName={cmsContact.partnerName}
+              partnerDesc={cmsContact.partnerDesc}
+              partnerUrl={cmsContact.partnerUrl}
+              partnerFlag={cmsContact.partnerFlag}
+            />
+          </div>
+        </div>
+
+        <a
+          href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
+          className="contact__info-email w-inline-block"
+        >
+          <div className="contact__info-item-text">{cmsContact.email}</div>
+        </a>
+      </div>
+    </div>
+  );
+
+  const renderRightFormAndMobile = () => (
+    <div ref={rightColRef} className="contact__inner-right">
+      <div className="contact__form-wrapper w-form">
+        <form onSubmit={handleSubmit} className="contact__form">
+          <div className="contact__form-title">
+            <p className="body-bigger weight-600">{cmsContact.formTitle}</p>
+            <p className="contact__form-title-subtext">{cmsContact.formSubtitle}</p>
+          </div>
+
+          <label htmlFor={`${fieldIdPrefix}-name`} className="hidden">
+            Name
+          </label>
+          <input
+            id={`${fieldIdPrefix}-name`}
+            className="contact__form-field w-input"
+            maxLength={256}
+            placeholder="NAME"
+            type="text"
+            required
+            disabled={submitting}
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          />
+
+          <label htmlFor={`${fieldIdPrefix}-email`} className="hidden">
+            Email
+          </label>
+          <input
+            id={`${fieldIdPrefix}-email`}
+            className="contact__form-field w-input"
+            maxLength={256}
+            placeholder="EMAIL"
+            type="email"
+            required
+            disabled={submitting}
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          />
+
+          <label htmlFor={`${fieldIdPrefix}-message`} className="hidden">
+            Message
+          </label>
+          <textarea
+            id={`${fieldIdPrefix}-message`}
+            placeholder="PROJECT DETAILS / MESSAGE"
+            rows={4}
+            maxLength={5000}
+            className="contact__form-field contact__form-textarea is-text-area w-input"
+            required
+            disabled={submitting}
+            value={formData.message}
+            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+          />
+
+          {errorMsg && (
+            <div role="alert" className="contact__form-error">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="button-wrapper contact__form-buttons">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="button is-contact w-button"
+            >
+              {submitting ? "Sending..." : cmsContact.submitButtonLabel}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Mobile Info View */}
+      <div className="contact__info mobile">
+        <div className="contact__info-row">
+          <div className="contact__info-col">
+            <div className="contact__info-title">
+              <p className="contact__info-col-title">{cmsContact.hqHeading}</p>
+            </div>
+            <ul role="list" className="contact__info-list">
+              <li className="contact__info-item">
+                <img
+                  src="/images/ui/flag-in.svg"
+                  loading="lazy"
+                  width={16}
+                  height={16}
+                  alt="India office location icon"
+                  title="India Office"
+                  className="contact__info-item-icon"
+                />
+                <p className="contact__info-item-text text-uppercase body-smaller weight-600">
+                  {cmsContact.hqLocation}
+                  <br />
+                  <strong>{cmsContact.hqAddress}</strong>
+                </p>
+              </li>
+              <li className="contact__info-item">
+                <img
+                  src="/images/ui/flag-global.svg"
+                  loading="lazy"
+                  width={16}
+                  height={16}
+                  alt="Global direct contact icon"
+                  title="Global Direct Contact"
+                  className="contact__info-item-icon"
+                />
+                <p className="contact__info-item-text text-uppercase body-smaller weight-600">
+                  {cmsContact.directHeading}
+                  <br />
+                  <strong>
+                    {cmsContact.phone} &nbsp;|&nbsp; {cmsContact.email}
+                  </strong>
+                </p>
+              </li>
+            </ul>
+          </div>
+          <div className="contact__info-col">
+            <div className="contact__info-title">
+              <p className="contact__info-col-title">{cmsContact.deliveryHeading}</p>
+            </div>
+            <GlobalDeliveryHubList
+              textClassName="text-uppercase body-smaller weight-600"
+              partnerBadge={cmsContact.partnerBadge}
+              partnerName={cmsContact.partnerName}
+              partnerDesc={cmsContact.partnerDesc}
+              partnerUrl={cmsContact.partnerUrl}
+              partnerFlag={cmsContact.partnerFlag}
+            />
+          </div>
+        </div>
+        <a
+          href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
+          className="contact__info-email w-inline-block"
+        >
+          <div className="weight-600 body-smaller color-white-70 text-uppercase contact__info-email-">
+            {cmsContact.email}
+          </div>
+        </a>
+      </div>
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
       id={id}
       data-wf--form-get-in-touch--variant="base"
-      className={cx("section--contact", className)}
+      className={cx(
+        "section--contact",
+        enableExpand && "contact-expand-section",
+        className
+      )}
     >
-      <div className="contact__inner">
-        <img
-          src={cmsContact.backgroundImage || "/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"}
-          loading="lazy"
-          width={2136}
-          height={1101}
-          alt="TechForbs global contact section backdrop"
-          title="TechForbs Global Contact Backdrop"
-          className="contact__inner-bg"
-        />
-
-        {/* Left Column: Direct Office Details & Global Presence */}
-        <div className={cx("contact__inner-left desktop", subtitle && "contact__inner-left--stacked")}>
-          <div className={cx("contact__heading", subtitle && "contact__heading--has-subtitle")}>
-            <div className="contact__heading-label">
-              <div className="body-smaller text-uppercase section-label">{label}</div>
+      {enableExpand ? (
+        <>
+          {/* Editorial Top Header Framing the Expanding Dark Grid Box */}
+          <div className="contact-expand-prelude">
+            <div className="contact-expand-prelude-head">
+              <span className="contact-expand-prelude-word">Let&rsquo;s</span>
+              <span className="contact-expand-prelude-split" aria-hidden="true" />
+              <span className="contact-expand-prelude-word is-accent">Talk</span>
             </div>
-            <div className="contact__heading-main">
-              <h3 className="contact-section__title title_regular">
-                {titleLines.length > 0 ? (
-                  titleLines.map((line, i) => (
-                    <React.Fragment key={i}>
-                      {i > 0 && <br />}
-                      {line}
-                    </React.Fragment>
-                  ))
-                ) : (
-                  <>
-                    Let’s build your <br />
-                    next digital <br />
-                    flagship together
-                  </>
-                )}
-              </h3>
-              {subtitle && (
-                <p className="contact-section__subtitle">
-                  {subtitle}
-                </p>
-              )}
+            <div className="contact-expand-prelude-meta">
+              <span>DIGITAL PRODUCT STUDIO</span>
+              <span className="contact-expand-prelude-rule" aria-hidden="true" />
+              <span>FROM IDEA TO LAUNCH</span>
             </div>
           </div>
 
-          <div
-            itemType="https://schema.org/LocalBusiness"
-            itemScope
-            className="contact__info desktop"
-          >
-            <div className="contact__info-row">
-              <div className="contact__info-col">
-                <div className="contact__info-title">
-                  <p className="contact__info-col-title">{cmsContact.hqHeading}</p>
-                </div>
-                <ul role="list" className="contact__info-list">
-                  <li className="contact__info-item">
-                    <img
-                      src="/images/ui/flag-in.svg"
-                      loading="lazy"
-                      width={16}
-                      height={16}
-                      alt="India office location icon"
-                      title="India Office"
-                      className="contact__info-item-icon"
-                    />
-                    <p className="contact__info-item-text">
-                      {cmsContact.hqLocation}
-                      <br />
-                      {cmsContact.hqAddress}
-                    </p>
-                  </li>
-                  <li className="contact__info-item">
-                    <img
-                      src="/images/ui/flag-global.svg"
-                      loading="lazy"
-                      width={16}
-                      height={16}
-                      alt="Global direct contact icon"
-                      title="Global Direct Contact"
-                      className="contact__info-item-icon"
-                    />
-                    <p className="contact__info-item-text">
-                      {cmsContact.directHeading}
-                      <br />
-                      {cmsContact.phone}
-                    </p>
-                  </li>
-                </ul>
+          {/* Centered Stage: Compact Black Grid Box -> Grows to Full Contact Card on Scroll */}
+          <div ref={stageRef} className="contact-expand-stage">
+            <div ref={boxRef} className="contact__inner contact-expand-box">
+              <div className="contact__grid-surface" aria-hidden="true" />
+
+              <div ref={seedRef} className="contact__compact-seed" aria-hidden="true">
+                <span className="contact__compact-dot" />
+                <span className="contact__compact-label">START A PROJECT</span>
               </div>
 
-              <div className="contact__info-col">
-                <div className="contact__info-title">
-                  <p className="contact__info-col-title">{cmsContact.deliveryHeading}</p>
-                </div>
-                <GlobalDeliveryHubList
-                  partnerBadge={cmsContact.partnerBadge}
-                  partnerName={cmsContact.partnerName}
-                  partnerDesc={cmsContact.partnerDesc}
-                  partnerUrl={cmsContact.partnerUrl}
-                  partnerFlag={cmsContact.partnerFlag}
-                />
-              </div>
-            </div>
-
-            <a
-              href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
-              className="contact__info-email w-inline-block"
-            >
-              <div className="contact__info-item-text">{cmsContact.email}</div>
-            </a>
-          </div>
-        </div>
-
-        {/* Right Column: Contact Form */}
-        <div className="contact__inner-right">
-          <div className="contact__form-wrapper w-form">
-            <form onSubmit={handleSubmit} className="contact__form">
-              <div className="contact__form-title">
-                <p className="body-bigger weight-600">{cmsContact.formTitle}</p>
-                <p className="contact__form-title-subtext">{cmsContact.formSubtitle}</p>
-              </div>
-
-              <label htmlFor={`${fieldIdPrefix}-name`} className="hidden">
-                Name
-              </label>
-              <input
-                id={`${fieldIdPrefix}-name`}
-                className="contact__form-field w-input"
-                maxLength={256}
-                placeholder="NAME"
-                type="text"
-                required
-                disabled={submitting}
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
+              <img
+                ref={bgRef}
+                src={
+                  cmsContact.backgroundImage ||
+                  "/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"
                 }
+                loading="lazy"
+                width={2136}
+                height={1101}
+                alt="TechForbs global contact section backdrop"
+                title="TechForbs Global Contact Backdrop"
+                className="contact__inner-bg"
               />
 
-              <label htmlFor={`${fieldIdPrefix}-email`} className="hidden">
-                Email
-              </label>
-              <input
-                id={`${fieldIdPrefix}-email`}
-                className="contact__form-field w-input"
-                maxLength={256}
-                placeholder="EMAIL"
-                type="email"
-                required
-                disabled={submitting}
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-              />
-
-              <label htmlFor={`${fieldIdPrefix}-message`} className="hidden">
-                Message
-              </label>
-              <textarea
-                id={`${fieldIdPrefix}-message`}
-                placeholder="PROJECT DETAILS / MESSAGE"
-                rows={4}
-                maxLength={5000}
-                className="contact__form-field contact__form-textarea is-text-area w-input"
-                required
-                disabled={submitting}
-                value={formData.message}
-                onChange={(e) =>
-                  setFormData({ ...formData, message: e.target.value })
-                }
-              />
-
-              {errorMsg && (
-                <div role="alert" className="contact__form-error">
-                  {errorMsg}
-                </div>
-              )}
-
-              <div className="button-wrapper contact__form-buttons">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="button is-contact w-button"
-                >
-                  {submitting ? "Sending..." : cmsContact.submitButtonLabel}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Mobile Info View */}
-          <div className="contact__info mobile">
-            <div className="contact__info-row">
-              <div className="contact__info-col">
-                <div className="contact__info-title">
-                  <p className="contact__info-col-title">{cmsContact.hqHeading}</p>
-                </div>
-                <ul role="list" className="contact__info-list">
-                  <li className="contact__info-item">
-                    <img
-                      src="/images/ui/flag-in.svg"
-                      loading="lazy"
-                      width={16}
-                      height={16}
-                      alt="India office location icon"
-                      title="India Office"
-                      className="contact__info-item-icon"
-                    />
-                    <p className="contact__info-item-text text-uppercase body-smaller weight-600">
-                      {cmsContact.hqLocation}
-                      <br />
-                      <strong>{cmsContact.hqAddress}</strong>
-                    </p>
-                  </li>
-                  <li className="contact__info-item">
-                    <img
-                      src="/images/ui/flag-global.svg"
-                      loading="lazy"
-                      width={16}
-                      height={16}
-                      alt="Global direct contact icon"
-                      title="Global Direct Contact"
-                      className="contact__info-item-icon"
-                    />
-                    <p className="contact__info-item-text text-uppercase body-smaller weight-600">
-                      {cmsContact.directHeading}
-                      <br />
-                      <strong>
-                        {cmsContact.phone} &nbsp;|&nbsp; {cmsContact.email}
-                      </strong>
-                    </p>
-                  </li>
-                </ul>
-              </div>
-              <div className="contact__info-col">
-                <div className="contact__info-title">
-                  <p className="contact__info-col-title">{cmsContact.deliveryHeading}</p>
-                </div>
-                <GlobalDeliveryHubList
-                  textClassName="text-uppercase body-smaller weight-600"
-                  partnerBadge={cmsContact.partnerBadge}
-                  partnerName={cmsContact.partnerName}
-                  partnerDesc={cmsContact.partnerDesc}
-                  partnerUrl={cmsContact.partnerUrl}
-                  partnerFlag={cmsContact.partnerFlag}
-                />
+              <div ref={colsRef} className="contact__content-cols">
+                {renderDesktopLeft()}
+                {renderRightFormAndMobile()}
               </div>
             </div>
-            <a
-              href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
-              className="contact__info-email w-inline-block"
-            >
-              <div className="weight-600 body-smaller color-white-70 text-uppercase contact__info-email-">
-                {cmsContact.email}
-              </div>
-            </a>
           </div>
-        </div>
-      </div>
 
-      {/* Marquee Ribbon Ticker */}
-      <ContactMarquee text={cmsContact.marqueeText} />
+          <div ref={marqueeWrapRef} className="contact__marquee-reveal">
+            <ContactMarquee text={cmsContact.marqueeText} />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="contact__inner">
+            <img
+              src={
+                cmsContact.backgroundImage ||
+                "/images/ui/67b881da6e1f8edccf9d22dc_contact-bg.webp"
+              }
+              loading="lazy"
+              width={2136}
+              height={1101}
+              alt="TechForbs global contact section backdrop"
+              title="TechForbs Global Contact Backdrop"
+              className="contact__inner-bg"
+            />
+            {renderDesktopLeft()}
+            {renderRightFormAndMobile()}
+          </div>
+
+          <ContactMarquee text={cmsContact.marqueeText} />
+        </>
+      )}
 
       {/* Thank You Confirmation Popup */}
       {showThankYouModal &&

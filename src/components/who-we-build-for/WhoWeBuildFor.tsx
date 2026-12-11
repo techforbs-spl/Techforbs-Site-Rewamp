@@ -6,6 +6,10 @@ import { type BuildForCard } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import {
+  HERO_MANIFESTO_TITLE,
+  SCATTER_CHAR_LOOKUP,
+} from "@/components/hero/scatterLetters";
 
 export interface WhoWeBuildForProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -234,13 +238,37 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
       <div className="container">
         <div className="build-for__inner">
           {/* Left Column: Sticky Title with Scroll-Synced Kinetic Target & Dynamic Copy */}
-          <div className="build-for__inner-left">
+          <div className="build-for__inner-left" data-hero-text-dock="ready">
             <div className="heading_combined is-vertical">
               <div className="heading_label fade-up-alt">
                 <div className="body-smaller text-uppercase section-label">{label}</div>
               </div>
               <h2 className="h2 is-56 build-for__heading">
-                <span className="build-for__heading-base">{title}</span>{" "}
+                <span className="build-for__heading-base">
+                  {title === HERO_MANIFESTO_TITLE
+                    ? title.split(" ").map((word, wIdx, wordsArr) => (
+                        <React.Fragment key={wIdx}>
+                          <span className="bf-word">
+                            {Array.from(word).map((ch, cIdx) => {
+                              const scatterId = SCATTER_CHAR_LOOKUP.get(`${wIdx}-${cIdx}`);
+                              return scatterId ? (
+                                <span
+                                  key={scatterId}
+                                  className="bf-target-char"
+                                  data-bf-char={scatterId}
+                                >
+                                  {ch}
+                                </span>
+                              ) : (
+                                ch
+                              );
+                            })}
+                          </span>
+                          {wIdx < wordsArr.length - 1 ? " " : ""}
+                        </React.Fragment>
+                      ))
+                    : title}
+                </span>{" "}
                 <span className="build-for__dynamic-slot" aria-live="polite">
                   {audienceStates.map((item, idx) => (
                     <span
@@ -313,6 +341,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                   </div>
                   <Image
                     loading="lazy"
+                    sizes="(max-width: 991px) 92vw, 480px"
                     unoptimized={!card.image.startsWith("/images/")}
                     src={card.image}
                     alt={card.title}
@@ -426,6 +455,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                       </div>
                       <Image
                         loading="lazy"
+                        sizes="(max-width: 991px) 92vw, 480px"
                         unoptimized={!card.image.startsWith("/images/")}
                         src={card.image}
                         alt={card.title}

@@ -149,6 +149,7 @@ function DropdownArrow() {
 export default function Navbar({ className }: NavbarProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
+  const isHome = pathname === "/";
   const { cms } = useSiteCms();
   const navCfg = cms.navbar;
   const resolveSectionHref = (href: string) =>
@@ -161,7 +162,30 @@ export default function Navbar({ className }: NavbarProps = {}) {
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const [scrollReady, setScrollReady] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const logoLinkRef = useRef<HTMLAnchorElement>(null);
   const lastScrollY = useRef(0);
+
+  // Sync home hero logo docking state cleanly without altering header structure
+  useEffect(() => {
+    const logoEl = logoLinkRef.current;
+    if (!logoEl) return;
+    if (!isHome) {
+      logoEl.setAttribute("data-hero-docked", "true");
+      return;
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || window.scrollY > 380) {
+      logoEl.setAttribute("data-hero-docked", "true");
+      return;
+    }
+    logoEl.setAttribute("data-hero-docked", "false");
+    const safetyTimer = window.setTimeout(() => {
+      if (logoEl.getAttribute("data-hero-docked") !== "true") {
+        logoEl.setAttribute("data-hero-docked", "true");
+      }
+    }, 1800);
+    return () => window.clearTimeout(safetyTimer);
+  }, [isHome]);
 
   const handleMouseEnter = (name: string) => {
     if (timeoutRef.current) {
@@ -499,11 +523,14 @@ export default function Navbar({ className }: NavbarProps = {}) {
     >
       <div className="container header__container">
         <div data-w-id="0034b592-6b66-56b4-a574-da42086397f2" className="header__inner">
-          {/* Logo */}
+          {/* Logo (on Home, docked smoothly into header by Hero intro flight) */}
           <Link
+            ref={logoLinkRef}
             title="Home page"
             href="/"
             onClick={closeAll}
+            data-home-hero={isHome ? "true" : "false"}
+            data-hero-docked={isHome ? "false" : "true"}
             className="header__logo w-inline-block w--current"
             style={{ display: "flex", alignItems: "center" }}
           >

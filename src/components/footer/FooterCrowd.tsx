@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface WalkerConfig {
   id: string;
@@ -26,16 +26,16 @@ interface WalkerConfig {
 
 // Staggered runway spacing (8 walkers evenly phased across left/right lanes so they never bunch together)
 const WALKERS: WalkerConfig[] = [
-  // Back depth plane (shorter, lighter silhouettes passing calmly behind center TF leader)
+  // Back depth plane (close to center TF leader height, subtly behind)
   {
     id: "wp-back",
     label: "WordPress",
     logoSrc: "/images/footer-3d/wordpress-3d.png",
     direction: "right",
     zIndex: 2,
-    bottomPx: 22,
-    opacity: 0.72,
-    scale: 0.72,
+    bottomPx: 14,
+    opacity: 0.78,
+    scale: 0.89,
     durationSec: 40,
     delaySec: -3,
     strideSec: 1.08,
@@ -53,9 +53,9 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/php-3d.png",
     direction: "left",
     zIndex: 2,
-    bottomPx: 22,
-    opacity: 0.72,
-    scale: 0.72,
+    bottomPx: 14,
+    opacity: 0.78,
+    scale: 0.89,
     durationSec: 42,
     delaySec: -8,
     strideSec: 1.1,
@@ -74,9 +74,9 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/laravel-3d.png",
     direction: "right",
     zIndex: 3,
-    bottomPx: 18,
-    opacity: 0.82,
-    scale: 0.78,
+    bottomPx: 10,
+    opacity: 0.86,
+    scale: 0.91,
     durationSec: 40,
     delaySec: -14,
     strideSec: 1.02,
@@ -95,9 +95,9 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/woocommerce-3d.png",
     direction: "left",
     zIndex: 3,
-    bottomPx: 18,
-    opacity: 0.82,
-    scale: 0.78,
+    bottomPx: 10,
+    opacity: 0.86,
+    scale: 0.91,
     durationSec: 42,
     delaySec: -20,
     strideSec: 1.02,
@@ -109,16 +109,16 @@ const WALKERS: WalkerConfig[] = [
     skinTone: "#e4bc9e",
     outfit: "oxford",
   },
-  // Foreground depth plane (staggered model pace, distinctly shorter than center TechForbs figure)
+  // Foreground depth plane (staggered model pace, almost as tall as center TechForbs figure)
   {
     id: "shopify-fg",
     label: "Shopify",
     logoSrc: "/images/footer-3d/shopify-3d.png",
     direction: "right",
     zIndex: 7,
-    bottomPx: 8,
+    bottomPx: 6,
     opacity: 0.96,
-    scale: 0.84,
+    scale: 0.94,
     durationSec: 40,
     delaySec: -24,
     strideSec: 0.94,
@@ -137,9 +137,9 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/js-3d.png",
     direction: "left",
     zIndex: 7,
-    bottomPx: 10,
+    bottomPx: 7,
     opacity: 0.96,
-    scale: 0.82,
+    scale: 0.93,
     durationSec: 42,
     delaySec: -31,
     strideSec: 0.96,
@@ -158,9 +158,9 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/react-3d.png",
     direction: "right",
     zIndex: 8,
-    bottomPx: 6,
+    bottomPx: 5,
     opacity: 1,
-    scale: 0.86,
+    scale: 0.95,
     durationSec: 40,
     delaySec: -34,
     strideSec: 0.92,
@@ -179,9 +179,9 @@ const WALKERS: WalkerConfig[] = [
     logoSrc: "/images/footer-3d/nodejs-3d.png",
     direction: "left",
     zIndex: 8,
-    bottomPx: 6,
+    bottomPx: 5,
     opacity: 1,
-    scale: 0.86,
+    scale: 0.95,
     durationSec: 42,
     delaySec: -39,
     strideSec: 0.92,
@@ -203,8 +203,9 @@ function TechHeadBadge({ walker }: { walker: WalkerConfig }) {
         src={walker.logoSrc}
         alt={walker.label}
         title={walker.label}
-        width={44}
-        height={44}
+        width={64}
+        height={64}
+        loading="lazy"
         decoding="async"
         className="tf-crowd__head-3d-img"
       />
@@ -413,9 +414,31 @@ function EditorialWalker({ walker }: { walker: WalkerConfig }) {
  * technology stack walkers pass calmly across the light gallery stage.
  */
 export default function FooterCrowd() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { rootMargin: "250px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <section
-      className="tf-crowd tf-crowd--light"
+      ref={sectionRef}
+      className={`tf-crowd tf-crowd--light${inView ? "" : " is-paused"}`}
       aria-label="TechForbs technology ecosystem walking stage"
     >
       <div className="tf-crowd__top-shadow" aria-hidden="true" />
@@ -442,6 +465,8 @@ export default function FooterCrowd() {
                 title="TechForbs 3D Logo"
                 width={74}
                 height={74}
+                loading="lazy"
+                decoding="async"
                 className="tf-crowd__center-head-3d-img"
               />
             </div>
