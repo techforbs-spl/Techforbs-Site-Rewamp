@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   resolveCanonicalPortfolioSlug,
@@ -10,11 +11,16 @@ import { cx, type SectionBaseProps } from "@/components/types";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import { handleImageFallback } from "@/lib/imageFallback";
+import PortfolioCard from "./PortfolioCard";
+
+const PortfolioSectionSlider = dynamic(() => import("./PortfolioSectionSlider"), {
+  ssr: false,
+});
 
 export interface PortfolioSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
   label?: string;
-  /** Case-study projects shown in the Dual Half-Circle showcase. */
+  /** Case-study projects shown in the Portfolio showcase. */
   items?: PortfolioItem[];
 }
 
@@ -64,11 +70,12 @@ function wrappedDelta(index: number, continuousIdx: number, count: number) {
 }
 
 /**
- * Dual Half-Circle Auto-Marquee Portfolio Showcase:
- * - Left Half-Circle: Borderless Desktop Home Hero screenshots gliding continuously along an arc
- * - Center Stage: Active project headline, technology tags, Case Study CTA & clickable dot indicators
- * - Right Half-Circle: Borderless Mobile Home Hero screenshots rotating in mirrored lockstep
- * Runs smoothly on an independent card-only auto-marquee without pinning viewport scroll.
+ * Desktop: Left Content / Right Dual Parallel Half-Circle Showcase
+ *  - Left Column: Project headline, tags, Case Study CTA & indicator dots
+ *  - Middle-Right Arc: Borderless Mobile Home Hero screenshots on curved right-facing path
+ *  - Far-Right Arc: Borderless Desktop Home Hero screenshots on parallel right-facing path
+ *  - Continuous card auto-marquee runs seamlessly even on hover + responds 1-by-1 to scroll pin
+ * Mobile (<= 991px): Restores the classic horizontal card carousel (`PortfolioSectionSlider`).
  */
 export default function PortfolioSection(props: PortfolioSectionProps = {}) {
   const { cms, publishedPortfolioItems } = useSiteCms();
@@ -83,34 +90,34 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
   );
 
   const sectionRef = useRef<HTMLElement>(null);
+  const pinTargetRef = useRef<HTMLDivElement>(null);
   const nearViewport = useNearViewport(sectionRef, "800px 0px");
   const circlePathRef = useRef<SVGPathElement>(null);
-  const touchStartX = useRef<number | null>(null);
 
-  const leftCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const rightCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const mobileCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const desktopCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   const continuousIdxRef = useRef(0);
   const tweenTargetRef = useRef<number | null>(null);
-  const isPausedRef = useRef(false);
-  const pauseUntilRef = useRef(0);
   const isInViewRef = useRef(false);
+  const lastScrollProgressRef = useRef(0);
+  const lastUserScrollAtRef = useRef(0);
 
   const count = items.length;
   const activeItem = items[activeIndex] ?? items[0];
 
-  // Apply continuous circular half-arc transforms across all desktop (left) & mobile (right) screenshots
+  // Layout both right-side parallel '(' half-circle wheels (Mobile center-right + Desktop far-right)
   const layoutWheels = useCallback(
     (continuousIdx: number) => {
       const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
-      const isDesktop = vw >= 992;
-      if (!isDesktop || count === 0) return;
+      if (vw < 992 || count === 0) return;
 
-      const angleStep = 0.54;
-      const radiusX = vw >= 1400 ? 310 : 240;
-      const radiusY = vw >= 1400 ? 325 : 275;
+      const angleStep = 0.56;
+      const mobileRadiusX = vw >= 1400 ? 175 : 135;
+      const desktopRadiusX = vw >= 1400 ? 275 : 210;
+      const radiusY = vw >= 1400 ? 310 : 265;
 
       for (let i = 0; i < count; i++) {
         const delta = wrappedDelta(i, continuousIdx, count);
@@ -131,55 +138,48 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
               : 0;
         const zIndex = Math.max(1, 30 - Math.round(absDelta * 8));
 
-        const leftEl = leftCardRefs.current[i];
-        if (leftEl) {
-          const lx = (cosT - 1) * radiusX;
-          const ly = sinT * radiusY;
-          const lRot = delta * 11.5;
-          leftEl.style.transform = `translate3d(${lx.toFixed(1)}px, calc(-50% + ${ly.toFixed(1)}px), 0) rotate(${lRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-          leftEl.style.opacity = opacity.toFixed(3);
-          leftEl.style.zIndex = String(zIndex);
-          leftEl.style.pointerEvents = opacity > 0.25 ? "auto" : "none";
-          leftEl.setAttribute("data-active", absDelta < 0.45 ? "true" : "false");
+        // Center-Right Arc: Mobile Home Hero screenshots
+        const mobileEl = mobileCardRefs.current[i];
+        if (mobileEl) {
+          const mx = -(cosT - 1) * mobileRadiusX;
+          const my = sinT * radiusY;
+          const mRot = -delta * 11.5;
+          mobileEl.style.transform = `translate3d(${mx.toFixed(1)}px, calc(-50% + ${my.toFixed(1)}px), 0) rotate(${mRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          mobileEl.style.opacity = opacity.toFixed(3);
+          mobileEl.style.zIndex = String(zIndex);
+          mobileEl.style.pointerEvents = opacity > 0.25 ? "auto" : "none";
+          mobileEl.setAttribute("data-active", absDelta < 0.45 ? "true" : "false");
         }
 
-        const rightEl = rightCardRefs.current[i];
-        if (rightEl) {
-          const rx = -(cosT - 1) * radiusX;
-          const ry = sinT * radiusY;
-          const rRot = -delta * 11.5;
-          rightEl.style.transform = `translate3d(${rx.toFixed(1)}px, calc(-50% + ${ry.toFixed(1)}px), 0) rotate(${rRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-          rightEl.style.opacity = opacity.toFixed(3);
-          rightEl.style.zIndex = String(zIndex);
-          rightEl.style.pointerEvents = opacity > 0.25 ? "auto" : "none";
-          rightEl.setAttribute("data-active", absDelta < 0.45 ? "true" : "false");
+        // Far-Right Arc: Desktop Home Hero screenshots parallel to Mobile
+        const desktopEl = desktopCardRefs.current[i];
+        if (desktopEl) {
+          const dx = -(cosT - 1) * desktopRadiusX;
+          const dy = sinT * radiusY;
+          const dRot = -delta * 11.5;
+          desktopEl.style.transform = `translate3d(${dx.toFixed(1)}px, calc(-50% + ${dy.toFixed(1)}px), 0) rotate(${dRot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          desktopEl.style.opacity = opacity.toFixed(3);
+          desktopEl.style.zIndex = String(zIndex);
+          desktopEl.style.pointerEvents = opacity > 0.25 ? "auto" : "none";
+          desktopEl.setAttribute("data-active", absDelta < 0.45 ? "true" : "false");
         }
       }
     },
     [count]
   );
 
-  // Smooth jump via dot indicator, mobile swipe, or clicking any preview card on either wheel
+  // Smooth jump via indicator dot or clicking any project preview on either right-hand arc
   const jumpToProject = useCallback(
     (targetIdx: number) => {
       if (count <= 0) return;
       const normalized = normalizeModularIndex(targetIdx, count);
-      pauseUntilRef.current = performance.now() + 2600;
-
-      if (typeof window !== "undefined" && window.innerWidth >= 992) {
-        const delta = wrappedDelta(normalized, continuousIdxRef.current, count);
-        tweenTargetRef.current = continuousIdxRef.current + delta;
-      } else {
-        continuousIdxRef.current = normalized;
-        tweenTargetRef.current = null;
-        activeIndexRef.current = normalized;
-        setActiveIndex(normalized);
-      }
+      const delta = wrappedDelta(normalized, continuousIdxRef.current, count);
+      tweenTargetRef.current = continuousIdxRef.current + delta;
     },
     [count]
   );
 
-  // Cyan circle outline entrance animation (triggers once when scrolling into view)
+  // Cyan circle reveal + Desktop ScrollTrigger pin (scrolls smoothly card-by-card before next section)
   useEffect(() => {
     if (!nearViewport || typeof window === "undefined") return;
     let cancelled = false;
@@ -219,6 +219,40 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
             });
           }
         }
+
+        if (!prefersReducedMotion && count > 1 && pinTargetRef.current) {
+          const mm = gsap.matchMedia();
+          mm.add("(min-width: 992px)", () => {
+            lastScrollProgressRef.current = 0;
+            const st = ScrollTrigger.create({
+              id: "portfolio-pin",
+              trigger: pinTargetRef.current,
+              pin: true,
+              pinSpacing: true,
+              start: "top top",
+              end: () => `+=${Math.max(1800, (count - 1) * 280)}`,
+              scrub: 0.35,
+              anticipatePin: 1,
+              refreshPriority: 0,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const deltaP = self.progress - lastScrollProgressRef.current;
+                lastScrollProgressRef.current = self.progress;
+                if (Math.abs(deltaP) > 0.0004) {
+                  tweenTargetRef.current = null;
+                  lastUserScrollAtRef.current = performance.now();
+                  continuousIdxRef.current = normalizeModularIndex(
+                    continuousIdxRef.current + deltaP * (count - 1),
+                    count
+                  );
+                }
+              },
+            });
+            return () => {
+              st.kill();
+            };
+          });
+        }
       }, sectionRef);
 
       revertFn = () => ctx.revert();
@@ -228,9 +262,9 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       cancelled = true;
       revertFn?.();
     };
-  }, [nearViewport]);
+  }, [nearViewport, count]);
 
-  // Independent continuous card-only auto-marquee loop (Desktop smooth orbit + Mobile cadence)
+  // Continuous Desktop Auto-Marquee loop (never stops on mouse hover; pauses briefly only during active user scroll/tween)
   useEffect(() => {
     if (typeof window === "undefined" || count <= 1) {
       layoutWheels(0);
@@ -253,7 +287,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           lastTime = performance.now();
         }
       },
-      { rootMargin: "160px 0px", threshold: 0.02 }
+      { rootMargin: "180px 0px", threshold: 0.02 }
     );
 
     if (sectionRef.current) {
@@ -272,7 +306,12 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       const dt = Math.min((now - lastTime) / 1000, 0.06);
       lastTime = now;
 
-      if (!prefersReducedMotion && !document.hidden && isInViewRef.current) {
+      if (
+        !prefersReducedMotion &&
+        !document.hidden &&
+        isInViewRef.current &&
+        window.innerWidth >= 992
+      ) {
         if (tweenTargetRef.current !== null) {
           const diff = tweenTargetRef.current - continuousIdxRef.current;
           if (Math.abs(diff) < 0.008) {
@@ -284,12 +323,10 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           } else {
             continuousIdxRef.current += diff * Math.min(1, dt * 8.5);
           }
-        } else if (!isPausedRef.current && now >= pauseUntilRef.current) {
-          const isDesktop = window.innerWidth >= 992;
-          // Smoothly orbit cards continuously (~0.34 projects/sec on desktop; crisp step every ~3s on mobile)
-          const speed = isDesktop ? 0.34 : 0.31;
+        } else if (now - lastUserScrollAtRef.current > 240) {
+          // Always auto-rotates along both right arcs even while hovering cursor over the section
           continuousIdxRef.current = normalizeModularIndex(
-            continuousIdxRef.current + dt * speed,
+            continuousIdxRef.current + dt * 0.34,
             count
           );
         }
@@ -325,26 +362,6 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
   if (!activeItem) return null;
 
   const activeCaseHref = `/portfolio/${resolveCanonicalPortfolioSlug(activeItem.id)}`;
-  const activeShots = getPortfolioHeroShots(activeItem);
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = e.touches[0]?.clientX ?? null;
-    isPausedRef.current = true;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    isPausedRef.current = false;
-    pauseUntilRef.current = performance.now() + 3400;
-    if (touchStartX.current === null) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-    const delta = endX - touchStartX.current;
-    touchStartX.current = null;
-    if (delta < -42) {
-      jumpToProject(activeIndex + 1);
-    } else if (delta > 42) {
-      jumpToProject(activeIndex - 1);
-    }
-  };
 
   return (
     <section
@@ -354,7 +371,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       itemType="https://schema.org/CollectionPage"
       className={cx("section--portfolio portfolio-dual-arc-section section-gray", className)}
     >
-      <div className="portfolio-arc-pin">
+      <div ref={pinTargetRef} className="portfolio-arc-pin">
         {/* Top Centered Heading */}
         <div className="portfolio-arc-header">
           <div className="container">
@@ -409,58 +426,10 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           </div>
         </div>
 
-        {/* Desktop Dual Half-Circle Auto-Marquee Theater */}
-        <div
-          className="portfolio-arc-stage"
-          onMouseEnter={() => {
-            isPausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            isPausedRef.current = false;
-          }}
-        >
-          {/* LEFT HALF-CIRCLE: Clean Borderless Desktop Home Hero Screenshots */}
-          <div className="portfolio-wheel portfolio-wheel--left" aria-label="Desktop project showcases">
-            {items.map((item, idx) => {
-              const shots = getPortfolioHeroShots(item);
-              return (
-                <button
-                  key={`desktop-${item.id}`}
-                  ref={(el) => {
-                    leftCardRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  className="portfolio-arc-card portfolio-arc-card--desktop"
-                  onClick={() => jumpToProject(idx)}
-                  aria-label={`View ${item.brand} desktop home hero`}
-                >
-                  <div
-                    className="portfolio-device-screen portfolio-device-screen--desktop"
-                    style={{ backgroundColor: item.bgColor }}
-                  >
-                    <img
-                      src={shots.desktop}
-                      alt={`${item.title} desktop home hero`}
-                      title={item.title}
-                      width={560}
-                      height={350}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) =>
-                        handleImageFallback(
-                          e,
-                          item.image || "/images/portfolio/techforbs-home-hero.jpg"
-                        )
-                      }
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* CENTER STAGE: Clean Focused Headline, Tags, Case Study CTA & Dots */}
-          <div className="portfolio-arc-center" aria-live="polite">
+        {/* Desktop Theater: Left Content | Center-Right Mobile Arc | Far-Right Desktop Arc */}
+        <div className="portfolio-arc-stage portfolio-desktop-theater">
+          {/* LEFT STAGE: Active Project Title, Tags, Case Study Link & Clickable Dots */}
+          <div className="portfolio-arc-center portfolio-arc-content-left" aria-live="polite">
             <div className="portfolio-center-card" key={activeItem.id}>
               <h3 className="portfolio-center-title" itemProp="headline">
                 {activeItem.title}
@@ -509,15 +478,15 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
             </div>
           </div>
 
-          {/* RIGHT HALF-CIRCLE: Clean Borderless Mobile Home Hero Screenshots */}
-          <div className="portfolio-wheel portfolio-wheel--right" aria-label="Mobile project showcases">
+          {/* CENTER-RIGHT ARC: Borderless Mobile Home Hero Screenshots */}
+          <div className="portfolio-wheel portfolio-wheel--center" aria-label="Mobile project showcases">
             {items.map((item, idx) => {
               const shots = getPortfolioHeroShots(item);
               return (
                 <button
                   key={`mobile-${item.id}`}
                   ref={(el) => {
-                    rightCardRefs.current[idx] = el;
+                    mobileCardRefs.current[idx] = el;
                   }}
                   type="button"
                   className="portfolio-arc-card portfolio-arc-card--mobile"
@@ -548,74 +517,71 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
               );
             })}
           </div>
+
+          {/* FAR-RIGHT ARC: Borderless Desktop Home Hero Screenshots */}
+          <div className="portfolio-wheel portfolio-wheel--right" aria-label="Desktop project showcases">
+            {items.map((item, idx) => {
+              const shots = getPortfolioHeroShots(item);
+              return (
+                <button
+                  key={`desktop-${item.id}`}
+                  ref={(el) => {
+                    desktopCardRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  className="portfolio-arc-card portfolio-arc-card--desktop"
+                  onClick={() => jumpToProject(idx)}
+                  aria-label={`View ${item.brand} desktop home hero`}
+                >
+                  <div
+                    className="portfolio-device-screen portfolio-device-screen--desktop"
+                    style={{ backgroundColor: item.bgColor }}
+                  >
+                    <img
+                      src={shots.desktop}
+                      alt={`${item.title} desktop home hero`}
+                      title={item.title}
+                      width={560}
+                      height={350}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) =>
+                        handleImageFallback(
+                          e,
+                          item.image || "/images/portfolio/techforbs-home-hero.jpg"
+                        )
+                      }
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Tablet & Mobile Interactive Auto-Marquee & Touch Stage */}
-        <div
-          className="portfolio-mobile-stage"
-          onMouseEnter={() => {
-            isPausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            isPausedRef.current = false;
-          }}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div className="portfolio-mobile-devices" key={`mob-devices-${activeItem.id}`}>
-            <Link
-              href={activeCaseHref}
-              className="portfolio-arc-card portfolio-arc-card--desktop is-static"
-              aria-label={`Explore ${activeItem.brand} desktop case study`}
-            >
-              <div
-                className="portfolio-device-screen portfolio-device-screen--desktop"
-                style={{ backgroundColor: activeItem.bgColor }}
-              >
-                <img
-                  src={activeShots.desktop}
-                  alt={`${activeItem.title} desktop home hero`}
-                  title={activeItem.title}
-                  width={560}
-                  height={350}
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) =>
-                    handleImageFallback(
-                      e,
-                      activeItem.image || "/images/portfolio/techforbs-home-hero.jpg"
-                    )
-                  }
-                />
+        {/* Tablet & Mobile Carousel (<= 991px): Restores Original Classic Card Slider */}
+        <div className="portfolio-mobile-legacy">
+          <div className="portfolio__bottom-container v2">
+            {nearViewport ? (
+              <PortfolioSectionSlider
+                items={items}
+                onSwiperReady={() => {
+                  void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+                    ScrollTrigger.refresh();
+                  });
+                }}
+              />
+            ) : (
+              <div className="portfolio-slider v2 tf-preview-grid-3">
+                {items.slice(0, 3).map((item) => (
+                  <PortfolioCard
+                    key={item.id}
+                    item={item}
+                    href={`/portfolio/${resolveCanonicalPortfolioSlug(item.id)}`}
+                  />
+                ))}
               </div>
-            </Link>
-
-            <Link
-              href={activeCaseHref}
-              className="portfolio-arc-card portfolio-arc-card--mobile is-static"
-              aria-label={`Explore ${activeItem.brand} mobile case study`}
-            >
-              <div
-                className="portfolio-device-screen portfolio-device-screen--mobile"
-                style={{ backgroundColor: activeItem.bgColor }}
-              >
-                <img
-                  src={activeShots.mobile}
-                  alt={`${activeItem.title} mobile home hero`}
-                  title={activeItem.title}
-                  width={288}
-                  height={512}
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) =>
-                    handleImageFallback(
-                      e,
-                      activeItem.image || "/images/portfolio/techforbs-home-hero.jpg"
-                    )
-                  }
-                />
-              </div>
-            </Link>
+            )}
           </div>
         </div>
       </div>

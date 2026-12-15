@@ -77,15 +77,15 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 1000);
 
-    // Framing settings: Center the Shopify 3D model cleanly on both desktop and mobile viewports
+    // Framing settings: Center the Shopify 3D model cleanly on the pedestal across desktop & mobile
     function getResponsiveSettings() {
       const w = typeof window !== "undefined" ? window.innerWidth : 1440;
       if (w <= 479) {
-        return { cameraZ: 90, cameraY: -0.5, logoY: -0.5, scale: 0.64 };
+        return { cameraZ: 88, cameraY: 0.4, logoY: 0.4, scale: 0.66 };
       } else if (w <= 767) {
-        return { cameraZ: 92, cameraY: -0.8, logoY: -1.0, scale: 0.68 };
+        return { cameraZ: 90, cameraY: 0.2, logoY: 0.2, scale: 0.68 };
       } else if (w <= 991) {
-        return { cameraZ: 96, cameraY: -1.2, logoY: -1.5, scale: 0.70 };
+        return { cameraZ: 96, cameraY: -0.6, logoY: -0.6, scale: 0.7 };
       } else {
         return { cameraZ: 106, cameraY: -2.0, logoY: -3.0, scale: 0.58 * 1.18 };
       }

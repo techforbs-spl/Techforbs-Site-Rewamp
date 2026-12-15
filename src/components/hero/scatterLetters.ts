@@ -12,18 +12,20 @@ export interface ScatterCharSeed {
   timeOffset: number;
 }
 
+// Target coordinates inside HERO_MANIFESTO_TITLE ("Empowering global brands with scalable IT solutions")
+// Every selected character exists cleanly in the Hero supporting paragraph so source letters scramble directly into Section 2.
 const SELECTED_COORDS: ReadonlyArray<[number, number]> = [
-  [0, 0], // E in Empowering
+  [0, 2], // p in Empowering
   [0, 4], // w in Empowering
+  [0, 8], // n in Empowering
   [1, 0], // g in global
+  [1, 1], // l in global
   [1, 4], // a in global
-  [2, 0], // b in brands
-  [2, 5], // s in brands
-  [4, 0], // s in scalable
-  [4, 5], // b in scalable
-  [5, 0], // I in IT
-  [6, 2], // l in solutions
-  [6, 7], // n in solutions
+  [2, 1], // r in brands
+  [2, 4], // d in brands
+  [4, 1], // c in scalable
+  [6, 0], // s in solutions
+  [6, 4], // t in solutions
 ];
 
 const TITLE_WORDS = HERO_MANIFESTO_TITLE.split(" ");
@@ -48,6 +50,54 @@ export const HERO_SCATTER_CHARS: ScatterCharSeed[] = SELECTED_COORDS.map(([wordI
     timeOffset: Math.sin(s * 37.2) * 0.075,
   };
 });
+
+/**
+ * Distributes source scatter coordinates cleanly across the words of the Hero supporting paragraph
+ * (`supportingText`) so individual letters scramble and fly directly into Section 2's heading.
+ */
+export function buildSourceScatterLookup(descText: string): Map<string, string> {
+  const words = descText.split(/\s+/).filter(Boolean);
+  const lookup = new Map<string, string>();
+  const usedCoords = new Set<string>();
+  const usedWords = new Set<number>();
+
+  for (const seed of HERO_SCATTER_CHARS) {
+    const target = seed.char.toLowerCase();
+    let placed = false;
+
+    // Pass 1: prefer spread across distinct words so scattered letters originate evenly across the paragraph
+    for (let wIdx = 0; wIdx < words.length && !placed; wIdx++) {
+      if (usedWords.has(wIdx)) continue;
+      const word = words[wIdx];
+      for (let cIdx = 0; cIdx < word.length; cIdx++) {
+        const key = `${wIdx}-${cIdx}`;
+        if (!usedCoords.has(key) && word[cIdx]?.toLowerCase() === target) {
+          lookup.set(key, seed.id);
+          usedCoords.add(key);
+          usedWords.add(wIdx);
+          placed = true;
+          break;
+        }
+      }
+    }
+
+    // Pass 2: fallback to any remaining word if shorter custom CMS copy reuses words
+    for (let wIdx = 0; wIdx < words.length && !placed; wIdx++) {
+      const word = words[wIdx];
+      for (let cIdx = 0; cIdx < word.length; cIdx++) {
+        const key = `${wIdx}-${cIdx}`;
+        if (!usedCoords.has(key) && word[cIdx]?.toLowerCase() === target) {
+          lookup.set(key, seed.id);
+          usedCoords.add(key);
+          placed = true;
+          break;
+        }
+      }
+    }
+  }
+
+  return lookup;
+}
 
 const CIPHER_POOL = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789/#<>";
 

@@ -70,28 +70,7 @@ export default function HireClientInteractions() {
         });
       };
 
-      // 1. Hero Entrance is handled immediately on frame 0 via CSS (@keyframes tfHero*);
-      // preserve only subtle ambient hover float on the lower-right 3D monument after entrance settles.
-      const heroMonument = root.querySelector<HTMLElement>(".tf-hire-hero-monument");
-      if (heroMonument) {
-        gsap.to(heroMonument, {
-          y: -10,
-          duration: 3.4,
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-          delay: 0.95,
-        });
-      }
-
-      const scrollPill = root.querySelector<HTMLElement>(".tf-hire-scroll-pill");
-      if (scrollPill) {
-        gsap.fromTo(
-          scrollPill,
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65, delay: 0.55, ease: "power2.out" }
-        );
-      }
+      // 1. Hero Entrance is handled immediately on frame 0 via CSS (@keyframes tfHero*).
 
       // 2. Clients & Section Center Headers
       revealStagger(

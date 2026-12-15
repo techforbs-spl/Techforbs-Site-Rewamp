@@ -7,15 +7,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import {
-  HERO_MANIFESTO_TITLE,
   HERO_SCATTER_CHARS,
-  SCATTER_CHAR_LOOKUP,
+  buildSourceScatterLookup,
   scrambleSingleChar,
 } from "./scatterLetters";
 
 const Hero3DCanvas = dynamic(() => import("./Hero3DCanvas"), { ssr: false });
 
-const HERO_TITLE_WORDS = HERO_MANIFESTO_TITLE.split(" ");
 const DEFAULT_WORDS: [string, string, string] = ["Stores", "built", "to"];
 const DEFAULT_ROTATING_WORDS = ["sell.", "scale.", "convert.", "win."];
 
@@ -714,6 +712,9 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     return null;
   }
 
+  const supportingWords = supportingText.split(/\s+/).filter(Boolean);
+  const descScatterLookup = buildSourceScatterLookup(supportingText);
+
   return (
     <section
       ref={sectionRef}
@@ -866,17 +867,14 @@ export default function HeroSection(props: HeroSectionProps = {}) {
                 </div>
               </h1>
 
-              {/* Manifesto Statement whose selected single letters scatter into Section 2 while scrolling */}
+              {/* Manifesto Statement whose selected single letters scramble into Section 2 while scrolling */}
               <div ref={manifestoRef} className="hero-classic-manifesto">
-                <div className="hero-classic-manifesto-label hero-br-fade">
-                  {cms.home.buildFor.label || "Who We Build For"}
-                </div>
-                <p className="hero-classic-manifesto-heading">
-                  {HERO_TITLE_WORDS.map((word, wIdx) => (
-                    <React.Fragment key={`classic-w-${wIdx}`}>
+                <p className="hero-classic-manifesto-desc">
+                  {supportingWords.map((word, wIdx) => (
+                    <React.Fragment key={`classic-desc-w-${wIdx}`}>
                       <span className="bf-word">
                         {Array.from(word).map((ch, cIdx) => {
-                          const scatterId = SCATTER_CHAR_LOOKUP.get(`${wIdx}-${cIdx}`);
+                          const scatterId = descScatterLookup.get(`${wIdx}-${cIdx}`);
                           return scatterId ? (
                             <span
                               key={scatterId}
@@ -886,19 +884,18 @@ export default function HeroSection(props: HeroSectionProps = {}) {
                               {ch}
                             </span>
                           ) : (
-                            <span key={`classic-r-${wIdx}-${cIdx}`} className="hero-br-fade">
+                            <span key={`classic-desc-r-${wIdx}-${cIdx}`} className="hero-br-fade">
                               {ch}
                             </span>
                           );
                         })}
                       </span>
-                      {wIdx < HERO_TITLE_WORDS.length - 1 ? (
+                      {wIdx < supportingWords.length - 1 ? (
                         <span className="hero-br-fade"> </span>
                       ) : null}
                     </React.Fragment>
                   ))}
                 </p>
-                <p className="hero-classic-manifesto-desc hero-br-fade">{supportingText}</p>
               </div>
             </div>
           </div>

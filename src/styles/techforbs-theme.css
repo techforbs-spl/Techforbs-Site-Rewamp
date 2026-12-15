@@ -1275,13 +1275,13 @@ body {
 
 @media screen and (min-width: 992px) {
   .section--solutions {
-    min-height: 0 !important;
+    min-height: 100svh !important;
     height: auto !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
-    padding-top: clamp(5.75rem, 9.5vh, 7.25rem) !important;
-    padding-bottom: clamp(5.75rem, 9.5vh, 7.25rem) !important;
+    justify-content: center !important;
+    padding-top: clamp(5.25rem, 7.5vh, 6.5rem) !important;
+    padding-bottom: clamp(2.5rem, 4.5vh, 4rem) !important;
     box-sizing: border-box !important;
     scroll-margin-top: 80px !important;
   }
@@ -6058,8 +6058,8 @@ main {
 /* Hero Override: CHE IT customer-portal-development Framed Stage + Circled Keyword + Right System Stage */
 .tf-wp-portal-page .services-hero {
   position: relative !important;
-  height: auto !important;
-  min-height: clamp(39rem, 90svh, 54rem) !important;
+  height: 100vh !important;
+  min-height: 100svh !important;
   padding: 0.5rem !important;
   overflow: hidden !important;
   background-color: #101010 !important;
@@ -6087,7 +6087,7 @@ main {
   flex: 1 !important;
   width: 100% !important;
   max-width: none !important;
-  height: auto !important;
+  height: 100% !important;
   min-height: 100% !important;
   border-radius: 1.5rem 0.5rem !important;
   background:
@@ -7435,7 +7435,14 @@ main {
 }
 
 @media screen and (max-width: 991px) {
+  .tf-wp-portal-page .services-hero {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
   .tf-wp-portal-page .service-hero-inner {
+    height: auto !important;
+    min-height: auto !important;
     padding-left: 1.25rem !important;
     padding-right: 1.25rem !important;
   }
@@ -8076,7 +8083,9 @@ main {
 .tf-hire-hero-shell {
   position: relative;
   background-color: #101010;
-  padding: 0.5rem 0.5rem 0;
+  height: 100vh;
+  min-height: 100svh;
+  padding: 0.5rem;
   overflow: hidden;
 }
 
@@ -8084,10 +8093,10 @@ main {
   position: absolute;
   inset: 0;
   background-image: linear-gradient(
-    to bottom,
-    #0077ff 0%,
-    #00e5ff 45%,
-    rgba(0, 229, 255, 0) 90%
+    180deg,
+    rgba(0, 140, 255, 0.92) 0%,
+    rgba(0, 210, 255, 0.42) 45%,
+    rgba(0, 119, 255, 0) 92%
   );
   pointer-events: none;
   z-index: 1;
@@ -8097,55 +8106,46 @@ main {
   position: relative;
   z-index: 2;
   overflow: hidden;
-  border-top-left-radius: 2rem;
-  border-bottom-right-radius: 2rem;
-  min-height: clamp(540px, 78vh, 720px);
+  border-radius: 1.5rem 0.5rem;
+  height: 100%;
+  min-height: 100%;
   display: flex;
   align-items: center;
-  padding: 9rem 0 7rem;
-  background: radial-gradient(circle at 86% 68%, rgba(0, 128, 255, 0.34) 0%, rgba(0, 82, 204, 0.14) 36%, transparent 66%),
-    radial-gradient(circle at 12% 18%, rgba(0, 210, 255, 0.16) 0%, rgba(11, 22, 48, 0.45) 35%, transparent 64%),
-    linear-gradient(135deg, #0b1428 0%, #0d111b 48%, #070a12 100%);
-}
-
-.tf-hire-hero-particles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
+  padding: 8.5rem 0 4.5rem;
+  background: #16171b;
 }
 
 .tf-hire-hero .container-1116 {
   position: relative;
   z-index: 3;
+  pointer-events: none;
 }
 
 .tf-hire-hero-content {
-  max-width: 39rem;
+  max-width: 40rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  pointer-events: auto;
 }
 
 .tf-hire-hero-title {
   font-family: var(--font-sora), Sora, sans-serif;
-  font-size: clamp(2.65rem, 4.3vw, 3.85rem);
+  font-size: clamp(2.55rem, 4.1vw, 3.65rem);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.025em;
   color: #ffffff;
-  margin: 0 0 1.4rem;
+  margin: 0 0 1.25rem;
 }
 
 .tf-hire-hero-desc {
-  font-size: 1.04rem;
-  line-height: 1.68;
+  font-size: 1.02rem;
+  line-height: 1.66;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.86);
   max-width: 44ch;
-  margin: 0 0 2.15rem;
+  margin: 0 0 1.9rem;
 }
 
 .tf-hire-hero-actions {
@@ -8176,67 +8176,152 @@ main {
   transform: translateY(-2px);
 }
 
+@keyframes tfHireFloatAir {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -16px, 0) rotate(1.8deg);
+  }
+}
+
 .tf-hire-hero-monument {
   position: absolute;
-  right: -1rem;
-  bottom: -2.25rem;
-  width: clamp(22rem, 36vw, 34rem);
-  height: auto;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.tf-hire-scroll-pill {
-  position: absolute;
-  left: 50%;
-  bottom: 1rem;
-  transform: translateX(-50%);
-  width: 2rem;
-  height: 0.38rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.08);
+  right: clamp(1.5rem, 5vw, 5.5rem);
+  bottom: 1.5rem;
+  width: clamp(19rem, 27vw, 25rem);
+  height: clamp(19rem, 27vw, 25rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 4;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  will-change: transform;
+  animation: tfHireFloatAir 4.2s ease-in-out infinite;
 }
 
-.tf-hire-scroll-pill:hover {
-  border-color: #00d2ff;
-  background: rgba(0, 210, 255, 0.25);
+.tf-hire-monument-glow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--tf-hire-brand-rgb, 0, 163, 255), 0.34) 0%,
+    rgba(var(--tf-hire-brand-rgb, 0, 163, 255), 0.1) 46%,
+    transparent 74%
+  );
+  opacity: 0.24;
+  filter: blur(20px) grayscale(100%);
+  pointer-events: none;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+  z-index: 0;
+}
+
+.tf-hire-original-logo-img {
+  position: relative;
+  z-index: 1;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  display: block;
+  transform: rotate(var(--tf-hire-tilt, -9deg));
+  filter: grayscale(100%) contrast(1.08) brightness(0.92) drop-shadow(-12px 20px 28px rgba(0, 0, 0, 0.72));
+  transition: filter 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tf-hire-hero-monument:hover .tf-hire-monument-glow,
+.tf-hire-hero-monument:focus-visible .tf-hire-monument-glow,
+.tf-hire-hero-monument:active .tf-hire-monument-glow {
+  opacity: 1;
+  filter: blur(20px) grayscale(0%);
+}
+
+.tf-hire-hero-monument:hover .tf-hire-original-logo-img,
+.tf-hire-hero-monument:focus-visible .tf-hire-original-logo-img,
+.tf-hire-hero-monument:active .tf-hire-original-logo-img {
+  transform: rotate(var(--tf-hire-tilt, -9deg)) scale(1.06);
+  filter: grayscale(0%) contrast(1.04) brightness(1.02) drop-shadow(-14px 24px 34px rgba(0, 0, 0, 0.78));
+}
+
+.tf-hire-hero-monument:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-hire-hero-monument {
+    animation: none !important;
+  }
 }
 
 @media screen and (max-width: 991px) {
   .tf-hire-hero-shell {
-    padding: 0.25rem 0.25rem 0;
-  }
-  .tf-hire-hero {
-    border-top-left-radius: 1rem;
-    border-bottom-right-radius: 1rem;
+    height: auto;
     min-height: auto;
-    padding: 8.25rem 0 11rem;
+    padding: 0.35rem 0.35rem 0;
   }
+
+  .tf-hire-hero {
+    border-radius: 1.15rem 0.4rem;
+    height: auto;
+    min-height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 6.25rem 0 2.5rem;
+  }
+
+  .tf-hire-hero-content {
+    max-width: 100%;
+    padding-right: 0;
+  }
+
+  .tf-hire-hero-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
   .tf-hire-hero-monument {
-    width: 19rem;
-    right: -2rem;
-    bottom: -3.5rem;
-    opacity: 0.85;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 13.5rem;
+    height: 13.5rem;
+    margin: 1.75rem auto 0;
+    opacity: 1;
   }
 }
 
 @media screen and (max-width: 640px) {
-  .tf-hire-hero {
-    padding: 7.5rem 0 9rem;
+  .tf-hire-hero-shell {
+    padding: 0.3rem 0.3rem 0;
   }
+
+  .tf-hire-hero {
+    padding: 5.75rem 0 2.25rem;
+  }
+
+  .tf-hire-hero-title {
+    font-size: clamp(2.1rem, 8.5vw, 2.75rem);
+    margin-bottom: 1rem;
+  }
+
+  .tf-hire-hero-desc {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
   .tf-hire-hero-monument {
-    width: 14.5rem;
-    right: -2.5rem;
-    bottom: -3rem;
-    opacity: 0.65;
+    width: 11.5rem;
+    height: 11.5rem;
+    margin: 1.5rem auto 0;
   }
 }
 
 .tf-hire-page .tf-hire-clients-band {
-  padding: 4.5rem 0 2.5rem;
+  padding: 2.5rem 0 1.75rem;
 }
 
 .tf-hire-page .tf-hire-clients-head,
@@ -12822,7 +12907,7 @@ main {
   }
 
   .tf-portfolio-page .section-cases > .container,
-  .tf-legal-page .container {
+  .tf-legal-page main .container {
     max-width: 69.75rem !important;
     margin-left: auto !important;
     margin-right: auto !important;
@@ -13257,7 +13342,11 @@ html.tf-opening-lock body {
     animation: tfHeroFadeRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
   }
 
-  html.tf-opening-active .tf-hire-hero-monument,
+  html.tf-opening-active .tf-hire-hero-monument {
+    animation: tfHeroBagIntro 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both,
+      tfHireFloatAir 4.2s ease-in-out 1s infinite;
+  }
+
   html.tf-opening-active .tf-hero-window,
   html.tf-opening-active .tf-portfolio-page .cases-hero-windows,
   html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
@@ -14341,37 +14430,18 @@ html[data-hero-intro="active"] .header {
 }
 
 .hero-classic-manifesto {
-  margin-top: clamp(1.85rem, 4vh, 3rem);
-  padding-top: clamp(1.1rem, 2vh, 1.5rem);
+  margin-top: clamp(1.35rem, 3vh, 2.25rem);
+  padding-top: clamp(0.95rem, 1.8vh, 1.35rem);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   max-width: 460px;
   pointer-events: none;
   transition: opacity 0.15s linear;
 }
 
-.hero-classic-manifesto-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.56);
-  margin-bottom: 0.5rem;
-}
-
-.hero-classic-manifesto-heading {
-  font-family: var(--font-sora), Sora, Inter, sans-serif;
-  font-size: clamp(1.15rem, 1.65vw, 1.55rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-  margin: 0 0 0.45rem 0;
-}
-
 .hero-classic-manifesto-desc {
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.65);
+  font-size: clamp(0.92rem, 1.05vw, 1.02rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.74);
   margin: 0;
 }
 
@@ -14391,9 +14461,10 @@ html[data-hero-intro="active"] .header {
   .hero__content-top.hero-classic-root {
     min-height: 100svh !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    padding-top: 6rem !important;
-    padding-bottom: 1.5rem !important;
+    justify-content: center !important;
+    gap: clamp(0.85rem, 2.6vh, 1.65rem) !important;
+    padding-top: 5.25rem !important;
+    padding-bottom: clamp(2.75rem, 8vh, 5.25rem) !important;
   }
 
   .hero-classic-left {
@@ -14403,22 +14474,19 @@ html[data-hero-intro="active"] .header {
   }
 
   .hero-word-text.hero-classic-word {
-    font-size: clamp(2.35rem, 9vw, 3.6rem) !important;
+    font-size: clamp(2.45rem, 9.2vw, 3.6rem) !important;
   }
 
   .hero-classic-manifesto {
-    max-width: 440px;
-    margin-top: 1.15rem;
-    padding-top: 0.9rem;
+    max-width: 420px;
+    margin-top: 0.95rem;
+    padding-top: 0.85rem;
     text-align: center;
   }
 
-  .hero-classic-manifesto-heading {
-    font-size: clamp(1.02rem, 3.9vw, 1.25rem);
-  }
-
   .hero-classic-manifesto-desc {
-    font-size: 0.82rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
   }
 
   .hero-classic-3d-slot {
@@ -14427,15 +14495,15 @@ html[data-hero-intro="active"] .header {
     right: auto;
     transform: none;
     width: 100%;
-    max-width: 380px;
-    height: clamp(265px, 38vh, 330px);
-    margin: auto auto clamp(0.75rem, 3.5vh, 2rem) auto;
+    max-width: 390px;
+    height: clamp(270px, 40vh, 360px);
+    margin: 0 auto !important;
     order: 2;
   }
 }
 
 /* ==========================================================================
-   HOME REDESIGN: DUAL HALF-CIRCLE AUTO-MARQUEE PORTFOLIO SHOWCASE
+   HOME REDESIGN: LEFT CONTENT / RIGHT DUAL-ARC PORTFOLIO SHOWCASE + MOBILE CAROUSEL
    ========================================================================== */
 .section--portfolio.portfolio-dual-arc-section {
   overflow: clip !important;
@@ -14446,13 +14514,13 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-pin {
   position: relative;
   width: 100%;
-  min-height: clamp(640px, 84vh, 840px);
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(3.5rem, 5.2vw, 4.75rem) 0 clamp(3rem, 4.2vw, 3.75rem) 0;
+  padding: clamp(4.75rem, 7.5vh, 6rem) 0 clamp(2.25rem, 3.8vh, 3.25rem) 0;
   background:
-    radial-gradient(ellipse 62% 54% at 50% 56%, rgba(0, 119, 255, 0.08) 0%, rgba(0, 229, 255, 0.025) 45%, transparent 74%),
+    radial-gradient(ellipse 62% 54% at 62% 56%, rgba(0, 119, 255, 0.08) 0%, rgba(0, 229, 255, 0.025) 45%, transparent 74%),
     #101010;
 }
 
@@ -14499,14 +14567,16 @@ html[data-hero-intro="active"] .header {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: clamp(470px, 60vh, 610px);
+  min-height: clamp(470px, 60vh, 620px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-top: 0.75rem;
+  justify-content: flex-start;
+  padding-left: clamp(2.75rem, 7vw, 7.5rem);
+  margin-top: 0.5rem;
+  --portfolio-card-h: clamp(212px, 18.2vw, 276px);
 }
 
-/* Left & Right Half-Circle Orbital Containers */
+/* Center Mobile & Right Desktop Parallel Right-Curve Half-Circle Containers */
 .portfolio-wheel {
   position: absolute;
   top: 0;
@@ -14514,14 +14584,14 @@ html[data-hero-intro="active"] .header {
   pointer-events: none;
 }
 
-.portfolio-wheel--left {
-  left: 0;
-  width: 32%;
+.portfolio-wheel--center {
+  left: 44%;
+  width: 22%;
 }
 
 .portfolio-wheel--right {
   right: 0;
-  width: 28%;
+  width: 36%;
 }
 
 /* Clean Borderless Device Cards (Hero Screenshot Surfaces) */
@@ -14547,10 +14617,12 @@ html[data-hero-intro="active"] .header {
 }
 
 .portfolio-arc-card--desktop {
-  right: 5%;
-  width: clamp(240px, 22.5vw, 340px);
+  left: 4%;
+  right: auto;
+  width: calc(var(--portfolio-card-h) * 1.6);
+  height: var(--portfolio-card-h);
   border-radius: 14px;
-  transform-origin: right center;
+  transform-origin: left center;
 }
 
 .portfolio-device-screen {
@@ -14560,8 +14632,9 @@ html[data-hero-intro="active"] .header {
   border-radius: inherit;
 }
 
-.portfolio-device-screen--desktop {
-  aspect-ratio: 16 / 10;
+.portfolio-device-screen--desktop,
+.portfolio-device-screen--mobile {
+  height: 100%;
 }
 
 .portfolio-device-screen img {
@@ -14572,36 +14645,34 @@ html[data-hero-intro="active"] .header {
   display: block;
 }
 
-/* Mobile Portrait Screenshot Card */
+/* Mobile Portrait Screenshot Card in Center-Right Wheel */
 .portfolio-arc-card--mobile {
-  left: 5%;
-  width: clamp(138px, 13vw, 186px);
+  left: 22%;
+  right: auto;
+  width: calc(var(--portfolio-card-h) * 0.5625);
+  height: var(--portfolio-card-h);
   padding: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   transform-origin: left center;
 }
 
-.portfolio-device-screen--mobile {
-  aspect-ratio: 9 / 16;
-  border-radius: inherit;
-}
-
-/* Center Project Name & Action Stage */
-.portfolio-arc-center {
+/* Left Stage: Active Project Headline, Tags, CTA & Dots */
+.portfolio-arc-center,
+.portfolio-arc-center.portfolio-arc-content-left {
   position: relative;
   z-index: 35;
-  width: clamp(320px, 34vw, 470px);
+  width: clamp(320px, 34vw, 480px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 1.5rem 1.25rem;
+  align-items: flex-start;
+  text-align: left;
+  padding: 1.5rem 1.25rem 1.5rem 0;
 }
 
 .portfolio-center-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   animation: portfolioCenterFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -14618,18 +14689,18 @@ html[data-hero-intro="active"] .header {
 
 .portfolio-center-title {
   font-family: var(--font-sora), Sora, Inter, sans-serif;
-  font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+  font-size: clamp(1.5rem, 2.35vw, 2.25rem);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.025em;
   color: #ffffff;
-  margin: 0 0 1rem 0;
+  margin: 0 0 1.05rem 0;
 }
 
-.portfolio-center-tags {
+.portfolio-arc-content-left .portfolio-center-tags {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem;
 }
 
@@ -14644,7 +14715,7 @@ html[data-hero-intro="active"] .header {
 }
 
 .portfolio-center-actions {
-  margin-top: 1.25rem;
+  margin-top: 1.35rem;
 }
 
 .portfolio-center-case-link {
@@ -14673,8 +14744,8 @@ html[data-hero-intro="active"] .header {
 .portfolio-center-controls {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  margin-top: 1.35rem;
+  justify-content: flex-start;
+  margin-top: 1.45rem;
 }
 
 .portfolio-step-dots {
@@ -14699,7 +14770,7 @@ html[data-hero-intro="active"] .header {
   background: #00e5ff;
 }
 
-.portfolio-mobile-stage {
+.portfolio-mobile-legacy {
   display: none;
 }
 
@@ -14712,55 +14783,17 @@ html[data-hero-intro="active"] .header {
 @media screen and (max-width: 991px) {
   .portfolio-arc-pin {
     min-height: auto;
-    padding: 3.5rem 1.25rem;
+    padding: 3.5rem 0 2.25rem 0;
   }
 
-  .portfolio-arc-stage {
-    min-height: auto;
-    margin-top: 1rem;
-  }
-
-  .portfolio-wheel {
+  .portfolio-desktop-theater {
     display: none !important;
   }
 
-  .portfolio-arc-center {
+  .portfolio-mobile-legacy {
+    display: block !important;
     width: 100%;
-    max-width: 560px;
-    padding: 0.75rem 0;
-  }
-
-  .portfolio-mobile-stage {
-    display: block;
-    margin-top: 1.35rem;
-  }
-
-  .portfolio-mobile-devices {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.9rem;
-    flex-wrap: nowrap;
-  }
-
-  .portfolio-arc-card.is-static {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
-    transform: none !important;
-    opacity: 1 !important;
-    cursor: pointer;
-  }
-
-  .portfolio-arc-card--desktop.is-static {
-    width: clamp(195px, 57vw, 330px);
-    border-radius: 12px;
-  }
-
-  .portfolio-arc-card--mobile.is-static {
-    width: clamp(96px, 27vw, 152px);
-    border-radius: 16px;
+    margin-top: 1.25rem;
   }
 
   .portfolio-dual-arc-section .portfolio-circle-wrap .title-circle {

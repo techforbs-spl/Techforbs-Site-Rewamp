@@ -4,7 +4,7 @@ import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
-import type { PortfolioItem } from "@/data/siteData";
+import { resolveCanonicalPortfolioSlug, type PortfolioItem } from "@/data/siteData";
 import PortfolioCard from "./PortfolioCard";
 
 import "swiper/css";
@@ -15,7 +15,7 @@ interface PortfolioSectionSliderProps {
   onSwiperReady: (swiper: SwiperType) => void;
 }
 
-/** Lazily mounted home-page portfolio Swiper carousel. */
+/** Lazily mounted portfolio Swiper carousel (used on responsive tablet/mobile viewports). */
 export default function PortfolioSectionSlider({
   items,
   onSwiperReady,
@@ -36,9 +36,9 @@ export default function PortfolioSectionSlider({
       speed={1000}
       centeredSlides={true}
       autoplay={{
-        delay: 3500,
+        delay: 3200,
         disableOnInteraction: false,
-        pauseOnMouseEnter: true,
+        pauseOnMouseEnter: false,
       }}
       spaceBetween={16}
       slidesPerView={1.25}
@@ -51,7 +51,10 @@ export default function PortfolioSectionSlider({
     >
       {items.map((item) => (
         <SwiperSlide key={item.id} className="w-dyn-item">
-          <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
+          <PortfolioCard
+            item={item}
+            href={`/portfolio/${resolveCanonicalPortfolioSlug(item.id)}`}
+          />
         </SwiperSlide>
       ))}
     </Swiper>
