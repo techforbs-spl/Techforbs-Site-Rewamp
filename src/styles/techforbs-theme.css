@@ -3477,220 +3477,161 @@ body {
   }
 }
 
-/* TABLET: max-width: 991px */
+/* TABLET & MOBILE: max-width: 991px — MindMarket-style Rising Sticky Card Stack */
 @media screen and (max-width: 991px) {
+  .section--build-for,
+  .section--build-for.is_home {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    --build-for-sticky-top: 5.15rem;
+    --build-for-stack-step: 1.35rem;
+    padding-top: 2.25rem !important;
+    padding-bottom: 2.25rem !important;
+  }
+
+  .section--build-for .section-label {
+    word-spacing: 0.24em !important;
+    letter-spacing: 0.1em !important;
+  }
+
   .build-for__inner {
-    grid-row-gap: 3rem !important;
+    grid-row-gap: 1.75rem !important;
     flex-direction: column !important;
   }
+
   .build-for__inner-left {
-    grid-column-gap: 2.5rem !important;
-    grid-row-gap: 2.5rem !important;
+    grid-column-gap: 0.9rem !important;
+    grid-row-gap: 0.9rem !important;
     padding-right: 0 !important;
     position: static !important;
     height: auto !important;
   }
+
   .build-for__inner-right {
+    display: flex !important;
+    flex-direction: column !important;
     width: 100% !important;
     max-width: 100% !important;
-    grid-row-gap: 1.5rem !important;
+    grid-row-gap: 1.25rem !important;
+    position: relative !important;
+    padding-bottom: calc(var(--build-for-stack-step, 1.35rem) * 3 + 0.5rem) !important;
   }
+
+  .build-for__card-slot {
+    position: sticky !important;
+    top: var(--build-for-sticky-top, 5.15rem) !important;
+    transform: translateY(calc(var(--card-index, 0) * var(--build-for-stack-step, 1.35rem))) !important;
+    will-change: transform;
+  }
+
   .build-for__card {
     position: relative !important;
     top: 0 !important;
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
     margin-bottom: 0 !important;
-    padding: 2.5rem !important;
+    padding: 1.5rem 1.45rem 1.65rem !important;
+    gap: 0.9rem !important;
+    grid-row-gap: 0.9rem !important;
+    border-radius: 1.65rem !important;
+    background: #111625 !important;
+    background-color: #111625 !important;
+    border: 1px solid rgba(0, 229, 255, 0.22) !important;
+    box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.72), 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+    overflow: hidden !important;
+    transform-origin: top center !important;
+    will-change: transform, filter;
+  }
+
+  .build-for__seciton-overlay-wrap {
+    display: none !important;
   }
 }
 
-.bf-mobile-orbit {
-  display: none;
-}
-
-/* MOBILE LANDSCAPE / TABLET PORTRAIT: max-width: 767px */
+/* MOBILE LANDSCAPE / PORTRAIT: max-width: 767px */
 @media screen and (max-width: 767px) {
   .section--build-for,
   .section--build-for.is_home {
-    overflow: hidden !important;
-    padding-bottom: 2.25rem !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    --build-for-sticky-top: 5.05rem;
+    --build-for-stack-step: 1.15rem;
+    padding-top: 2rem !important;
+    padding-bottom: 1.85rem !important;
   }
+
+  .section--build-for .heading_combined {
+    gap: 0.55rem !important;
+  }
+
+  .build-for__inner {
+    grid-row-gap: 1.35rem !important;
+  }
+
   .build-for__inner-left {
-    grid-row-gap: 0.85rem !important;
+    grid-row-gap: 0.75rem !important;
     flex-direction: column !important;
   }
+
   .build-for__inner-right {
-    display: none !important;
+    grid-row-gap: 1.1rem !important;
+    padding-bottom: calc(var(--build-for-stack-step, 1.15rem) * 3 + 0.5rem) !important;
   }
-  .bf-mobile-orbit {
-    display: block !important;
-    width: 100% !important;
-    position: relative !important;
-    margin-top: 0.75rem !important;
-    overflow: visible !important;
-    touch-action: pan-y !important;
+
+  .build-for__card {
+    padding: 1.2rem 1.15rem 1.3rem !important;
+    gap: 0.75rem !important;
+    grid-row-gap: 0.75rem !important;
+    border-radius: 1.45rem !important;
   }
-  .bf-mobile-orbit__stage {
-    position: relative !important;
-    width: 100% !important;
-    height: 540px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: visible !important;
-  }
-  .bf-mobile-orbit__slot {
-    position: absolute !important;
-    top: 0 !important;
-    left: 50% !important;
-    width: min(84vw, 345px) !important;
-    transform-origin: center bottom !important;
-    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, filter 0.65s ease !important;
-    will-change: transform, opacity !important;
-  }
-  .bf-mobile-orbit__slot.is-center {
-    z-index: 10 !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    filter: none !important;
-    transform: translate3d(-50%, 0, 0) scale(1) rotate(0deg) !important;
-  }
-  .bf-mobile-orbit__slot.is-left {
-    z-index: 2 !important;
-    opacity: 0.48 !important;
-    pointer-events: auto !important;
-    cursor: pointer !important;
-    filter: blur(0.6px) brightness(0.7) !important;
-    transform: translate3d(-134%, 26px, 0) scale(0.82) rotate(-8deg) !important;
-  }
-  .bf-mobile-orbit__slot.is-right {
-    z-index: 2 !important;
-    opacity: 0.48 !important;
-    pointer-events: auto !important;
-    cursor: pointer !important;
-    filter: blur(0.6px) brightness(0.7) !important;
-    transform: translate3d(34%, 26px, 0) scale(0.82) rotate(8deg) !important;
-  }
-  .bf-mobile-orbit__slot.is-queue-right {
-    z-index: 1 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-    transform: translate3d(70%, 42px, 0) scale(0.75) rotate(13deg) !important;
-  }
-  .bf-mobile-orbit__slot.is-hidden {
-    z-index: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-    transform: translate3d(-170%, 42px, 0) scale(0.75) rotate(-13deg) !important;
-  }
-  .build-for__card.bf-mobile-orbit__card {
-    position: relative !important;
-    top: 0 !important;
-    transform: none !important;
-    isolation: isolate !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 1.1rem !important;
-    min-height: auto !important;
-    gap: 0.8rem !important;
-    grid-row-gap: 0.8rem !important;
-    background: #0c1222 !important;
-    background-color: #0c1222 !important;
-    border: 1px solid rgba(0, 229, 255, 0.28) !important;
-    border-radius: 1.05rem !important;
-    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.92) !important;
-    opacity: 1 !important;
-  }
-  .bf-mobile-orbit__card .build-for__card-head {
+
+  .build-for__card-head {
     flex-direction: row !important;
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 0.5rem !important;
   }
-  .bf-mobile-orbit__card .build-for__card-head-right {
-    width: auto !important;
-    text-align: left !important;
-  }
-  .bf-mobile-orbit__card .build-for__card-image {
-    height: 145px !important;
+
+  .build-for__card-image {
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
     width: 100% !important;
     object-fit: cover !important;
-    border-radius: 0.65rem !important;
+    border-radius: 0.85rem !important;
   }
-  .bf-mobile-orbit__card .build-for__card-content {
-    gap: 0.65rem !important;
+
+  .build-for__card-content {
     grid-row-gap: 0.65rem !important;
     padding-top: 0 !important;
   }
-  .bf-mobile-orbit__card .build-for__card-text p {
+
+  .build-for__card-text p {
     font-size: 0.86rem !important;
     line-height: 1.48 !important;
     margin-bottom: 0 !important;
   }
-  .bf-mobile-orbit__card .build-for__card-highlight {
-    font-size: 0.84rem !important;
-    line-height: 1.45 !important;
-    padding: 0.72rem 0.85rem !important;
-    border-radius: 0.55rem !important;
-  }
-  .bf-mobile-orbit__dots {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 0.45rem !important;
-    margin-top: 0.75rem !important;
-  }
-  .bf-mobile-orbit__dot {
-    width: 0.45rem !important;
-    height: 0.45rem !important;
-    border-radius: 999px !important;
-    border: none !important;
-    padding: 0 !important;
-    background: rgba(255, 255, 255, 0.25) !important;
-    cursor: pointer !important;
-    transition: width 0.3s ease, background-color 0.3s ease !important;
-  }
-  .bf-mobile-orbit__dot.is-active {
-    width: 1.5rem !important;
-    background: #00e5ff !important;
-  }
-  .build-for__card {
-    grid-column-gap: 1.25rem !important;
-    grid-row-gap: 1.25rem !important;
-    padding: 1.5rem !important;
-  }
-  .build-for__card-head {
-    grid-row-gap: 1.25rem !important;
-  }
-  .build-for__card-content {
-    grid-column-gap: 1.25rem !important;
-    grid-row-gap: 1.25rem !important;
-    padding-top: 0 !important;
-  }
-  .build-for__seciton-overlay-wrap {
-    display: none !important;
+
+  .build-for__card-highlight {
+    font-size: 0.82rem !important;
+    line-height: 1.44 !important;
+    padding: 0.65rem 0.8rem !important;
+    border-radius: 0.7rem !important;
   }
 }
 
 /* MOBILE PORTRAIT: max-width: 479px */
 @media screen and (max-width: 479px) {
-  .section--build-for {
-    padding-bottom: 2.25rem !important;
-  }
+  .section--build-for,
   .section--build-for.is_home {
-    padding-bottom: 1.75rem !important;
+    --build-for-sticky-top: 4.85rem;
+    --build-for-stack-step: 1.05rem;
+    padding-bottom: 1.5rem !important;
   }
+
   .build-for__card {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
-  }
-  .bf-mobile-orbit__stage {
-    height: 525px !important;
-  }
-  .bf-mobile-orbit__card .build-for__card-image {
-    height: 132px !important;
+    padding: 1.05rem 1rem 1.2rem !important;
+    border-radius: 1.35rem !important;
   }
 }
 
@@ -13614,7 +13555,7 @@ html.tf-opening-lock body {
   position: relative;
   z-index: 1;
   width: 100%;
-  height: 396px;
+  height: 374px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -13679,7 +13620,7 @@ html.tf-opening-lock body {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 378px;
+  height: 356px;
 }
 
 .tf-crowd__walker-track {
@@ -13869,8 +13810,8 @@ html.tf-opening-lock body {
   left: 50%;
   transform: translateX(-50%);
   transform-origin: bottom center;
-  width: 214px;
-  height: 374px;
+  width: 192px;
+  height: 336px;
   z-index: 5;
   pointer-events: none;
 }
@@ -13885,11 +13826,11 @@ html.tf-opening-lock body {
 
 .tf-crowd__center-head-3d {
   position: absolute;
-  top: 26px;
+  top: 24px;
   left: 50%;
   transform: translateX(-50%);
-  width: 98px;
-  height: 98px;
+  width: 88px;
+  height: 88px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13915,9 +13856,9 @@ html.tf-opening-lock body {
   position: absolute;
   bottom: 5px;
   left: 50%;
-  width: 90px;
-  height: 10px;
-  margin-left: -45px;
+  width: 82px;
+  height: 9px;
+  margin-left: -41px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.16);
 }
@@ -13935,11 +13876,11 @@ html.tf-opening-lock body {
 
 @media screen and (max-width: 900px) {
   .tf-crowd {
-    height: 356px;
+    height: 338px;
   }
 
   .tf-crowd__stage {
-    height: 338px;
+    height: 320px;
   }
 
   .tf-crowd__walker-track {
@@ -13964,7 +13905,7 @@ html.tf-opening-lock body {
 
 @media screen and (max-width: 480px) {
   .tf-crowd {
-    height: 322px;
+    height: 306px;
   }
 
   .tf-crowd__ground-line {
@@ -13972,7 +13913,7 @@ html.tf-opening-lock body {
   }
 
   .tf-crowd__stage {
-    height: 306px;
+    height: 290px;
   }
 
   .tf-crowd__walker-track {
@@ -14594,8 +14535,9 @@ html[data-hero-intro="active"] .header {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(2.5rem, 4.2vh, 3.5rem) 0 clamp(2rem, 3.2vh, 2.75rem) 0;
+  justify-content: flex-start;
+  padding: clamp(3rem, 5.5vh, 4.75rem) 0 clamp(2.5rem, 4.5vh, 4rem) 0;
+  gap: clamp(2.5rem, 7.5vh, 6.25rem);
   background:
     radial-gradient(ellipse 62% 54% at 62% 56%, rgba(0, 119, 255, 0.08) 0%, rgba(0, 229, 255, 0.025) 45%, transparent 74%),
     #101010;
@@ -14609,7 +14551,7 @@ html[data-hero-intro="active"] .header {
 
 .portfolio-arc-header .container {
   max-width: 100% !important;
-  padding-left: clamp(2.75rem, 7vw, 7.5rem) !important;
+  padding-left: clamp(2.75rem, 6.5vw, 7rem) !important;
   padding-right: clamp(1.5rem, 4vw, 3rem) !important;
 }
 
@@ -14634,7 +14576,7 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-header .heading_combined.is-portfolio-left .portfolio__heading-title.is-homepage {
   flex: none !important;
   width: 100% !important;
-  max-width: min(560px, 41vw) !important;
+  max-width: min(580px, 41vw) !important;
   margin: 0 !important;
   text-align: left !important;
 }
@@ -14642,8 +14584,8 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-header .heading_combined.is-portfolio-left .title_regular {
   text-align: left !important;
   margin: 0 !important;
-  font-size: clamp(1.85rem, 2.85vw, 3.05rem) !important;
-  line-height: 1.15 !important;
+  font-size: clamp(1.95rem, 3.05vw, 3.35rem) !important;
+  line-height: 1.14 !important;
 }
 
 .portfolio-dual-arc-section .portfolio-circle-wrap .title-circle {
@@ -14651,19 +14593,20 @@ html[data-hero-intro="active"] .header {
 }
 
 .portfolio-arc-stage {
-  position: relative;
+  position: static;
   width: 100%;
-  flex: 1;
-  min-height: clamp(470px, 60vh, 620px);
+  flex: 0 0 auto;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  padding-left: clamp(2.75rem, 7vw, 7.5rem);
-  margin-top: 0.5rem;
-  --portfolio-card-h: clamp(212px, 18.2vw, 276px);
+  padding-left: clamp(2.75rem, 6.5vw, 7rem);
+  padding-bottom: 0;
+  margin-top: 0;
+  --portfolio-card-h: clamp(220px, min(19.5vw, 30vh), 336px);
 }
 
-/* Center Mobile & Right Desktop Parallel Right-Curve Half-Circle Containers */
+/* Full-Height Center Mobile & Right Desktop Parallel Right-Curve Half-Circle Containers */
 .portfolio-wheel {
   position: absolute;
   top: 0;
@@ -14672,13 +14615,13 @@ html[data-hero-intro="active"] .header {
 }
 
 .portfolio-wheel--center {
-  left: 44%;
+  left: 43%;
   width: 22%;
 }
 
 .portfolio-wheel--right {
   right: 0;
-  width: 36%;
+  width: 37%;
 }
 
 /* Clean Borderless Device Cards (Hero Screenshot Surfaces) */
@@ -14748,12 +14691,12 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-center.portfolio-arc-content-left {
   position: relative;
   z-index: 35;
-  width: clamp(320px, 34vw, 480px);
+  width: clamp(340px, 37vw, 560px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  padding: 1.5rem 1.25rem 1.5rem 0;
+  padding: 0 1.25rem 0 0;
 }
 
 .portfolio-center-card {
@@ -14776,45 +14719,45 @@ html[data-hero-intro="active"] .header {
 
 .portfolio-center-title {
   font-family: var(--font-sora), Sora, Inter, sans-serif;
-  font-size: clamp(1.5rem, 2.35vw, 2.25rem);
+  font-size: clamp(1.65rem, 2.55vw, 2.65rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.025em;
   color: #ffffff;
-  margin: 0 0 1.05rem 0;
+  margin: 0 0 1.25rem 0;
 }
 
 .portfolio-arc-content-left .portfolio-center-tags {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .portfolio-center-tag {
-  font-size: 0.68rem;
+  font-size: clamp(0.7rem, 0.8vw, 0.82rem);
   font-weight: 500;
-  padding: 0.3rem 0.68rem;
+  padding: 0.36rem 0.78rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .portfolio-center-actions {
-  margin-top: 1.35rem;
+  margin-top: 1.65rem;
 }
 
 .portfolio-center-case-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1.2rem;
+  gap: 0.5rem;
+  padding: 0.72rem 1.45rem;
   border-radius: 999px;
   border: 1px solid rgba(0, 229, 255, 0.42);
   background: rgba(0, 190, 255, 0.14);
   color: #ffffff !important;
-  font-size: 0.8rem;
+  font-size: clamp(0.82rem, 0.9vw, 0.92rem);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-decoration: none !important;

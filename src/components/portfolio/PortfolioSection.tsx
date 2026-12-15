@@ -114,29 +114,30 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
   const layoutWheels = useCallback(
     (continuousIdx: number) => {
       const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+      const vh = typeof window !== "undefined" ? window.innerHeight : 900;
       if (vw < 992 || count === 0) return;
 
-      const angleStep = 0.56;
-      const mobileRadiusX = vw >= 1400 ? 175 : 135;
-      const desktopRadiusX = vw >= 1400 ? 275 : 210;
-      const radiusY = vw >= 1400 ? 310 : 265;
+      const angleStep = vh >= 960 ? 0.52 : 0.56;
+      const mobileRadiusX = vw >= 1600 ? 195 : vw >= 1400 ? 175 : 135;
+      const desktopRadiusX = vw >= 1600 ? 305 : vw >= 1400 ? 275 : 210;
+      const radiusY = Math.round(clamp(vh * 0.37, 260, 420));
 
       for (let i = 0; i < count; i++) {
         const delta = wrappedDelta(i, continuousIdx, count);
         const theta = delta * angleStep;
         const absTheta = Math.abs(theta);
 
-        const inArc = absTheta <= Math.PI * 0.56;
+        const inArc = absTheta <= Math.PI * 0.6;
         const cosT = Math.cos(clamp(theta, -Math.PI * 0.5, Math.PI * 0.5));
         const sinT = Math.sin(clamp(theta, -Math.PI * 0.5, Math.PI * 0.5));
 
         const absDelta = Math.abs(delta);
-        const scale = clamp(1.04 - absDelta * 0.16, 0.58, 1.04);
+        const scale = clamp(1.04 - absDelta * 0.145, 0.56, 1.04);
         const opacity =
           absDelta <= 0.45
             ? 1
             : inArc
-              ? clamp(1 - Math.pow((absDelta - 0.45) / 1.9, 1.35), 0, 1)
+              ? clamp(1 - Math.pow((absDelta - 0.45) / 2.25, 1.3), 0, 1)
               : 0;
         const zIndex = Math.max(1, 30 - Math.round(absDelta * 8));
 
