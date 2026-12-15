@@ -208,7 +208,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     };
   }, [wordCount, rotateInterval]);
 
-  // Mount Three.js 3D Shopify model cleanly right as intro dissolves so initial hydration stays lean
+  // Mount Three.js 3D Shopify model cleanly right as intro dissolves so intro animation never hitches
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -241,7 +241,12 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       setEnable3D(true);
     };
 
-    const delayMs = immediate ? 0 : isMobile ? 520 : 380;
+    if (!immediate && !isMobile) {
+      // Preload chunk quietly on desktop while keeping blueprint SVG strokes smooth at 60fps
+      void import("./Hero3DCanvas");
+    }
+
+    const delayMs = immediate ? 0 : isMobile ? 1900 : 880;
     const t = window.setTimeout(trigger3D, delayMs);
 
     if (isMobile && !immediate) {
@@ -336,12 +341,8 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         const staticPieces = manifesto.querySelectorAll<HTMLElement>(".hero-br-fade");
         const srcChars = manifesto.querySelectorAll<HTMLElement>("[data-hero-src-char]");
         const destChars = buildForLeft.querySelectorAll<HTMLElement>("[data-bf-char]");
-        const bfRect = buildForLeft.getBoundingClientRect();
-        const section2InMainView = bfRect.top <= window.innerHeight * 0.72;
-        const pastScatterWindow =
-          section2InMainView || window.scrollY > Math.max(460, root.offsetHeight * 0.72);
 
-        if (isMobileLayout || prefersReducedMotion || p <= 0.02 || p >= 0.92 || pastScatterWindow) {
+        if (isMobileLayout || prefersReducedMotion || p <= 0.02 || p >= 0.95) {
           textLayer.style.opacity = "0";
           manifesto.style.opacity =
             p <= 0.04 || isMobileLayout || prefersReducedMotion ? "1" : "0";
@@ -351,8 +352,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
           srcChars.forEach((el) => {
             el.style.opacity = "1";
           });
-          const sec2Visible =
-            isMobileLayout || prefersReducedMotion || p >= 0.9 || pastScatterWindow;
+          const sec2Visible = isMobileLayout || prefersReducedMotion || p >= 0.91;
           buildForLeft.style.opacity = sec2Visible ? "1" : "0";
           destChars.forEach((el) => {
             el.style.opacity = sec2Visible ? "1" : "0";
@@ -395,7 +395,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
           el.style.opacity = "0";
         });
 
-        const sec2BaseOpacity = clamp01((p - 0.25) / 0.35);
+        const sec2BaseOpacity = clamp01((p - 0.35) / 0.38);
         buildForLeft.style.opacity = sec2BaseOpacity.toFixed(3);
         textLayer.style.opacity = "1";
 
@@ -453,6 +453,9 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       };
 
       refreshScatterStyleCache();
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        void document.fonts.ready.then(() => refreshScatterStyleCache());
+      }
 
       const st = ScrollTrigger.create({
         trigger: root,
@@ -467,23 +470,19 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         },
       });
 
-      // Ensure Section 2 never remains hidden if user jumps past Hero via anchor or scrollIntoView
-      const handlePassiveScroll = () => updateTextScatter(st.progress);
+      // Fallback ONLY when scrolled completely past Hero so direct anchor jumps never hide Section 2
+      const handlePassiveScroll = () => {
+        if (window.scrollY >= root.offsetHeight * 0.96) {
+          ScrollTrigger.update();
+          if (st.progress < 0.95) {
+            updateTextScatter(1);
+          }
+        }
+      };
       window.addEventListener("scroll", handlePassiveScroll, { passive: true });
-      let sec2Io: IntersectionObserver | null = null;
-      if (buildForLeft && typeof IntersectionObserver !== "undefined") {
-        sec2Io = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
-              updateTextScatter(Math.max(st.progress, 0.96));
-            }
-          },
-          { threshold: 0.05 }
-        );
-        sec2Io.observe(buildForLeft);
-      }
 
       if (prefersReducedMotion || loadedScrolled) {
+        document.documentElement.removeAttribute("data-hero-intro");
         if (introBackdrop) gsap.set(introBackdrop, { display: "none", opacity: 0 });
         if (introRig) gsap.set(introRig, { display: "none", opacity: 0 });
         if (flightLogo) gsap.set(flightLogo, { display: "none", opacity: 0 });
@@ -491,14 +490,13 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         if (header) gsap.set(header, { clearProps: "all", opacity: 1 });
         if (heroStage) gsap.set(heroStage, { scale: 1, x: 0, y: 0, opacity: 1 });
         if (heroGradient) gsap.set(heroGradient, { opacity: 1 });
-        gsap.set(".hero-word-text", { clearProps: "transform", opacity: 1 });
+        gsap.set(".hero-word-text", { yPercent: 0, opacity: 1, clearProps: "transform" });
         [leftBlock, manifesto, canvasSlot].forEach((node) => {
           if (node) gsap.set(node, { clearProps: "transform", opacity: 1 });
         });
         updateTextScatter(st.progress);
         return () => {
           window.removeEventListener("scroll", handlePassiveScroll);
-          sec2Io?.disconnect();
           st.kill();
           if (headerLogoLink) headerLogoLink.setAttribute("data-hero-docked", "true");
           if (buildForLeft) {
@@ -521,16 +519,16 @@ export default function HeroSection(props: HeroSectionProps = {}) {
               left: 24,
               top: 20,
               width: vw <= 991 ? 180 : 220,
-              height: vw <= 991 ? 26 : 36,
+              height: vw <= 991 ? 26 : 38,
             } as DOMRect);
 
       const baseRigSize = vw <= 991 ? 76 : 108;
-      const startScale = vw <= 991 ? 1.4 : 1.65;
+      const startScale = vw <= 991 ? 1.45 : 1.65;
       const renderedEmblemSize = baseRigSize * startScale;
       const initX = vw * 0.5 - baseRigSize * 0.5;
-      const initY = vh * 0.46 - baseRigSize * 0.5;
+      const initY = vh * 0.48 - baseRigSize * 0.5;
       const srcCenterX = vw * 0.5;
-      const srcCenterY = vh * 0.46;
+      const srcCenterY = vh * 0.48;
 
       const tLen = strokeT?.getTotalLength ? strokeT.getTotalLength() : 320;
       const fLen = strokeF?.getTotalLength ? strokeF.getTotalLength() : 140;
@@ -557,12 +555,12 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       if (glossyImg) gsap.set(glossyImg, { opacity: 0, scale: 0.97 });
       if (flightLogo) gsap.set(flightLogo, { opacity: 0, display: "block" });
 
-      // Keep classic hero H1 cleanly visible without overflow-clip trapping (just fast soft lift)
-      if (header) gsap.set(header, { opacity: 0.35 });
-      if (heroStage) gsap.set(heroStage, { opacity: 0.9 });
-      if (heroGradient) gsap.set(heroGradient, { opacity: 0.9 });
-      gsap.set(".hero-word-text", { y: 10, opacity: 0.25 });
-      if (manifesto) gsap.set(manifesto, { y: 10, opacity: 0.15 });
+      // Setup classic hero elements behind blueprint curtain for smooth Stage 3 reveal
+      if (header) gsap.set(header, { y: -14, opacity: 0 });
+      if (heroStage) gsap.set(heroStage, { scale: 0.96, y: 12, opacity: 0 });
+      if (heroGradient) gsap.set(heroGradient, { opacity: 0 });
+      gsap.set(".hero-word-text", { yPercent: 108, opacity: 0 });
+      if (manifesto) gsap.set(manifesto, { y: 16, opacity: 0 });
       if (canvasSlot) gsap.set(canvasSlot, { opacity: 0, scale: 0.96 });
 
       const updateHeaderFlight = (rawT: number) => {
@@ -572,15 +570,16 @@ export default function HeroSection(props: HeroSectionProps = {}) {
 
         const freshLogoImg = findActiveHeaderLogoImg(headerLogoLink);
         const liveRect = freshLogoImg?.getBoundingClientRect();
-        const destRect = liveRect && liveRect.height > 0 && p > 0.28 ? liveRect : targetRect;
+        const destRect = liveRect && liveRect.height > 0 && p > 0.35 ? liveRect : targetRect;
 
         const emblemLocalX = destRect.height * 0.58;
         const emblemLocalY = destRect.height * 0.5;
         const destCenterX = destRect.left + emblemLocalX;
         const destCenterY = destRect.top + emblemLocalY;
 
-        const arcOffsetX = Math.sin(p * Math.PI) * -22;
-        const arcOffsetY = Math.sin(p * Math.PI) * -14;
+        // Arc gently up-left from center blueprint creation straight into navbar logo slot
+        const arcOffsetX = Math.sin(p * Math.PI) * -28;
+        const arcOffsetY = Math.sin(p * Math.PI) * -18;
         const curCenterX = srcCenterX + (destCenterX - srcCenterX) * ease + arcOffsetX;
         const curCenterY = srcCenterY + (destCenterY - srcCenterY) * ease + arcOffsetY;
 
@@ -594,19 +593,21 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         flightLogo.style.height = `${destRect.height.toFixed(1)}px`;
         flightLogo.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
 
-        const emblemAlpha = 1 - clamp01((p - 0.38) / 0.28);
-        const wordmarkAlpha = clamp01((p - 0.22) / 0.28);
-        const clipRight = (1 - clamp01((p - 0.26) / 0.36)) * 82;
+        // Cross-dissolve 3D glossy emblem -> crisp white TechForbs header logo & wordmark
+        const emblemAlpha = 1 - clamp01((p - 0.52) / 0.34);
+        const wordmarkAlpha = clamp01((p - 0.34) / 0.36);
+        const clipRight = (1 - clamp01((p - 0.44) / 0.46)) * 82;
 
         flightEmblem.style.opacity = emblemAlpha.toFixed(3);
         flightWordmark.style.opacity = wordmarkAlpha.toFixed(3);
         flightWordmark.style.clipPath = `inset(0 ${clipRight.toFixed(1)}% 0 0)`;
 
-        const docked = p >= 0.85;
+        // Dock live navbar logo cleanly on arrival with zero blink
+        const docked = p >= 0.92;
         if (headerLogoLink) {
           headerLogoLink.setAttribute("data-hero-docked", docked ? "true" : "false");
         }
-        const exitAlpha = 1 - clamp01((p - 0.85) / 0.15);
+        const exitAlpha = 1 - clamp01((p - 0.92) / 0.08);
         flightLogo.style.opacity = exitAlpha.toFixed(3);
       };
 
@@ -615,55 +616,52 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       // Hand off Home hero choreography cleanly to GSAP without CSS keyframe collision
       document.documentElement.classList.remove("tf-opening-active");
 
-      // Crisp ~0.92s blueprint intro + header flight so paint & interactivity feel instant
-      if (guides) tl.to(guides, { opacity: 1, scale: 1, duration: 0.18, ease: "power2.out" }, 0);
-      if (strokeT) tl.to(strokeT, { strokeDashoffset: 0, duration: 0.26, ease: "power2.inOut" }, 0.02);
-      if (strokeF) tl.to(strokeF, { strokeDashoffset: 0, duration: 0.18, ease: "power2.inOut" }, 0.09);
+      // Stage 1: Blueprint vector stroke creation at viewport center (normal natural speed)
+      if (guides) tl.to(guides, { opacity: 1, scale: 1, duration: 0.32, ease: "power2.out" }, 0.02);
+      if (strokeT) tl.to(strokeT, { strokeDashoffset: 0, duration: 0.52, ease: "power2.inOut" }, 0.08);
+      if (strokeF) tl.to(strokeF, { strokeDashoffset: 0, duration: 0.38, ease: "power2.inOut" }, 0.22);
 
-      if (fillGroup) tl.to(fillGroup, { opacity: 1, duration: 0.18, ease: "power2.out" }, 0.2);
-      if (guides) tl.to(guides, { opacity: 0, duration: 0.15, ease: "power2.out" }, 0.26);
-      if (glossyImg) tl.to(glossyImg, { opacity: 1, scale: 1, duration: 0.18, ease: "power2.out" }, 0.25);
-      if (strokeT) tl.to(strokeT, { opacity: 0, duration: 0.14 }, 0.3);
-      if (strokeF) tl.to(strokeF, { opacity: 0, duration: 0.14 }, 0.3);
-      if (fillGroup) tl.to(fillGroup, { opacity: 0, duration: 0.14 }, 0.31);
+      // Stage 2: Crystal solid fill & 3D TechForbs emblem polish
+      if (fillGroup) tl.to(fillGroup, { opacity: 1, duration: 0.34, ease: "power2.out" }, 0.46);
+      if (guides) tl.to(guides, { opacity: 0, duration: 0.28, ease: "power2.out" }, 0.6);
+      if (glossyImg) tl.to(glossyImg, { opacity: 1, scale: 1, duration: 0.34, ease: "power2.out" }, 0.58);
+      if (strokeT) tl.to(strokeT, { opacity: 0, duration: 0.24 }, 0.68);
+      if (strokeF) tl.to(strokeF, { opacity: 0, duration: 0.24 }, 0.68);
+      if (fillGroup) tl.to(fillGroup, { opacity: 0, duration: 0.24 }, 0.72);
 
+      // Stage 3: Backdrop dissolves revealing Classic Hero + Navbar, while created logo flies smoothly into Header
       if (introBackdrop) {
         tl.to(
           introBackdrop,
           {
             opacity: 0,
-            duration: 0.32,
+            duration: 0.56,
             ease: "power2.inOut",
+            onStart: () => {
+              document.documentElement.removeAttribute("data-hero-intro");
+            },
             onComplete: () => {
               if (introBackdrop) introBackdrop.style.display = "none";
             },
           },
-          0.26
+          0.9
         );
       }
 
-      if (heroGradient) tl.to(heroGradient, { opacity: 1, duration: 0.32 }, 0.24);
-      if (heroStage) tl.to(heroStage, { opacity: 1, duration: 0.32 }, 0.24);
-      if (header) tl.to(header, { opacity: 1, duration: 0.3, clearProps: "transform" }, 0.26);
-      tl.to(
-        ".hero-text-line-1 .hero-word-text",
-        { y: 0, opacity: 1, duration: 0.36, ease: "power4.out", clearProps: "transform" },
-        0.22
-      );
-      tl.to(
-        ".hero-text-line-2 .hero-word-text",
-        { y: 0, opacity: 1, duration: 0.36, ease: "power4.out", clearProps: "transform" },
-        0.28
-      );
-      if (canvasSlot) tl.to(canvasSlot, { opacity: 1, scale: 1, duration: 0.4, clearProps: "transform" }, 0.36);
-      if (manifesto) tl.to(manifesto, { y: 0, opacity: 1, duration: 0.36, clearProps: "transform" }, 0.34);
+      if (heroGradient) tl.to(heroGradient, { opacity: 1, duration: 0.65 }, 0.92);
+      if (heroStage) tl.to(heroStage, { scale: 1, y: 0, opacity: 1, duration: 0.72 }, 0.92);
+      if (header) tl.to(header, { y: 0, opacity: 1, duration: 0.55, clearProps: "transform" }, 0.95);
+      tl.to(".hero-text-line-1 .hero-word-text", { yPercent: 0, opacity: 1, duration: 0.72, ease: "power4.out" }, 1.04);
+      tl.to(".hero-text-line-2 .hero-word-text", { yPercent: 0, opacity: 1, duration: 0.72, ease: "power4.out" }, 1.14);
+      if (canvasSlot) tl.to(canvasSlot, { opacity: 1, scale: 1, duration: 0.76 }, 1.06);
+      if (manifesto) tl.to(manifesto, { y: 0, opacity: 1, duration: 0.65 }, 1.24);
 
       const flightDriver = { progress: 0 };
       tl.to(
         flightDriver,
         {
           progress: 1,
-          duration: 0.54,
+          duration: 0.84,
           ease: "none",
           onStart: () => {
             updateHeaderFlight(0);
@@ -675,29 +673,29 @@ export default function HeroSection(props: HeroSectionProps = {}) {
             if (flightLogo) flightLogo.style.display = "none";
           },
         },
-        0.36
+        0.92
       );
 
       const safetyTimer = setTimeout(() => {
+        document.documentElement.removeAttribute("data-hero-intro");
         tl.progress(1);
         if (introBackdrop) gsap.set(introBackdrop, { display: "none", opacity: 0 });
         if (introRig) gsap.set(introRig, { display: "none", opacity: 0 });
         if (flightLogo) gsap.set(flightLogo, { display: "none", opacity: 0 });
         if (headerLogoLink) headerLogoLink.setAttribute("data-hero-docked", "true");
         if (header) gsap.set(header, { opacity: 1, clearProps: "transform" });
-        if (heroStage) gsap.set(heroStage, { opacity: 1, clearProps: "transform" });
+        if (heroStage) gsap.set(heroStage, { scale: 1, y: 0, opacity: 1 });
         if (heroGradient) gsap.set(heroGradient, { opacity: 1 });
-        gsap.set(".hero-word-text", { opacity: 1, clearProps: "transform" });
+        gsap.set(".hero-word-text", { yPercent: 0, opacity: 1, clearProps: "transform" });
         [leftBlock, manifesto, canvasSlot].forEach((node) => {
-          if (node) gsap.set(node, { opacity: 1, clearProps: "transform" });
+          if (node) gsap.set(node, { y: 0, scale: 1, opacity: 1 });
         });
         updateTextScatter(st.progress);
-      }, 1150);
+      }, 2600);
 
       return () => {
         clearTimeout(safetyTimer);
         window.removeEventListener("scroll", handlePassiveScroll);
-        sec2Io?.disconnect();
         st.kill();
         if (headerLogoLink) headerLogoLink.setAttribute("data-hero-docked", "true");
         if (buildForLeft) {

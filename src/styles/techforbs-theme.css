@@ -14121,11 +14121,17 @@ html.tf-opening-lock body {
 /* ==========================================================================
    HOME REDESIGN: INTRO BLUEPRINT FLIGHT, CLASSIC HERO + LETTER SCATTER
    ========================================================================== */
+/* Hide fixed header pill cleanly behind Stage 1-2 Blueprint Intro curtain before GSAP Stage 3 reveal */
+html[data-hero-intro="active"] .header {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .hero-intro-backdrop {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: radial-gradient(circle at 50% 48%, rgba(16, 20, 29, 0.84) 0%, rgba(10, 11, 14, 0.92) 65%);
+  background: radial-gradient(circle at 50% 48%, #10141d 0%, #0a0b0e 65%);
   pointer-events: none;
 }
 

@@ -183,7 +183,7 @@ export default function Navbar({ className }: NavbarProps = {}) {
       if (logoEl.getAttribute("data-hero-docked") !== "true") {
         logoEl.setAttribute("data-hero-docked", "true");
       }
-    }, 1800);
+    }, 2700);
     return () => window.clearTimeout(safetyTimer);
   }, [isHome]);
 
