@@ -113,7 +113,7 @@ export default function HireDeveloperPage({
           <div className="tf-hire-hero-shell">
             <div className="tf-hire-hero-gradient" aria-hidden="true" />
             <section className="tf-hire-hero">
-              <div className="container-1116">
+              <div className="container-1116 tf-hire-hero-grid">
                 <div className="tf-hire-hero-content">
                   <h1 className="tf-hire-hero-title">
                     {config.hero.titlePrefix} {config.hero.circledWord} {config.hero.titleSuffix}
@@ -125,10 +125,12 @@ export default function HireDeveloperPage({
                     </a>
                   </div>
                 </div>
-              </div>
 
-              {/* Bottom-right tilted original brand emblem */}
-              <HireMonumentEmblem kind={config.hero.icon} />
+                {/* Right-column floating original brand emblem */}
+                <div className="tf-hire-hero-visual">
+                  <HireMonumentEmblem kind={config.hero.icon} />
+                </div>
+              </div>
             </section>
           </div>
 

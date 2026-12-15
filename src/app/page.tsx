@@ -6,6 +6,7 @@ import WhoWeBuildFor from "@/components/who-we-build-for/WhoWeBuildFor";
 import BrandLogos from "@/components/brand-logos/BrandLogos";
 import CustomersSection from "@/components/customers/CustomersSection";
 import SolutionsSection from "@/components/solutions/SolutionsSection";
+import HomeSolutionsPortfolioStage from "@/components/solutions/HomeSolutionsPortfolioStage";
 import PortfolioSection from "@/components/portfolio/PortfolioSection";
 import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
 import TeamSection from "@/components/team/TeamSection";
@@ -60,8 +61,10 @@ export default function HomePage() {
 
           {/* 5 & 6. What We Do + Dual Half-Circle Portfolio Stage */}
           <Suspense>
-            <SolutionsSection />
-            <PortfolioSection />
+            <HomeSolutionsPortfolioStage>
+              <SolutionsSection />
+              <PortfolioSection />
+            </HomeSolutionsPortfolioStage>
           </Suspense>
 
           {/* 7. Testimonials */}

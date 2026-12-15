@@ -79,20 +79,20 @@ export default function CtaBanner({
         <div className="cta-bn__ceo">
           <div className="cta-bn__img">
             <img
-              src="/images/team/karan-pawar.jpg"
+              src="/images/team/karan-pawar-framed.jpg"
               loading="lazy"
               decoding="async"
               width={120}
               height={120}
-              alt="Karan Pawar photo, Team Lead at TechForbs"
-              title="Karan Pawar, Team Lead at TechForbs"
+              alt="Karan Pawar photo, Team Lead & Senior Developer at TechForbs"
+              title="Karan Pawar, Team Lead & Senior Developer at TechForbs"
               className="img_cover"
-              style={{ objectPosition: "center 18%" }}
+              style={{ objectPosition: "center 26%" }}
             />
           </div>
           <div className="cta-bn__content">
             <h4 className="cta-bn__name">Karan Pawar</h4>
-            <p className="cta-bn__position">Team Lead</p>
+            <p className="cta-bn__position">Team Lead &amp; Senior Developer</p>
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { cx, type SectionBaseProps } from "@/components/types";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import { handleImageFallback } from "@/lib/imageFallback";
+import { useHomeSolutionsPortfolioStage } from "../solutions/HomeSolutionsPortfolioStage";
 import PortfolioCard from "./PortfolioCard";
 
 const PortfolioSectionSlider = dynamic(() => import("./PortfolioSectionSlider"), {
@@ -79,6 +80,7 @@ function wrappedDelta(index: number, continuousIdx: number, count: number) {
  */
 export default function PortfolioSection(props: PortfolioSectionProps = {}) {
   const { cms, publishedPortfolioItems } = useSiteCms();
+  const stage = useHomeSolutionsPortfolioStage();
   const cmsPf = cms.home.portfolio;
   const hasExplicit = Boolean(props.label || props.items);
 
@@ -220,7 +222,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           }
         }
 
-        if (!prefersReducedMotion && count > 1 && pinTargetRef.current) {
+        if (!prefersReducedMotion && count > 1 && pinTargetRef.current && !stage?.inStage) {
           const mm = gsap.matchMedia();
           mm.add("(min-width: 992px)", () => {
             lastScrollProgressRef.current = 0;
@@ -262,7 +264,22 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       cancelled = true;
       revertFn?.();
     };
-  }, [nearViewport, count]);
+  }, [nearViewport, count, stage?.inStage]);
+
+  // Subscribe to shared desktop Home Solutions+Portfolio Phase-3 scroll scrubbing when inside stage
+  useEffect(() => {
+    if (!stage?.inStage || count <= 1) return;
+    return stage.registerPortfolioScrub((deltaP) => {
+      if (Math.abs(deltaP) > 0.0003) {
+        tweenTargetRef.current = null;
+        lastUserScrollAtRef.current = performance.now();
+        continuousIdxRef.current = normalizeModularIndex(
+          continuousIdxRef.current + deltaP * (count - 1),
+          count
+        );
+      }
+    });
+  }, [stage, count]);
 
   // Continuous Desktop Auto-Marquee loop (never stops on mouse hover; pauses briefly only during active user scroll/tween)
   useEffect(() => {
@@ -372,10 +389,10 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       className={cx("section--portfolio portfolio-dual-arc-section section-gray", className)}
     >
       <div ref={pinTargetRef} className="portfolio-arc-pin">
-        {/* Top Centered Heading */}
+        {/* Top Left-Aligned Eyebrow & Headline */}
         <div className="portfolio-arc-header">
           <div className="container">
-            <div className="heading_combined is-portfolio-centered">
+            <div className="heading_combined is-portfolio-left">
               <div className="heading_label">
                 <div className="body-smaller text-uppercase section-label">{label}</div>
               </div>

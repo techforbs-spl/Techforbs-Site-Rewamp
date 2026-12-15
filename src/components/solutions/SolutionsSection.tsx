@@ -7,6 +7,7 @@ import { type SolutionCategory } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import { useHomeSolutionsPortfolioStage } from "./HomeSolutionsPortfolioStage";
 
 const SolutionsMobileSlider = dynamic(() => import("./SolutionsMobileSlider"), {
   ssr: false,
@@ -39,13 +40,16 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
   const title = props.title ?? cmsSol.title;
   const solutions = (props.solutions ?? cmsSol.categories).filter((c) => c.visible !== false);
 
+  const stage = useHomeSolutionsPortfolioStage();
   const [rawActiveTab, setActiveTab] = useState(0);
-  const activeTab = solutions.length > 0 ? Math.min(rawActiveTab, solutions.length - 1) : 0;
+  const currentTab = stage?.inStage ? stage.activeSolutionTab : rawActiveTab;
+  const activeTab = solutions.length > 0 ? Math.min(currentTab, solutions.length - 1) : 0;
   const sectionRef = useRef<HTMLElement>(null);
   const scrollTriggerRef = useRef<ScrollTriggerType | null>(null);
   const nearViewport = useNearViewport(sectionRef, "650px 0px");
 
   useEffect(() => {
+    if (stage?.inStage) return;
     if (!nearViewport || typeof window === "undefined") return;
     if (window.innerWidth < 992) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -110,9 +114,13 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
       if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
       revertFn?.();
     };
-  }, [nearViewport, solutions.length]);
+  }, [nearViewport, solutions.length, stage?.inStage]);
 
   const handleTabClick = (index: number) => {
+    if (stage?.inStage) {
+      stage.jumpToSolutionTab(index);
+      return;
+    }
     setActiveTab(index);
     if (typeof window !== "undefined" && window.innerWidth >= 992 && scrollTriggerRef.current) {
       const st = scrollTriggerRef.current;
