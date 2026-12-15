@@ -14532,15 +14532,27 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-pin {
   position: relative;
   width: 100%;
-  min-height: 100svh;
+  height: 100svh;
+  min-height: 660px;
+  max-height: 940px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: clamp(3rem, 5.5vh, 4.75rem) 0 clamp(2.5rem, 4.5vh, 4rem) 0;
-  gap: clamp(2.5rem, 7.5vh, 6.25rem);
+  padding: clamp(5.35rem, 8vh, 6.1rem) 0 clamp(2rem, 3.2vh, 2.75rem) 0;
+  gap: clamp(1.75rem, 4vh, 3rem);
+  box-sizing: border-box;
   background:
     radial-gradient(ellipse 62% 54% at 62% 56%, rgba(0, 119, 255, 0.08) 0%, rgba(0, 229, 255, 0.025) 45%, transparent 74%),
     #101010;
+}
+
+@media screen and (min-width: 992px) and (min-height: 941px) {
+  .portfolio-arc-pin {
+    height: 840px;
+    min-height: 0;
+    max-height: 840px;
+  }
 }
 
 .portfolio-arc-header {
@@ -14550,33 +14562,39 @@ html[data-hero-intro="active"] .header {
 }
 
 .portfolio-arc-header .container {
+  width: 100% !important;
   max-width: 100% !important;
-  padding-left: clamp(2.75rem, 6.5vw, 7rem) !important;
-  padding-right: clamp(1.5rem, 4vw, 3rem) !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 3.5rem !important;
+  padding-right: 3.5rem !important;
+  box-sizing: border-box !important;
 }
 
 .portfolio-arc-header .heading_combined.is-portfolio-left {
   display: flex !important;
-  flex-direction: column !important;
+  flex-direction: row !important;
   align-items: flex-start !important;
   justify-content: flex-start !important;
   text-align: left !important;
-  gap: 0.45rem !important;
+  column-gap: 2.5rem !important;
+  gap: 0 2.5rem !important;
   margin-bottom: 0 !important;
 }
 
 .portfolio-arc-header .heading_combined.is-portfolio-left .heading_label {
-  min-width: 0 !important;
-  width: auto !important;
+  width: 8rem !important;
+  min-width: 8rem !important;
+  flex-shrink: 0 !important;
   margin: 0 !important;
-  padding-top: 0 !important;
+  padding-top: 0.55rem !important;
   text-align: left !important;
 }
 
 .portfolio-arc-header .heading_combined.is-portfolio-left .portfolio__heading-title.is-homepage {
-  flex: none !important;
-  width: 100% !important;
-  max-width: min(580px, 41vw) !important;
+  flex: 1 !important;
+  width: auto !important;
+  max-width: min(560px, calc(46vw - 14rem)) !important;
   margin: 0 !important;
   text-align: left !important;
 }
@@ -14584,7 +14602,7 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-header .heading_combined.is-portfolio-left .title_regular {
   text-align: left !important;
   margin: 0 !important;
-  font-size: clamp(1.95rem, 3.05vw, 3.35rem) !important;
+  font-size: clamp(1.9rem, 2.85vw, 3.05rem) !important;
   line-height: 1.14 !important;
 }
 
@@ -14600,10 +14618,10 @@ html[data-hero-intro="active"] .header {
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  padding-left: clamp(2.75rem, 6.5vw, 7rem);
+  padding-left: 14rem;
   padding-bottom: 0;
-  margin-top: 0;
-  --portfolio-card-h: clamp(220px, min(19.5vw, 30vh), 336px);
+  margin-top: clamp(0.4rem, 1.4vh, 0.9rem);
+  --portfolio-card-h: clamp(205px, min(17.8vw, 27.5vh), 280px);
 }
 
 /* Full-Height Center Mobile & Right Desktop Parallel Right-Curve Half-Circle Containers */
@@ -14615,13 +14633,13 @@ html[data-hero-intro="active"] .header {
 }
 
 .portfolio-wheel--center {
-  left: 43%;
+  left: 46%;
   width: 22%;
 }
 
 .portfolio-wheel--right {
   right: 0;
-  width: 37%;
+  width: 35%;
 }
 
 /* Clean Borderless Device Cards (Hero Screenshot Surfaces) */
@@ -14691,7 +14709,7 @@ html[data-hero-intro="active"] .header {
 .portfolio-arc-center.portfolio-arc-content-left {
   position: relative;
   z-index: 35;
-  width: clamp(340px, 37vw, 560px);
+  width: min(520px, calc(46vw - 14rem));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -14825,13 +14843,32 @@ html[data-hero-intro="active"] .header {
     padding-right: 1.25rem !important;
   }
 
+  .portfolio-arc-header .heading_combined.is-portfolio-left {
+    flex-direction: column !important;
+    gap: 0.45rem !important;
+  }
+
+  .portfolio-arc-header .heading_combined.is-portfolio-left .heading_label {
+    width: auto !important;
+    min-width: 0 !important;
+    padding-top: 0 !important;
+  }
+
   .portfolio-arc-header .heading_combined.is-portfolio-left .portfolio__heading-title.is-homepage {
     max-width: 100% !important;
   }
 
   .portfolio-arc-pin {
-    min-height: auto;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     padding: 3.5rem 0 2.25rem 0;
+  }
+
+  .portfolio-arc-stage {
+    padding-left: 0 !important;
+    margin-top: 0 !important;
   }
 
   .portfolio-desktop-theater {
@@ -15006,6 +15043,21 @@ html[data-hero-intro="active"] .header {
 /* ==========================================================================
    PAGESPEED: DEFER OFF-SCREEN RENDERING ON NON-PINNED LOWER BANDS
    ========================================================================== */
+@media screen and (min-width: 992px) {
+  .tf-sp-stage .section--testimonials {
+    padding-top: clamp(3rem, 4.5vh, 4rem) !important;
+    padding-bottom: clamp(3.5rem, 5vh, 4.5rem) !important;
+  }
+
+  .tf-sp-stage .section--testimonials .testimonials-heading .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 3.5rem !important;
+    padding-right: 3.5rem !important;
+    box-sizing: border-box !important;
+  }
+}
+
 @supports (content-visibility: auto) {
   .section--customers,
   .section--testimonials,
@@ -15015,6 +15067,11 @@ html[data-hero-intro="active"] .header {
   .tf-crowd {
     content-visibility: auto;
     contain-intrinsic-size: auto 720px;
+  }
+
+  .tf-sp-stage .section--testimonials {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
   }
 
   .tf-crowd {

@@ -117,10 +117,11 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       const vh = typeof window !== "undefined" ? window.innerHeight : 900;
       if (vw < 992 || count === 0) return;
 
-      const angleStep = vh >= 960 ? 0.52 : 0.56;
-      const mobileRadiusX = vw >= 1600 ? 195 : vw >= 1400 ? 175 : 135;
-      const desktopRadiusX = vw >= 1600 ? 305 : vw >= 1400 ? 275 : 210;
-      const radiusY = Math.round(clamp(vh * 0.37, 260, 420));
+      const pinH = pinTargetRef.current?.clientHeight || Math.min(vh, 840);
+      const angleStep = pinH >= 800 ? 0.53 : 0.56;
+      const mobileRadiusX = vw >= 1600 ? 185 : vw >= 1400 ? 165 : 130;
+      const desktopRadiusX = vw >= 1600 ? 290 : vw >= 1400 ? 260 : 200;
+      const radiusY = Math.round(clamp(pinH * 0.365, 230, 300));
 
       for (let i = 0; i < count; i++) {
         const delta = wrappedDelta(i, continuousIdx, count);

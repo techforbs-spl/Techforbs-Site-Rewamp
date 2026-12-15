@@ -59,17 +59,13 @@ export default function HomePage() {
             <CustomersSection />
           </Suspense>
 
-          {/* 5 & 6. What We Do + Dual Half-Circle Portfolio Stage */}
+          {/* 5, 6 & 7. What We Do + Dual Half-Circle Portfolio + Testimonials Stage */}
           <Suspense>
             <HomeSolutionsPortfolioStage>
               <SolutionsSection />
               <PortfolioSection />
+              <TestimonialsSection />
             </HomeSolutionsPortfolioStage>
-          </Suspense>
-
-          {/* 7. Testimonials */}
-          <Suspense>
-            <TestimonialsSection />
           </Suspense>
 
           {/* 8. Our Team */}

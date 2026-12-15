@@ -107,14 +107,22 @@ export default function HomeSolutionsPortfolioStage({
           const getLayoutMetrics = () => {
             const solEl = moverEl.querySelector<HTMLElement>("#solutions-section");
             const solHeight = solEl ? solEl.offsetHeight : 540;
+            const pinH = pinEl.clientHeight || window.innerHeight || 840;
+            const moverH = moverEl.scrollHeight;
+            const maxSlideY = Math.max(solHeight, moverH - pinH);
+            const tailTravel = Math.max(0, maxSlideY - solHeight);
+
             const span1 = 960;
             const span2 = Math.max(380, Math.round(solHeight * 0.92));
             const span3 = Math.max(1700, Math.max(1, pfCount - 1) * 260);
-            const total = span1 + span2 + span3;
+            const span4 = tailTravel > 4 ? Math.max(240, Math.round(tailTravel * 0.95)) : 0;
+            const total = span1 + span2 + span3 + span4;
             return {
               solHeight,
+              maxSlideY,
               p1: span1 / total,
               p2: (span1 + span2) / total,
+              p3: (span1 + span2 + span3) / total,
               total,
             };
           };
@@ -136,7 +144,7 @@ export default function HomeSolutionsPortfolioStage({
               phase1FractionRef.current = getLayoutMetrics().p1;
             },
             onUpdate: (self) => {
-              const { solHeight, p1, p2 } = getLayoutMetrics();
+              const { solHeight, maxSlideY, p1, p2, p3 } = getLayoutMetrics();
               phase1FractionRef.current = p1;
               const prog = self.progress;
 
@@ -161,14 +169,26 @@ export default function HomeSolutionsPortfolioStage({
                 const y = -slideT * solHeight;
                 moverEl.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
                 lastPfProgressRef.current = 0;
-              } else {
+              } else if (prog <= p3) {
                 moverEl.style.transform = `translate3d(0, ${(-solHeight).toFixed(1)}px, 0)`;
-                const pfProg = (prog - p2) / Math.max(0.001, 1 - p2);
+                const pfProg = (prog - p2) / Math.max(0.001, p3 - p2);
                 const deltaP = pfProg - lastPfProgressRef.current;
                 lastPfProgressRef.current = pfProg;
                 if (Math.abs(deltaP) > 0.0003) {
                   pfCallbacksRef.current.forEach((cb) => cb(deltaP));
                 }
+              } else {
+                if (lastPfProgressRef.current < 1) {
+                  const finishDelta = 1 - lastPfProgressRef.current;
+                  lastPfProgressRef.current = 1;
+                  if (Math.abs(finishDelta) > 0.0003) {
+                    pfCallbacksRef.current.forEach((cb) => cb(finishDelta));
+                  }
+                }
+                const tailT = (prog - p3) / Math.max(0.001, 1 - p3);
+                const tailTravel = Math.max(0, maxSlideY - solHeight);
+                const y = -(solHeight + tailT * tailTravel);
+                moverEl.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
               }
             },
           });
@@ -176,7 +196,26 @@ export default function HomeSolutionsPortfolioStage({
           stRef.current = st;
           phase1FractionRef.current = getLayoutMetrics().p1;
 
+          let resizeDebounce: number | undefined;
+          let prevMoverH = moverEl.scrollHeight;
+          const ro =
+            typeof ResizeObserver !== "undefined"
+              ? new ResizeObserver(() => {
+                  const nextH = moverEl.scrollHeight;
+                  if (Math.abs(nextH - prevMoverH) > 4) {
+                    prevMoverH = nextH;
+                    if (resizeDebounce !== undefined) window.clearTimeout(resizeDebounce);
+                    resizeDebounce = window.setTimeout(() => {
+                      if (!cancelled) ScrollTrigger.refresh();
+                    }, 120);
+                  }
+                })
+              : null;
+          ro?.observe(moverEl);
+
           return () => {
+            ro?.disconnect();
+            if (resizeDebounce !== undefined) window.clearTimeout(resizeDebounce);
             moverEl.style.transform = "";
             if (stRef.current === st) stRef.current = null;
             st.kill();
