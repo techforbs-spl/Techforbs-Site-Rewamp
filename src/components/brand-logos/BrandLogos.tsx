@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import type { BrandLogo } from "@/data/siteData";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import { useNearViewport } from "@/hooks/useNearViewport";
 
 function BrandLogoOverlayLink({ logo }: { logo: BrandLogo }) {
   const link = logo.link?.trim();
@@ -48,6 +49,8 @@ export default function BrandLogos({
 }: BrandLogosProps = {}) {
   const { cms } = useSiteCms();
   const cmsBrands = cms.home.brandLogos;
+  const sectionRef = useRef<HTMLElement>(null);
+  const nearViewport = useNearViewport(sectionRef, "450px 0px");
 
   if (!explicitLogos && !cmsBrands.visible) {
     return null;
@@ -59,9 +62,11 @@ export default function BrandLogos({
   const midpoint = Math.ceil(logos.length / 2);
   const rowOneLogos = logos.slice(0, midpoint);
   const rowTwoLogos = logos.slice(midpoint);
+  const visibleRow1 = nearViewport ? [...rowOneLogos, ...rowOneLogos] : rowOneLogos;
+  const visibleRow2 = nearViewport ? [...rowTwoLogos, ...rowTwoLogos] : rowTwoLogos;
 
   return (
-    <section id={id} className={cx("section--awards-grid is_home", className)}>
+    <section ref={sectionRef} id={id} className={cx("section--awards-grid is_home", className)}>
       <div className="container">
         <div itemType="https://schema.org/Organization" itemScope>
           <div className="w-dyn-list">
@@ -99,7 +104,7 @@ export default function BrandLogos({
             <div className="awards-mobile-marquee" aria-label="Client brand logos">
               <div className="awards-marquee-row">
                 <div className="awards-marquee-track awards-marquee-track--left">
-                  {[...rowOneLogos, ...rowOneLogos].map((logo, idx) => (
+                  {visibleRow1.map((logo, idx) => (
                     <div
                       key={`r1-${logo.id || logo.name}-${idx}`}
                       className="awards-grid__item awards-marquee-item"
@@ -123,7 +128,7 @@ export default function BrandLogos({
               {rowTwoLogos.length > 0 && (
                 <div className="awards-marquee-row">
                   <div className="awards-marquee-track awards-marquee-track--right">
-                    {[...rowTwoLogos, ...rowTwoLogos].map((logo, idx) => (
+                    {visibleRow2.map((logo, idx) => (
                       <div
                         key={`r2-${logo.id || logo.name}-${idx}`}
                         className="awards-grid__item awards-marquee-item"

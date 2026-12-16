@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import "@/styles/admin-cms.css";
 import Link from "next/link";
 import {
   type PortfolioShowcaseCategory,

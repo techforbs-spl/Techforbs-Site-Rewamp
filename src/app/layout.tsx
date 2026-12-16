@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Sora } from "next/font/google";
+import { Inter, Sora } from "next/font/google";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { SiteCmsProvider } from "@/components/cms/SiteCmsContext";
+import { compactPortfolioForSsr, compactSiteCmsForSsr } from "@/lib/cmsCompact";
 import { getCachedSiteCmsConfig } from "@/lib/cmsStore";
 import { getCachedPortfolioShowcase } from "@/lib/portfolioStore";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -16,6 +17,14 @@ const GA_MEASUREMENT_ID =
 export const viewport: Viewport = {
   themeColor: "#0077ff",
 };
+
+// Primary UI body face (latin-subsetted & self-hosted by next/font with zero waterfall)
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 // Display face for the hero headline.
 const sora = Sora({
@@ -128,9 +137,11 @@ export default async function RootLayout({
     getCachedSiteCmsConfig(),
     getCachedPortfolioShowcase(),
   ]);
+  const compactCms = compactSiteCmsForSsr(cmsConfig);
+  const compactPortfolio = compactPortfolioForSsr(portfolioItems);
 
   return (
-    <html lang="en" suppressHydrationWarning className={`dark ${sora.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${sora.variable}`}>
       <body suppressHydrationWarning className="bg-[#101010] text-white font-sans antialiased">
         <script
           type="application/ld+json"
@@ -145,7 +156,7 @@ export default async function RootLayout({
           }}
         />
         <div className="tf-site-layer">
-          <SiteCmsProvider initialCms={cmsConfig} initialPortfolio={portfolioItems}>
+          <SiteCmsProvider initialCms={compactCms} initialPortfolio={compactPortfolio}>
             {children}
           </SiteCmsProvider>
         </div>

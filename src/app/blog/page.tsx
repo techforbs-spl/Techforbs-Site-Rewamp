@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/styles/inner-pages.css";
 import Link from "next/link";
 import { Navbar, CtaBanner, ContactSection, Footer, SmoothScroll } from "@/components";
 import BlogClientInteractions from "@/components/blog/BlogClientInteractions";

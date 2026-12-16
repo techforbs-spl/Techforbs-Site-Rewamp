@@ -47,7 +47,8 @@ export default function HomeSolutionsPortfolioStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const moverRef = useRef<HTMLDivElement>(null);
-  const nearViewport = useNearViewport(stageRef, "800px 0px");
+  const nearViewport = useNearViewport(stageRef, "220px 0px");
+  const stageLayoutNear = nearViewport;
 
   const [activeSolutionTab, setActiveSolutionTab] = useState(0);
   const activeSolutionTabRef = useRef(0);
@@ -246,7 +247,11 @@ export default function HomeSolutionsPortfolioStage({
         registerPortfolioScrub,
       }}
     >
-      <div ref={stageRef} className="tf-sp-stage" id="solutions-portfolio-stage">
+      <div
+        ref={stageRef}
+        className={stageLayoutNear ? "tf-sp-stage" : "tf-sp-stage tf-cv-defer"}
+        id="solutions-portfolio-stage"
+      >
         <div ref={pinRef} className="tf-sp-pin">
           <div ref={moverRef} className="tf-sp-mover">
             {children}

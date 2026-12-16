@@ -31,6 +31,7 @@ export function navigateToSection(
   afterAction?: () => void
 ) {
   unlockOpeningScroll();
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("tf-activate-sections"));
   afterAction?.();
   const normalizedHash = hashHref.startsWith("/#") ? hashHref.slice(1) : hashHref;
   if (!normalizedHash.startsWith("#")) return;
@@ -95,10 +96,6 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     };
     if (!prefersReducedMotion && isFinePointer) {
       window.addEventListener("wheel", onWheel, { passive: true });
-      startTimer = window.setTimeout(() => {
-        window.removeEventListener("wheel", onWheel);
-        void startLenis();
-      }, 1150);
     }
 
     const scrollToElement = (el: Element, immediate = false) => {

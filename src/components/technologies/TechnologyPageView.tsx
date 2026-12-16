@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import "@/styles/inner-pages.css";
 import type { TechnologyPageConfig } from "@/data/technologiesData";
 import {
   PORTFOLIO_DATA,

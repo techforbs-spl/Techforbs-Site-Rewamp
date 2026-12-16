@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import "@/styles/inner-pages.css";
 import Link from "next/link";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/footer/Footer";

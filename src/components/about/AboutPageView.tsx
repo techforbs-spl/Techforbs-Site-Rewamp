@@ -1,4 +1,5 @@
 import React from "react";
+import "@/styles/inner-pages.css";
 import Link from "next/link";
 import Navbar from "../navigation/Navbar";
 import BrandLogos from "../brand-logos/BrandLogos";

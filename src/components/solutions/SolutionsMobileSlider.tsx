@@ -1,131 +1,109 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
+import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import type { Swiper as SwiperType } from "swiper";
 import type { SolutionCategory } from "@/data/siteData";
 import { cx } from "@/components/types";
+import { useNearViewport } from "@/hooks/useNearViewport";
 
-import "swiper/css";
-import "swiper/css/autoplay";
+const SolutionsMobileSwiper = dynamic(() => import("./SolutionsMobileSwiper"), {
+  ssr: false,
+});
 
 interface SolutionsMobileSliderProps {
   solutions: SolutionCategory[];
 }
 
+function StaticSolutionCard({ item }: { item: SolutionCategory }) {
+  return (
+    <div className="solutions__tabs-pane-content tf-sol-mobile-card">
+      <div className="solutions__tabs-head">
+        <h3 className="heading-style-h3-24">{item.name}</h3>
+        <div className="cms-tag is-bigger">{item.tag}</div>
+        {item.description && (
+          <p className="text-color-gray-40">{item.description}</p>
+        )}
+      </div>
+
+      <ul
+        role="list"
+        className={`solutions__tabs-list ${
+          item.id === "digital-marketing"
+            ? "is-digital-marketing-list"
+            : item.isDetailed
+            ? "is-detailed-list"
+            : ""
+        }`}
+      >
+        {item.items.map((sub) => (
+          <li
+            key={sub.title}
+            className={`solutions__tabs-item ${
+              item.id === "digital-marketing"
+                ? "is-digital-marketing-item"
+                : item.isDetailed
+                ? "is-detailed-item"
+                : ""
+            }`}
+          >
+            <div className={item.isDetailed ? "font-semibold text-white" : ""}>
+              {sub.title}
+            </div>
+            {sub.desc && (
+              <p className="text-xs text-gray-300 mt-1 leading-relaxed opacity-90">
+                {sub.desc}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * Single-line auto-swiping carousel for the "What We Do" section on mobile/tablet (<= 991px).
+ * Renders a lightweight SSR preview card initially and loads Swiper only when nearing viewport on mobile.
  */
 export default function SolutionsMobileSlider({ solutions }: SolutionsMobileSliderProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [manualActive, setManualActive] = useState(false);
+  const nearViewport = useNearViewport(wrapRef, "800px 0px");
+
+  useEffect(() => {
+    const check = () => setIsMobileViewport(window.innerWidth <= 991);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   if (solutions.length === 0) return null;
 
+  const shouldMountSwiper = isMobileViewport && (nearViewport || manualActive);
+  const previewItem = solutions[activeIdx] || solutions[0];
+
   return (
-    <div className="tf-sol-mobile-wrap" aria-label="Our solutions carousel">
-      {/* Compact single-row pill strip showing active solution */}
-      <div className="tf-sol-mobile-pills" role="tablist" aria-label="Solution categories">
-        {solutions.map((item, idx) => {
-          const isActive = activeIdx === idx;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => {
-                setActiveIdx(idx);
-                swiperRef.current?.slideToLoop(idx);
-              }}
-              className={cx("tf-sol-mobile-pill", isActive && "is-active")}
-            >
-              {item.name}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Auto-Swiping Horizontal Track (all 6 cards in one smooth swipeable line) */}
-      <Swiper
-        modules={[Autoplay]}
-        onBeforeInit={(swiper) => {
-          swiperRef.current = swiper;
-        }}
-        onSwiper={(swiper) => {
-          swiperRef.current = swiper;
-        }}
-        onSlideChange={(swiper) => {
-          setActiveIdx(swiper.realIndex);
-        }}
-        loop={solutions.length > 1}
-        speed={650}
-        autoplay={
-          solutions.length > 1
-            ? {
-                delay: 3000,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-              }
-            : false
-        }
-        slidesPerView={1}
-        centeredSlides={false}
-        spaceBetween={12}
-        breakpoints={{
-          640: { slidesPerView: 1.25, spaceBetween: 16 },
-          768: { slidesPerView: 1.6, spaceBetween: 18 },
-        }}
-        className="tf-sol-mobile-swiper"
-      >
-        {solutions.map((item) => (
-          <SwiperSlide key={item.id} className="tf-sol-mobile-slide">
-            <div className="solutions__tabs-pane-content tf-sol-mobile-card">
-              <div className="solutions__tabs-head">
-                <h3 className="heading-style-h3-24">{item.name}</h3>
-                <div className="cms-tag is-bigger">{item.tag}</div>
-                {item.description && (
-                  <p className="text-color-gray-40">{item.description}</p>
-                )}
-              </div>
-
-              <ul
-                role="list"
-                className={`solutions__tabs-list ${
-                  item.id === "digital-marketing"
-                    ? "is-digital-marketing-list"
-                    : item.isDetailed
-                    ? "is-detailed-list"
-                    : ""
-                }`}
-              >
-                {item.items.map((sub) => (
-                  <li
-                    key={sub.title}
-                    className={`solutions__tabs-item ${
-                      item.id === "digital-marketing"
-                        ? "is-digital-marketing-item"
-                        : item.isDetailed
-                        ? "is-detailed-item"
-                        : ""
-                    }`}
-                  >
-                    <div className={item.isDetailed ? "font-semibold text-white" : ""}>
-                      {sub.title}
-                    </div>
-                    {sub.desc && (
-                      <p className="text-xs text-gray-300 mt-1 leading-relaxed opacity-90">
-                        {sub.desc}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+    <div ref={wrapRef} className="tf-sol-mobile-wrap" aria-label="Our solutions carousel">
+      {shouldMountSwiper ? (
+        <SolutionsMobileSwiper
+          solutions={solutions}
+          initialSlide={activeIdx}
+          onSwiperReady={(swiper) => {
+            swiperRef.current = swiper;
+          }}
+          onSlideChange={setActiveIdx}
+        />
+      ) : (
+        <div className="tf-sol-mobile-swiper">
+          <div className="tf-sol-mobile-slide">
+            <StaticSolutionCard item={previewItem} />
+          </div>
+        </div>
+      )}
 
       {/* Progress dots */}
       {solutions.length > 1 && (
@@ -135,6 +113,7 @@ export default function SolutionsMobileSlider({ solutions }: SolutionsMobileSlid
               key={item.id}
               type="button"
               onClick={() => {
+                setManualActive(true);
                 setActiveIdx(idx);
                 swiperRef.current?.slideToLoop(idx);
               }}

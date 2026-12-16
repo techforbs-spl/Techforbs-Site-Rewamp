@@ -1,4 +1,5 @@
 import React from "react";
+import "@/styles/inner-pages.css";
 import PortalBgDecor from "./PortalBgDecor";
 import {
   Navbar,

@@ -93,7 +93,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
 
   const sectionRef = useRef<HTMLElement>(null);
   const pinTargetRef = useRef<HTMLDivElement>(null);
-  const nearViewport = useNearViewport(sectionRef, "800px 0px");
+  const nearViewport = useNearViewport(sectionRef, "480px 0px");
   const circlePathRef = useRef<SVGPathElement>(null);
 
   const mobileCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -117,11 +117,11 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
       const vh = typeof window !== "undefined" ? window.innerHeight : 900;
       if (vw < 992 || count === 0) return;
 
-      const pinH = pinTargetRef.current?.clientHeight || Math.min(vh, 840);
-      const angleStep = pinH >= 800 ? 0.53 : 0.56;
-      const mobileRadiusX = vw >= 1600 ? 185 : vw >= 1400 ? 165 : 130;
-      const desktopRadiusX = vw >= 1600 ? 290 : vw >= 1400 ? 260 : 200;
-      const radiusY = Math.round(clamp(pinH * 0.365, 230, 300));
+      const pinH = pinTargetRef.current?.clientHeight || vh;
+      const angleStep = pinH >= 800 ? 0.52 : 0.55;
+      const mobileRadiusX = vw >= 1700 ? 195 : vw >= 1400 ? 170 : 135;
+      const desktopRadiusX = vw >= 1700 ? 305 : vw >= 1400 ? 265 : 205;
+      const radiusY = Math.round(clamp(pinH * 0.37, 225, 420));
 
       for (let i = 0; i < count; i++) {
         const delta = wrappedDelta(i, continuousIdx, count);
@@ -482,7 +482,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
 
             <div className="portfolio-center-controls">
               <div className="portfolio-step-dots" role="tablist" aria-label="Projects">
-                {items.map((item, idx) => (
+                {(nearViewport ? items : items.slice(0, 1)).map((item, idx) => (
                   <button
                     key={`dot-${item.id}`}
                     type="button"
@@ -500,6 +500,9 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           {/* CENTER-RIGHT ARC: Borderless Mobile Home Hero Screenshots */}
           <div className="portfolio-wheel portfolio-wheel--center" aria-label="Mobile project showcases">
             {items.map((item, idx) => {
+              if (!nearViewport && activeIndex === 0 && idx !== 0) {
+                return null;
+              }
               const shots = getPortfolioHeroShots(item);
               return (
                 <button
@@ -540,6 +543,9 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           {/* FAR-RIGHT ARC: Borderless Desktop Home Hero Screenshots */}
           <div className="portfolio-wheel portfolio-wheel--right" aria-label="Desktop project showcases">
             {items.map((item, idx) => {
+              if (!nearViewport && activeIndex === 0 && idx !== 0) {
+                return null;
+              }
               const shots = getPortfolioHeroShots(item);
               return (
                 <button
@@ -592,7 +598,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
               />
             ) : (
               <div className="portfolio-slider v2 tf-preview-grid-3">
-                {items.slice(0, 3).map((item) => (
+                {items.slice(0, 1).map((item) => (
                   <PortfolioCard
                     key={item.id}
                     item={item}

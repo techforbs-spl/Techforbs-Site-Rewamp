@@ -46,7 +46,7 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
   const activeTab = solutions.length > 0 ? Math.min(currentTab, solutions.length - 1) : 0;
   const sectionRef = useRef<HTMLElement>(null);
   const scrollTriggerRef = useRef<ScrollTriggerType | null>(null);
-  const nearViewport = useNearViewport(sectionRef, "650px 0px");
+  const nearViewport = useNearViewport(sectionRef, "240px 0px");
 
   useEffect(() => {
     if (stage?.inStage) return;
@@ -208,48 +208,50 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
                     role="tabpanel"
                     aria-hidden={activeTab !== index}
                   >
-                    <div className="solutions__tabs-pane-content">
-                      <div className="solutions__tabs-head">
-                        <h3 className="heading-style-h3-24">{item.name}</h3>
-                        <div className="cms-tag is-bigger">{item.tag}</div>
-                        {item.description && (
-                          <p className="text-color-gray-40">{item.description}</p>
-                        )}
-                      </div>
+                    {(nearViewport || activeTab === index) && (
+                      <div className="solutions__tabs-pane-content">
+                        <div className="solutions__tabs-head">
+                          <h3 className="heading-style-h3-24">{item.name}</h3>
+                          <div className="cms-tag is-bigger">{item.tag}</div>
+                          {item.description && (
+                            <p className="text-color-gray-40">{item.description}</p>
+                          )}
+                        </div>
 
-                      <ul
-                        role="list"
-                        className={`solutions__tabs-list ${
-                          item.id === "digital-marketing"
-                            ? "is-digital-marketing-list"
-                            : item.isDetailed
-                            ? "is-detailed-list"
-                            : ""
-                        }`}
-                      >
-                        {item.items.map((sub) => (
-                          <li
-                            key={sub.title}
-                            className={`solutions__tabs-item ${
-                              item.id === "digital-marketing"
-                                ? "is-digital-marketing-item"
-                                : item.isDetailed
-                                ? "is-detailed-item"
-                                : ""
-                            }`}
-                          >
-                            <div className={item.isDetailed ? "font-semibold text-white" : ""}>
-                              {sub.title}
-                            </div>
-                            {sub.desc && (
-                              <p className="text-xs text-gray-300 mt-1 leading-relaxed opacity-90">
-                                {sub.desc}
-                              </p>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                        <ul
+                          role="list"
+                          className={`solutions__tabs-list ${
+                            item.id === "digital-marketing"
+                              ? "is-digital-marketing-list"
+                              : item.isDetailed
+                              ? "is-detailed-list"
+                              : ""
+                          }`}
+                        >
+                          {item.items.map((sub) => (
+                            <li
+                              key={sub.title}
+                              className={`solutions__tabs-item ${
+                                item.id === "digital-marketing"
+                                  ? "is-digital-marketing-item"
+                                  : item.isDetailed
+                                  ? "is-detailed-item"
+                                  : ""
+                              }`}
+                            >
+                              <div className={item.isDetailed ? "font-semibold text-white" : ""}>
+                                {sub.title}
+                              </div>
+                              {sub.desc && (
+                                <p className="text-xs text-gray-300 mt-1 leading-relaxed opacity-90">
+                                  {sub.desc}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 );
               })}

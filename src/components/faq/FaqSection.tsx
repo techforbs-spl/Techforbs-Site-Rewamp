@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { HOME_FAQS, type FaqItem } from "@/data/siteData";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import { useNearViewport } from "@/hooks/useNearViewport";
 
 export { HOME_FAQS, type FaqItem } from "@/data/siteData";
 
@@ -30,6 +31,8 @@ export default function FaqSection(props: FaqSectionProps = {}) {
 
   const visibleItems = items.filter((item) => item.visible !== false);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const nearViewport = useNearViewport(sectionRef, "650px 0px");
 
   if (!hasExplicit && (!cmsFaq.visible || visibleItems.length === 0)) {
     return null;
@@ -40,7 +43,7 @@ export default function FaqSection(props: FaqSectionProps = {}) {
   };
 
   return (
-    <section id={id} className={cx("section--faq is-home-faq", className)}>
+    <section ref={sectionRef} id={id} className={cx("section--faq is-home-faq", className)}>
       <div className="container">
         <div className="tech-main-inner is-faq-centered overflow-hidden">
           <div className="tech-content" style={{ maxWidth: "880px", margin: "0 auto", width: "100%" }}>
@@ -84,23 +87,25 @@ export default function FaqSection(props: FaqSectionProps = {}) {
                             </div>
                             <div itemProp="name">{faq.question}</div>
                           </div>
-                          <nav
-                            className={cx(
-                              "faq-item-header-dropdown w-dropdown-list",
-                              isOpen && "w--open"
-                            )}
-                          >
-                            <div
-                              itemProp="acceptedAnswer"
-                              itemScope
-                              itemType="https://schema.org/Answer"
-                              className="faq-item-header-dropdown-inner"
+                          {(nearViewport || isOpen || idx === 0) && (
+                            <nav
+                              className={cx(
+                                "faq-item-header-dropdown w-dropdown-list",
+                                isOpen && "w--open"
+                              )}
                             >
-                              <div itemProp="text" className="w-richtext">
-                                <p>{faq.answer}</p>
+                              <div
+                                itemProp="acceptedAnswer"
+                                itemScope
+                                itemType="https://schema.org/Answer"
+                                className="faq-item-header-dropdown-inner"
+                              >
+                                <div itemProp="text" className="w-richtext">
+                                  <p>{faq.answer}</p>
+                                </div>
                               </div>
-                            </div>
-                          </nav>
+                            </nav>
+                          )}
                         </div>
                       </div>
                     );

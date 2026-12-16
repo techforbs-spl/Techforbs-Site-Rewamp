@@ -1,16 +1,200 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import Image from "next/image";
 
-// Embedded authentic Shopify SVG definition for 100% offline & deployment reliability
-const EMBEDDED_SHOPIFY_SVG = `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M46.3675 10.9967C46.329 10.7167 46.0837 10.5618 45.881 10.5447C45.6786 10.5278 41.3965 10.2104 41.3965 10.2104C41.3965 10.2104 38.4226 7.25796 38.0962 6.93117C37.7696 6.60457 37.1317 6.70391 36.8841 6.77678C36.8477 6.78752 36.2344 6.97681 35.2199 7.29076C34.2264 4.43207 32.4732 1.80506 29.3888 1.80506C29.3036 1.80506 29.216 1.80851 29.1283 1.8135C28.2511 0.653414 27.1645 0.149414 26.2259 0.149414C19.0408 0.149414 15.6082 9.13147 14.5319 13.6959C11.7399 14.561 9.75654 15.176 9.5032 15.2556C7.94479 15.7445 7.8955 15.7936 7.69087 17.262C7.53687 18.3738 3.45923 49.9081 3.45923 49.9081L35.2331 55.8614L52.4493 52.137C52.4493 52.137 46.4055 11.2767 46.3675 10.9967ZM33.4637 7.83388L30.7751 8.66602C30.7761 8.47654 30.7771 8.29013 30.7771 8.08626C30.7771 6.30961 30.5304 4.87911 30.1348 3.74511C31.7241 3.94457 32.7825 5.75287 33.4637 7.83388ZM28.1633 4.09741C28.6051 5.20457 28.8924 6.79347 28.8924 8.93758C28.8924 9.04728 28.8915 9.14758 28.8905 9.24903C27.1421 9.79062 25.2421 10.3786 23.3379 10.9685C24.4071 6.84218 26.4112 4.8492 28.1633 4.09741ZM26.0286 2.07662C26.3387 2.07662 26.6511 2.18191 26.9501 2.38769C24.6474 3.47125 22.1791 6.20029 21.1368 11.6501L16.7477 13.0095C17.9686 8.85262 20.8677 2.07662 26.0286 2.07662Z" fill="#95BF46"/>
-<path d="M45.8812 10.5448C45.6789 10.5279 41.3968 10.2105 41.3968 10.2105C41.3968 10.2105 38.4228 7.25802 38.0964 6.93123C37.9743 6.80964 37.8095 6.74731 37.6373 6.72046L35.2349 55.861L52.4495 52.137C52.4495 52.137 46.4057 11.2768 46.3677 10.9968C46.3292 10.7168 46.0839 10.5618 45.8812 10.5448Z" fill="#5E8E3E"/>
-<path d="M29.3889 20.0573L27.266 26.3719C27.266 26.3719 25.4061 25.3792 23.1263 25.3792C19.7839 25.3792 19.6157 27.4767 19.6157 28.0053C19.6157 30.8893 27.1335 31.9943 27.1335 38.7496C27.1335 44.0644 23.7626 47.4867 19.2174 47.4867C13.7631 47.4867 10.9739 44.0922 10.9739 44.0922L12.4343 39.267C12.4343 39.267 15.3014 41.7285 17.7207 41.7285C19.3016 41.7285 19.9446 40.4839 19.9446 39.5744C19.9446 35.8125 13.7769 35.6447 13.7769 29.463C13.7769 24.2602 17.5113 19.2253 25.0494 19.2253C27.954 19.2253 29.3889 20.0573 29.3889 20.0573Z" fill="white"/>
-</svg>`;
+const V_COUNT = 6733;
+const PASS0_COUNT = 9576;
+const PASS1_COUNT = 1140;
+
+function srgbToLin(c: number): number {
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function hexToLin(hex: number): [number, number, number] {
+  return [
+    srgbToLin(((hex >> 16) & 0xff) / 255),
+    srgbToLin(((hex >> 8) & 0xff) / 255),
+    srgbToLin((hex & 0xff) / 255),
+  ];
+}
+
+// Match materials: greenFront, greenSide, darkFront, darkSide, whiteFront, whiteSide
+const MATERIAL_LINEAR_COLORS: readonly [number, number, number][] = [
+  hexToLin(0x95bf46),
+  hexToLin(0x7ca836),
+  hexToLin(0x5e8e3e),
+  hexToLin(0x48702c),
+  hexToLin(0xffffff),
+  hexToLin(0xeeeeee),
+];
+
+function decodeShopifyBuffer(buffer: ArrayBuffer) {
+  const dv = new DataView(buffer);
+  const vertexData = new Float32Array(V_COUNT * 9);
+  let byteOff = 0;
+  for (let v = 0; v < V_COUNT; v++) {
+    const base = v * 9;
+    vertexData[base] = dv.getInt16(byteOff, true) / 500;
+    vertexData[base + 1] = dv.getInt16(byteOff + 2, true) / 500;
+    vertexData[base + 2] = dv.getInt16(byteOff + 4, true) / 500;
+    vertexData[base + 3] = dv.getInt16(byteOff + 6, true) / 16000;
+    vertexData[base + 4] = dv.getInt16(byteOff + 8, true) / 16000;
+    vertexData[base + 5] = dv.getInt16(byteOff + 10, true) / 16000;
+    const matId = dv.getInt16(byteOff + 12, true);
+    const col = MATERIAL_LINEAR_COLORS[matId] ?? MATERIAL_LINEAR_COLORS[0];
+    vertexData[base + 6] = col[0];
+    vertexData[base + 7] = col[1];
+    vertexData[base + 8] = col[2];
+    byteOff += 14;
+  }
+
+  const idx0 = new Uint16Array(PASS0_COUNT);
+  for (let i = 0; i < PASS0_COUNT; i++) {
+    idx0[i] = dv.getUint16(byteOff, true);
+    byteOff += 2;
+  }
+  const idx1 = new Uint16Array(PASS1_COUNT);
+  for (let i = 0; i < PASS1_COUNT; i++) {
+    idx1[i] = dv.getUint16(byteOff, true);
+    byteOff += 2;
+  }
+  return { vertexData, idx0, idx1 };
+}
+
+function makePerspective(fovDeg: number, aspect: number, near: number, far: number): Float32Array {
+  const f = 1 / Math.tan(((fovDeg * Math.PI) / 180) * 0.5);
+  const nf = 1 / (near - far);
+  const out = new Float32Array(16);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) * nf;
+  out[11] = -1;
+  out[14] = 2 * far * near * nf;
+  return out;
+}
+
+function makeLookAt(
+  ex: number,
+  ey: number,
+  ez: number,
+  cx: number,
+  cy: number,
+  cz: number
+): Float32Array {
+  let zx = ex - cx;
+  let zy = ey - cy;
+  let zz = ez - cz;
+  let len = Math.hypot(zx, zy, zz) || 1;
+  zx /= len; zy /= len; zz /= len;
+
+  let xx = zz, xy = 0, xz = -zx;
+  len = Math.hypot(xx, xy, xz) || 1;
+  xx /= len; xy /= len; xz /= len;
+
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+
+  const out = new Float32Array(16);
+  out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+  out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+  out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+  out[12] = -(xx * ex + xy * ey + xz * ez);
+  out[13] = -(yx * ex + yy * ey + yz * ez);
+  out[14] = -(zx * ex + zy * ey + zz * ez);
+  out[15] = 1;
+  return out;
+}
+
+function makeModelAndNormal(
+  tx: number, ty: number, tz: number,
+  rx: number, ry: number, rz: number,
+  s: number, modelOut: Float32Array, normOut: Float32Array
+) {
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+
+  const ae = cx * cz, af = cx * sz, be = sx * cz, bf = sx * sz;
+  const r00 = cy * cz;
+  const r01 = -cy * sz;
+  const r02 = sy;
+  const r10 = af + be * sy;
+  const r11 = ae - bf * sy;
+  const r12 = -sx * cy;
+  const r20 = bf - ae * sy;
+  const r21 = be + af * sy;
+  const r22 = cx * cy;
+
+  modelOut[0] = r00 * s; modelOut[1] = r10 * s; modelOut[2] = r20 * s; modelOut[3] = 0;
+  modelOut[4] = r01 * s; modelOut[5] = r11 * s; modelOut[6] = r21 * s; modelOut[7] = 0;
+  modelOut[8] = r02 * s; modelOut[9] = r12 * s; modelOut[10] = r22 * s; modelOut[11] = 0;
+  modelOut[12] = tx; modelOut[13] = ty; modelOut[14] = tz; modelOut[15] = 1;
+
+  normOut[0] = r00; normOut[1] = r10; normOut[2] = r20;
+  normOut[3] = r01; normOut[4] = r11; normOut[5] = r21;
+  normOut[6] = r02; normOut[7] = r12; normOut[8] = r22;
+}
+
+function mulMat4(a: Float32Array, b: Float32Array, out: Float32Array) {
+  for (let col = 0; col < 4; col++) {
+    const c = col * 4;
+    const b0 = b[c], b1 = b[c + 1], b2 = b[c + 2], b3 = b[c + 3];
+    out[c]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+    out[c + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+    out[c + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    out[c + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+}
+
+const VERT_SRC = `
+attribute vec3 aPos;
+attribute vec3 aNorm;
+attribute vec3 aColor;
+uniform mat4 uMvp;
+uniform mat3 uNormMat;
+varying vec3 vColor;
+void main() {
+  gl_Position = uMvp * vec4(aPos, 1.0);
+  vec3 N = normalize(uNormMat * aNorm);
+  vec3 L1 = vec3(0.3207, 0.7127, 0.6236);
+  vec3 L2 = vec3(-0.6301, 0.4537, 0.6301);
+  vec3 L3 = vec3(0.0, 0.9138, -0.4061);
+  float light = 0.3342
+    + 1.45 * max(dot(N, L1), 0.0)
+    + 0.65 * max(dot(N, L2), 0.0)
+    + 0.40 * max(dot(N, L3), 0.0);
+  vColor = aColor * light;
+}
+`;
+
+const FRAG_SRC = `
+precision mediump float;
+varying vec3 vColor;
+float linToSrgb(float c) {
+  return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(max(c, 0.0), 1.0 / 2.4) - 0.055;
+}
+void main() {
+  gl_FragColor = vec4(
+    clamp(linToSrgb(vColor.r), 0.0, 1.0),
+    clamp(linToSrgb(vColor.g), 0.0, 1.0),
+    clamp(linToSrgb(vColor.b), 0.0, 1.0),
+    1.0
+  );
+}
+`;
+
+function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
+  const s = gl.createShader(type);
+  if (!s) return null;
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    gl.deleteShader(s);
+    return null;
+  }
+  return s;
+}
 
 export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,242 +208,99 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!container || !canvas || typeof window === "undefined") return;
 
-    // Check WebGL availability
-    function checkWebGL() {
-      try {
-        const testCanvas = document.createElement("canvas");
-        return !!(
-          window.WebGLRenderingContext &&
-          (testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl"))
-        );
-      } catch {
-        return false;
-      }
-    }
-
-    if (!checkWebGL()) {
-      setTimeout(() => setHasWebGLFallback(true), 0);
-      return;
-    }
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: window.innerWidth >= 768,
+    let isMobileViewport = window.innerWidth <= 991;
+    const gl =
+      (canvas.getContext("webgl", {
         alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
+        antialias: true,
+        powerPreference: isMobileViewport ? "default" : "high-performance",
+      }) as WebGLRenderingContext | null) ||
+      (canvas.getContext("experimental-webgl", {
+        alpha: true,
+        antialias: true,
+      }) as WebGLRenderingContext | null);
+
+    if (!gl) {
       setTimeout(() => setHasWebGLFallback(true), 0);
       return;
     }
 
-    function getWrapDimensions() {
-      const w = container ? container.clientWidth : 0;
-      const h = container ? container.clientHeight : 0;
-      return {
-        width: w > 50 ? w : 400,
-        height: h > 50 ? h : 460,
-      };
-    }
+    let vs: WebGLShader | null = null;
+    let fs: WebGLShader | null = null;
+    let prog: WebGLProgram | null = null;
+    let vbo: WebGLBuffer | null = null;
+    let ibo0: WebGLBuffer | null = null;
+    let ibo1: WebGLBuffer | null = null;
+    let uMvp: WebGLUniformLocation | null = null;
+    let uNormMat: WebGLUniformLocation | null = null;
 
-    let { width, height } = getWrapDimensions();
-
-    const isMobileViewport = window.innerWidth < 768;
-    const dpr = isMobileViewport ? 0.9 : Math.min(window.devicePixelRatio || 1, 1.5);
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(dpr);
-
-    // Scene & Camera
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 1000);
-
-    // Framing settings: Position the 3D Shopify model squarely ON TOP of the pedestal surface
     function getResponsiveSettings() {
-      const w = typeof window !== "undefined" ? window.innerWidth : 1440;
-      if (w <= 479) {
-        return { cameraZ: 88, cameraY: 0.6, logoY: 1.4, scale: 0.66 };
-      } else if (w <= 767) {
-        return { cameraZ: 90, cameraY: 0.5, logoY: 1.1, scale: 0.68 };
-      } else if (w <= 991) {
-        return { cameraZ: 96, cameraY: 0.2, logoY: 0.6, scale: 0.7 };
-      } else {
-        return { cameraZ: 106, cameraY: -0.6, logoY: -0.8, scale: 0.58 * 1.18 };
-      }
+      const w = window.innerWidth || 1440;
+      if (w <= 479) return { cameraZ: 88, cameraY: 0.6, logoY: 1.4, scale: 0.66 };
+      if (w <= 767) return { cameraZ: 90, cameraY: 0.5, logoY: 1.1, scale: 0.68 };
+      if (w <= 991) return { cameraZ: 96, cameraY: 0.2, logoY: 0.6, scale: 0.7 };
+      return { cameraZ: 106, cameraY: -0.6, logoY: -0.8, scale: 0.58 * 1.18 };
     }
 
     let config = getResponsiveSettings();
-    camera.position.set(0, 0, config.cameraZ);
-    camera.lookAt(0, config.cameraY, 0);
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.75 : 2);
+    if (isMobileViewport) dpr = Math.max(dpr, 1.25);
 
-    // Shopify Logo Group
-    const logoGroup = new THREE.Group();
-    const initialRotX = 0.04;
-    const initialRotY = -0.28;
-    logoGroup.position.set(0, config.logoY, 0);
-    logoGroup.rotation.set(initialRotX, initialRotY, 0);
-    scene.add(logoGroup);
+    let projMat = makePerspective(36, 1, 2, 300);
+    let viewMat = makeLookAt(0, 0, config.cameraZ, 0, config.cameraY, 0);
+    const vpMat = new Float32Array(16);
+    const modelMat = new Float32Array(16);
+    const mvpMat = new Float32Array(16);
+    const normMat = new Float32Array(9);
 
-    // Studio lighting for crisp Shopify bag volume (leaner light count on mobile WebGL)
-    const ambientLight = new THREE.AmbientLight(0xffffff, isMobileViewport ? 1.15 : 1.05);
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-    keyLight.position.set(18, 40, 35);
-    scene.add(keyLight);
-
-    if (!isMobileViewport) {
-      const fillLight = new THREE.DirectionalLight(0xffffff, 0.65);
-      fillLight.position.set(-25, 18, 25);
-      scene.add(fillLight);
-
-      const rimLight = new THREE.DirectionalLight(0xffffff, 0.40);
-      rimLight.position.set(0, 45, -20);
-      scene.add(rimLight);
-    }
-
-    // Autonomous Floating & Rotation State (Non-Interactive, Clean Levitation without Ground Shadow)
-    let currentRotationY = initialRotY;
-
-    // Parse and build true 3D extruded geometry
-    const loader = new SVGLoader();
-    const parsed = loader.parse(EMBEDDED_SHOPIFY_SVG);
-
-    parsed.paths.forEach((p) => {
-      const shapes = p.toShapes();
-      const hex = p.color.getHexString().toLowerCase();
-
-      shapes.forEach((shape) => {
-        let extrudeDepth = 12.0;
-        let bevelSize = 0.8;
-        let bevelThickness = 0.9;
-
-        // Vivid, Bright & Authentic Brand Colors (non-neon, healthy brand green)
-        let matFront: THREE.MeshLambertMaterial;
-        let matSide: THREE.MeshLambertMaterial;
-
-        if (hex === "5e8e3e") {
-          // Authentic Dark Green side fold
-          extrudeDepth = 12.2;
-          bevelSize = 0.6;
-          bevelThickness = 0.8;
-          matFront = new THREE.MeshLambertMaterial({ color: 0x5E8E3E });
-          matSide = new THREE.MeshLambertMaterial({ color: 0x48702C });
-        } else if (hex === "ffffff") {
-          // Authentic Crisp Embossed White 'S' emblem
-          extrudeDepth = 2.5;
-          bevelSize = 0.35;
-          bevelThickness = 0.45;
-          matFront = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
-          matSide = new THREE.MeshLambertMaterial({ color: 0xEEEEEE });
-        } else {
-          // Authentic Shopify Vibrant Green body (matte, well-lit, non-dark)
-          matFront = new THREE.MeshLambertMaterial({ color: 0x95BF46 });
-          matSide = new THREE.MeshLambertMaterial({ color: 0x7CA836 });
-        }
-
-        const geom = new THREE.ExtrudeGeometry(shape, {
-          depth: extrudeDepth,
-          bevelEnabled: !isMobileViewport,
-          bevelSegments: isMobileViewport ? 0 : 3,
-          curveSegments: isMobileViewport ? 4 : 10,
-          steps: 1,
-          bevelSize,
-          bevelThickness,
-        });
-        geom.center();
-
-        const mesh = new THREE.Mesh(geom, [matFront, matSide]);
-        const s = config.scale;
-        mesh.scale.set(s, -s, s);
-
-        if (hex === "ffffff") {
-          // Front S emblem
-          mesh.position.set(0, 0, 7.0 * s);
-          logoGroup.add(mesh);
-
-          // Rear S emblem for 360-degree symmetry
-          const backMesh = mesh.clone();
-          backMesh.rotation.y = Math.PI;
-          backMesh.position.set(0, 0, -7.0 * s);
-          logoGroup.add(backMesh);
-        } else if (hex === "5e8e3e") {
-          mesh.position.set(0, 0, 0.1 * s);
-          logoGroup.add(mesh);
-        } else {
-          mesh.position.set(0, 0, 0);
-          logoGroup.add(mesh);
-        }
-      });
-    });
-
-    // Set container to default non-interactable cursor
-    if (container) {
-      container.style.cursor = "default";
-      container.style.userSelect = "none";
+    function syncCanvasSize() {
+      if (!container || !canvas || !gl) return;
+      const w = container.clientWidth > 50 ? container.clientWidth : 400;
+      const h = container.clientHeight > 50 ? container.clientHeight : 460;
+      const pw = Math.max(1, Math.round(w * dpr));
+      const ph = Math.max(1, Math.round(h * dpr));
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      gl.viewport(0, 0, pw, ph);
+      projMat = makePerspective(36, w / h, 2, 300);
+      viewMat = makeLookAt(0, 0, config.cameraZ, 0, config.cameraY, 0);
+      mulMat4(projMat, viewMat, vpMat);
     }
 
     function onResize() {
-      if (!container || !renderer) return;
-      const dims = getWrapDimensions();
-      width = dims.width;
-      height = dims.height;
+      isMobileViewport = window.innerWidth <= 991;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (isMobileViewport) dpr = Math.max(dpr, 1.25);
       config = getResponsiveSettings();
-
-      camera.aspect = width / height;
-      camera.position.z = config.cameraZ;
-      camera.lookAt(0, config.cameraY, 0);
-      camera.updateProjectionMatrix();
-
-      logoGroup.position.y = config.logoY;
-      logoGroup.children.forEach((child) => {
-        if (child instanceof THREE.Mesh) {
-          const s = config.scale;
-          const signX = child.scale.x < 0 ? -1 : 1;
-          const signZ = child.scale.z < 0 ? -1 : 1;
-          child.scale.set(signX * s, -s, signZ * s);
-        }
-      });
-
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(window.innerWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      syncCanvasSize();
     }
+    window.addEventListener("resize", onResize, { passive: true });
 
-    window.addEventListener("resize", onResize);
-
-    // Entrance Animation State (immediately visible 3D Shopify model smoothly blooms & rotates via native RAF ease)
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const entranceStart = performance.now();
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const initialRotX = 0.04;
+    const initialRotY = -0.28;
+    let currentRotationY = initialRotY;
+    let entranceStart = performance.now();
     const entranceDurationMs = 700;
-    const entranceState = {
-      scale: prefersReducedMotion ? 1 : 0.96,
-      spinOffset: prefersReducedMotion ? 0 : -Math.PI * 0.25,
-      yOffset: prefersReducedMotion ? 0 : -2,
-    };
-
-    // Continuous Autonomous Floating & Subtle Bobbing Animation (adaptive frame budget + offscreen pause)
-    let animId = 0;
-    let cooldownTimer = 0;
-    let isVisible = true;
-    let isDestroyed = false;
     let lastTime = entranceStart;
     let lastRenderAt = 0;
     let signaledReady = false;
     let slowFrames = 0;
+    let isDestroyed = false;
+    let isVisible = true;
+    let meshReady = false;
+    let animId = 0;
+    let cooldownTimer = 0;
 
     function queueNextFrame(waitMs = 0) {
-      if (isDestroyed || !isVisible) return;
+      if (isDestroyed || !isVisible || !meshReady) return;
       if (waitMs > 0) {
         cooldownTimer = window.setTimeout(() => {
-          if (!isDestroyed && isVisible) {
-            animId = requestAnimationFrame(animate);
-          }
+          if (!isDestroyed && isVisible && meshReady) animId = requestAnimationFrame(animate);
         }, waitMs);
       } else {
         animId = requestAnimationFrame(animate);
@@ -267,9 +308,7 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
     }
 
     function animate(now: number) {
-      if (isDestroyed || !isVisible) return;
-
-      // Cap mobile hardware frame rate cleanly at ~30fps to save CPU/battery
+      if (isDestroyed || !isVisible || !gl || !meshReady || !ibo0 || !ibo1) return;
       if (isMobileViewport && lastRenderAt > 0 && now - lastRenderAt < 30) {
         queueNextFrame();
         return;
@@ -279,35 +318,42 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
       lastTime = now;
       lastRenderAt = now;
 
+      let entScale = 1;
+      let entSpin = 0;
+      let entY = 0;
       if (!prefersReducedMotion) {
         const progress = Math.min(1, (now - entranceStart) / entranceDurationMs);
         const eased = 1 - Math.pow(1 - progress, 3);
-        entranceState.scale = 0.96 + (1 - 0.96) * eased;
-        entranceState.spinOffset = -Math.PI * 0.25 * (1 - eased);
-        entranceState.yOffset = -2 * (1 - eased);
+        entScale = 0.96 + 0.04 * eased;
+        entSpin = -Math.PI * 0.25 * (1 - eased);
+        entY = -2 * (1 - eased);
       }
 
-      // 1. Continuous smooth rotation around Y axis + entrance spin offset
       currentRotationY += 0.45 * delta;
-      logoGroup.rotation.y = currentRotationY + entranceState.spinOffset;
+      const rotY = currentRotationY + entSpin;
+      const bobOffset = Math.sin(now * 0.0018) * 2.4 * config.scale;
+      const posY = config.logoY + entY + bobOffset * entScale;
+      const rotX = initialRotX + Math.sin(now * 0.0012) * 0.035;
+      const rotZ = Math.cos(now * 0.001) * 0.025;
+      const totalScale = config.scale * entScale;
 
-      // 2. Continuous vertical sinusoidal bobbing + entrance Y offset
-      const floatCycle = now * 0.0018;
-      const bobOffset = Math.sin(floatCycle) * 2.4 * config.scale;
-      logoGroup.position.y = config.logoY + entranceState.yOffset + bobOffset * entranceState.scale;
-
-      // 3. Dynamic entrance scale
-      const currentScale = Math.max(0, entranceState.scale);
-      logoGroup.scale.set(currentScale, currentScale, currentScale);
-
-      // 4. Subtle organic floating pitch & roll oscillation
-      const floatTiltX = initialRotX + Math.sin(now * 0.0012) * 0.035;
-      const floatRollZ = Math.cos(now * 0.0010) * 0.025;
-      logoGroup.rotation.x = floatTiltX;
-      logoGroup.rotation.z = floatRollZ;
+      makeModelAndNormal(0, posY, 0, rotX, rotY, rotZ, totalScale, modelMat, normMat);
+      mulMat4(vpMat, modelMat, mvpMat);
 
       const t0 = performance.now();
-      renderer.render(scene, camera);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(uMvp, false, mvpMat);
+      gl.uniformMatrix3fv(uNormMat, false, normMat);
+
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo0);
+      gl.drawElements(gl.TRIANGLES, PASS0_COUNT, gl.UNSIGNED_SHORT, 0);
+
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(-1, -1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo1);
+      gl.drawElements(gl.TRIANGLES, PASS1_COUNT, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
       const renderCostMs = performance.now() - t0;
 
       if (!signaledReady) {
@@ -315,13 +361,13 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
         onReadyRef.current?.();
       }
 
-      // If device software-rasterizes WebGL (>28ms/frame), ease cadence so main-thread input stays responsive
-      if (renderCostMs > 28) {
+      if (renderCostMs > 24) {
         slowFrames += 1;
-        if (slowFrames >= 3 && renderer.getPixelRatio() > 0.7) {
-          renderer.setPixelRatio(0.7);
+        if (slowFrames >= 2 && dpr > 1.25) {
+          dpr = 1.25;
+          syncCanvasSize();
         }
-        queueNextFrame(Math.min(420, Math.round(renderCostMs * 5)));
+        queueNextFrame(Math.min(480, Math.round(renderCostMs * 8)));
         return;
       }
 
@@ -350,27 +396,104 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
       io.observe(container);
     }
 
-    animId = requestAnimationFrame(animate);
+    let setupDone = false;
+    let fetchedBuf: ArrayBuffer | null = null;
+    let setupRaf = 0;
+    let uploadRaf = 0;
 
-    // Cleanup
+    function tryUploadMesh() {
+      if (isDestroyed || !gl || !setupDone || !fetchedBuf || !prog || meshReady || uploadRaf) return;
+      const buf = fetchedBuf;
+      fetchedBuf = null;
+      uploadRaf = requestAnimationFrame(() => {
+        uploadRaf = 0;
+        if (isDestroyed || !gl || !prog) return;
+        const mesh = decodeShopifyBuffer(buf);
+        vbo = gl.createBuffer();
+        ibo0 = gl.createBuffer();
+        ibo1 = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.vertexData, gl.STATIC_DRAW);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo0);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.idx0, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo1);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.idx1, gl.STATIC_DRAW);
+
+        const stride = 9 * 4;
+        const aPos = gl.getAttribLocation(prog, "aPos");
+        const aNorm = gl.getAttribLocation(prog, "aNorm");
+        const aColor = gl.getAttribLocation(prog, "aColor");
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(aNorm);
+        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+        gl.enableVertexAttribArray(aColor);
+        gl.vertexAttribPointer(aColor, 3, gl.FLOAT, false, stride, 6 * 4);
+
+        meshReady = true;
+        entranceStart = performance.now();
+        lastTime = entranceStart;
+        queueNextFrame();
+      });
+    }
+
+    fetch("/models/shopify-bag.bin")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed loading 3D model");
+        return res.arrayBuffer();
+      })
+      .then((buf) => {
+        if (isDestroyed) return;
+        fetchedBuf = buf;
+        tryUploadMesh();
+      })
+      .catch(() => {
+        if (!isDestroyed) setHasWebGLFallback(true);
+      });
+
+    setupRaf = requestAnimationFrame(() => {
+      setupRaf = 0;
+      if (isDestroyed || !gl) return;
+      vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+      fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+      prog = gl.createProgram();
+      if (!vs || !fs || !prog) {
+        setHasWebGLFallback(true);
+        return;
+      }
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        setHasWebGLFallback(true);
+        return;
+      }
+      gl.useProgram(prog);
+      uMvp = gl.getUniformLocation(prog, "uMvp");
+      uNormMat = gl.getUniformLocation(prog, "uNormMat");
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0);
+      syncCanvasSize();
+      setupDone = true;
+      tryUploadMesh();
+    });
+
     return () => {
       isDestroyed = true;
       io?.disconnect();
+      if (setupRaf) cancelAnimationFrame(setupRaf);
+      if (uploadRaf) cancelAnimationFrame(uploadRaf);
       if (animId) cancelAnimationFrame(animId);
       if (cooldownTimer) window.clearTimeout(cooldownTimer);
       window.removeEventListener("resize", onResize);
-
-      scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry.dispose();
-          if (Array.isArray(obj.material)) {
-            obj.material.forEach((m) => m.dispose());
-          } else {
-            obj.material.dispose();
-          }
-        }
-      });
-      renderer.dispose();
+      if (vbo) gl.deleteBuffer(vbo);
+      if (ibo0) gl.deleteBuffer(ibo0);
+      if (ibo1) gl.deleteBuffer(ibo1);
+      if (prog) gl.deleteProgram(prog);
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
     };
   }, []);
 
@@ -388,13 +511,14 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
           zIndex: 10,
         }}
       >
-        <Image
+        <img
           src="/images/brand/shopify-hero-logo.png"
           alt="Shopify Partner"
           title="Shopify Partner"
           width={280}
           height={320}
-          priority
+          loading="lazy"
+          decoding="async"
           style={{ objectFit: "contain" }}
         />
       </div>
@@ -416,7 +540,8 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
         userSelect: "none",
         touchAction: "pan-y",
         zIndex: 15,
-        filter: "drop-shadow(0 28px 38px rgba(0, 0, 0, 0.95)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.9))",
+        filter:
+          "drop-shadow(0 28px 38px rgba(0, 0, 0, 0.95)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.9))",
       }}
     >
       <canvas

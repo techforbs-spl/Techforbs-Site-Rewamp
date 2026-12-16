@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import "@/styles/not-found.css";
 import Link from "next/link";
 
 export default function NotFoundSceneV7() {

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { type BuildForCard } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
@@ -49,7 +48,25 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
   const [mobileRevealed, setMobileRevealed] = useState<Record<number, boolean>>({ 0: true });
-  const nearViewport = useNearViewport(sectionRef, "250px 0px");
+  const [scrollUnlocked, setScrollUnlocked] = useState(false);
+  const nearViewport = useNearViewport(sectionRef, "60px 0px");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.scrollY > 2) {
+      setScrollUnlocked(true);
+      return;
+    }
+    const unlock = () => setScrollUnlocked(true);
+    window.addEventListener("scroll", unlock, { once: true, passive: true });
+    window.addEventListener("wheel", unlock, { once: true, passive: true });
+    window.addEventListener("touchmove", unlock, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", unlock);
+      window.removeEventListener("wheel", unlock);
+      window.removeEventListener("touchmove", unlock);
+    };
+  }, []);
 
   const audienceStates = cards.map((card, idx) => ({
     key: card.id || `audience-${idx}`,
@@ -58,7 +75,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
   }));
 
   useEffect(() => {
-    if (!nearViewport || typeof window === "undefined") return;
+    if (!nearViewport || !scrollUnlocked || typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const slotEls = sectionRef.current?.querySelectorAll<HTMLElement>(".build-for__card-slot");
@@ -174,7 +191,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
       cancelled = true;
       revertFn?.();
     };
-  }, [nearViewport, cards.length]);
+  }, [nearViewport, scrollUnlocked, cards.length]);
 
   if (!hasExplicit && (!cmsBf.visible || cards.length === 0)) {
     return null;
@@ -187,7 +204,11 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
   };
 
   return (
-    <section ref={sectionRef} id={id} className={cx("section--build-for", className)}>
+    <section
+      ref={sectionRef}
+      id={id}
+      className={cx("section--build-for", !scrollUnlocked && "tf-cv-defer", className)}
+    >
       <div className="spacer-42"></div>
       <div className="build-for__seciton-overlay-wrap">
         <div className="build-for__seciton-overlay"></div>
@@ -264,7 +285,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
 
           {/* All Viewports: Vertical MindMarket-Style Sticky Stacking Card Deck */}
           <div className="build-for__inner-right">
-            {cards.map((card, idx) => (
+            {(scrollUnlocked ? cards : cards.slice(0, 1)).map((card, idx) => (
               <div
                 key={card.id || `${card.title}-${idx}`}
                 className="build-for__card-slot"
@@ -280,9 +301,9 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                 >
                   <div className="build-for__card-head">
                     <div className="build-for__card-head-left">
-                      <Image
+                      <img
                         loading="lazy"
-                        unoptimized={!card.icon.startsWith("/images/")}
+                        decoding="async"
                         src={card.icon}
                         alt={card.title}
                         title={card.title}
@@ -296,11 +317,16 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                       <div className="cms-tag is-bigger">{card.tag}</div>
                     </div>
                   </div>
-                  <Image
+                  <img
                     loading="lazy"
-                    sizes="(max-width: 991px) 92vw, 480px"
-                    unoptimized={!card.image.startsWith("/images/")}
+                    decoding="async"
                     src={card.image}
+                    srcSet={
+                      card.image.startsWith("/images/ui/6aab97") && card.image.endsWith(".webp") && !card.image.endsWith("-p-500.webp")
+                        ? `${card.image.replace(/\.webp$/, "-p-500.webp")} 500w, ${card.image} 1114w`
+                        : undefined
+                    }
+                    sizes="(max-width: 991px) 92vw, 480px"
                     alt={card.title}
                     title={card.title}
                     width={1114}

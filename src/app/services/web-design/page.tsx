@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/styles/inner-pages.css";
 import {
   Navbar,
   BrandLogos,

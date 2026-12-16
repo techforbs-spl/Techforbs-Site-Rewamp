@@ -1,20 +1,14 @@
-import React, { Suspense } from "react";
+import React from "react";
+import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import Navbar from "@/components/navigation/Navbar";
 import HeroSection from "@/components/hero/HeroSection";
-import WhoWeBuildFor from "@/components/who-we-build-for/WhoWeBuildFor";
-import BrandLogos from "@/components/brand-logos/BrandLogos";
-import CustomersSection from "@/components/customers/CustomersSection";
-import SolutionsSection from "@/components/solutions/SolutionsSection";
-import HomeSolutionsPortfolioStage from "@/components/solutions/HomeSolutionsPortfolioStage";
-import PortfolioSection from "@/components/portfolio/PortfolioSection";
-import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
-import TeamSection from "@/components/team/TeamSection";
-import FaqSection from "@/components/faq/FaqSection";
-import ContactSection from "@/components/contact/ContactSection";
-import Footer from "@/components/footer/Footer";
 import SmoothScroll from "@/components/smooth-scroll/SmoothScroll";
+import { HomeStageGate, HomeLowerGate } from "@/components/home/HomeDeferredStages";
 import { buildPageMetadata, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
+
+const HomeUpperSections = dynamic(() => import("@/components/home/HomeUpperSections"), { ssr: true });
+const Footer = dynamic(() => import("@/components/footer/Footer"), { ssr: true });
 
 export const revalidate = 60;
 
@@ -35,59 +29,31 @@ export const metadata: Metadata = buildPageMetadata({
 export default function HomePage() {
   return (
     <SmoothScroll>
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero/hero-section-mobile.webp"
+        media="(max-width: 767px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero/hero-section-image-extended.webp"
+        media="(min-width: 768px)"
+        fetchPriority="high"
+      />
       <div className="relative min-h-screen bg-[#101010] text-white selection:bg-[#00e5ff] selection:text-black">
-        {/* Navigation Bar */}
         <Navbar />
 
-        {/* Main Content Area */}
         <main className="relative z-10 flex flex-col">
-          {/* 1. Hero Section (Change 01, 02, 07) */}
           <HeroSection />
-
-          {/* 2. Who We Build For */}
-          <Suspense>
-            <WhoWeBuildFor />
-          </Suspense>
-
-          {/* 3. Brand Logos (Change 08) */}
-          <Suspense>
-            <BrandLogos />
-          </Suspense>
-
-          {/* 4. Our Customers (Change 09) */}
-          <Suspense>
-            <CustomersSection />
-          </Suspense>
-
-          {/* 5, 6 & 7. What We Do + Dual Half-Circle Portfolio + Testimonials Stage */}
-          <Suspense>
-            <HomeSolutionsPortfolioStage>
-              <SolutionsSection />
-              <PortfolioSection />
-              <TestimonialsSection />
-            </HomeSolutionsPortfolioStage>
-          </Suspense>
-
-          {/* 8. Our Team */}
-          <Suspense>
-            <TeamSection />
-          </Suspense>
-
-          {/* 9. Frequently Asked Questions (FAQ) */}
-          <Suspense>
-            <FaqSection />
-          </Suspense>
-
-          {/* 10. Contact Section */}
-          <Suspense>
-            <ContactSection />
-          </Suspense>
+          <HomeUpperSections />
+          <HomeStageGate />
+          <HomeLowerGate />
         </main>
 
-        {/* Footer */}
-        <Suspense>
-          <Footer />
-        </Suspense>
+        <Footer />
       </div>
     </SmoothScroll>
   );

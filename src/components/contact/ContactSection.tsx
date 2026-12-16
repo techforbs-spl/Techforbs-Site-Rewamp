@@ -239,7 +239,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
   const rightColRef = useRef<HTMLDivElement | null>(null);
   const marqueeWrapRef = useRef<HTMLDivElement | null>(null);
 
-  const nearViewport = useNearViewport(sectionRef, "550px 0px");
+  const nearViewport = useNearViewport(sectionRef, "650px 0px");
   const siteKeyRef = useRef<string>(BUILD_TIME_SITE_KEY || FALLBACK_RECAPTCHA_SITE_KEY);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -286,28 +286,8 @@ export default function ContactSection(props: ContactSectionProps = {}) {
     el?.addEventListener("focusin", onInteract, { once: true });
     el?.addEventListener("pointerdown", onInteract, { once: true });
 
-    let io: IntersectionObserver | null = null;
-    if (el && typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            io?.disconnect();
-            void initRecaptcha();
-          }
-        },
-        { rootMargin: "450px 0px" }
-      );
-      io.observe(el);
-    }
-
-    const idleTimer = window.setTimeout(() => {
-      void initRecaptcha();
-    }, 8500);
-
     return () => {
       cancelled = true;
-      io?.disconnect();
-      window.clearTimeout(idleTimer);
       el?.removeEventListener("focusin", onInteract);
       el?.removeEventListener("pointerdown", onInteract);
     };
@@ -875,8 +855,12 @@ export default function ContactSection(props: ContactSectionProps = {}) {
               />
 
               <div ref={colsRef} className="contact__content-cols">
-                {renderDesktopLeft()}
-                {renderRightFormAndMobile()}
+                {nearViewport ? (
+                  <>
+                    {renderDesktopLeft()}
+                    {renderRightFormAndMobile()}
+                  </>
+                ) : null}
               </div>
             </div>
           </div>

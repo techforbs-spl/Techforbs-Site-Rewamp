@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -17,6 +18,7 @@ import {
   PORTFOLIO_SHOWCASE_DATA,
   type PortfolioShowcaseItem,
 } from "@/data/siteData";
+import { expandPortfolioFromSsr, expandSiteCmsFromSsr } from "@/lib/cmsCompact";
 
 const CMS_CHANNEL_NAME = "techforbs-cms-sync";
 const CMS_PING_STORAGE_KEY = "techforbs_cms_last_update";
@@ -60,8 +62,8 @@ export function SiteCmsProvider({
   initialPortfolio,
   children,
 }: {
-  initialCms: SiteCmsConfig;
-  initialPortfolio: PortfolioShowcaseItem[];
+  initialCms: Partial<SiteCmsConfig> | SiteCmsConfig | null;
+  initialPortfolio: PortfolioShowcaseItem[] | null;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -69,8 +71,14 @@ export function SiteCmsProvider({
   const [livePortfolio, setLivePortfolio] = useState<PortfolioShowcaseItem[] | null>(null);
   const lastSyncRef = useRef<string>("");
 
-  const cms = liveCms ?? initialCms;
-  const portfolioItems = livePortfolio ?? initialPortfolio;
+  const expandedInitialCms = useMemo(() => expandSiteCmsFromSsr(initialCms), [initialCms]);
+  const expandedInitialPortfolio = useMemo(
+    () => expandPortfolioFromSsr(initialPortfolio),
+    [initialPortfolio]
+  );
+
+  const cms = liveCms ?? expandedInitialCms;
+  const portfolioItems = livePortfolio ?? expandedInitialPortfolio;
 
   const pullFreshFromServer = useCallback(async () => {
     try {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import "@/styles/inner-pages.css";
 
 interface PrivatePdfViewerProps {
   slug: string;
