@@ -216,7 +216,7 @@ function GlobalDeliveryHubList({
  */
 export default function ContactSection(props: ContactSectionProps = {}) {
   const pathname = usePathname();
-  const enableExpand = props.expandOnScroll ?? pathname === "/";
+  const enableExpand = props.expandOnScroll ?? true;
   const { cms } = useSiteCms();
   const cmsContact = cms.home.contact;
   const hasExplicit = Boolean(props.label || props.title || props.subtitle);
@@ -377,9 +377,9 @@ export default function ContactSection(props: ContactSectionProps = {}) {
 
       const measureTargetSize = () => {
         const prevColsW = cols.style.width;
-        const w = Math.max(stage.clientWidth, 320);
+        const w = Math.max(stage.clientWidth, 300);
         cols.style.width = `${w.toFixed(1)}px`;
-        const h = Math.max(cols.scrollHeight, 440);
+        const h = Math.max(cols.scrollHeight, window.innerWidth <= 991 ? 480 : 440);
         cols.style.width = prevColsW;
         cachedFullW = w;
         cachedFullH = h;
@@ -474,7 +474,7 @@ export default function ContactSection(props: ContactSectionProps = {}) {
         const st = ScrollTrigger.create({
           trigger: stage,
           start: "top 90%",
-          end: "top 20%",
+          end: "top 32%",
           scrub: 0.45,
           invalidateOnRefresh: true,
           onUpdate: (self) => applyExpansion(self.progress),
@@ -490,9 +490,32 @@ export default function ContactSection(props: ContactSectionProps = {}) {
         };
         window.addEventListener("resize", handleResize);
 
+        let roDebounce: number | undefined;
+        let prevColsH = cols.scrollHeight;
+        const ro =
+          typeof ResizeObserver !== "undefined"
+            ? new ResizeObserver(() => {
+                const nextH = cols.scrollHeight;
+                if (Math.abs(nextH - prevColsH) > 4) {
+                  prevColsH = nextH;
+                  if (roDebounce !== undefined) window.clearTimeout(roDebounce);
+                  roDebounce = window.setTimeout(() => {
+                    if (!cancelled) {
+                      measureTargetSize();
+                      applyExpansion(st.progress);
+                    }
+                  }, 100);
+                }
+              })
+            : null;
+        ro?.observe(cols);
+        ro?.observe(stage);
+
         applyExpansion(st.progress);
 
         return () => {
+          ro?.disconnect();
+          if (roDebounce !== undefined) window.clearTimeout(roDebounce);
           window.removeEventListener("resize", handleResize);
           st.kill();
         };

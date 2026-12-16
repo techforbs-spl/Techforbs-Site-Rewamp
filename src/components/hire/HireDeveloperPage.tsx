@@ -282,7 +282,6 @@ export default function HireDeveloperPage({
               ================================================================= */}
           <section className="tf-hire-section tf-portal-section-rel">
             <PortalBgDecor />
-            <div className="spacer-120" />
             <div className="container-1116">
               <div className="tf-hire-why-header">
                 <div className="body-smaller text-uppercase section-label">
@@ -337,7 +336,6 @@ export default function HireDeveloperPage({
                 </div>
               </div>
             </div>
-            <div className="spacer-120" />
           </section>
 
           {/* =================================================================

@@ -188,7 +188,6 @@ export default function AboutPageView() {
               ================================================================= */}
           <section className="tf-hire-section tf-portal-section-rel tf-hire-sticky-safe">
             <PortalBgDecor />
-            <div className="spacer-120" />
             <div className="container-1116">
               <div className="tf-about-services-split">
                 <div className="tf-about-services-left">
@@ -222,7 +221,6 @@ export default function AboutPageView() {
                 </div>
               </div>
             </div>
-            <div className="spacer-120" />
           </section>
 
           {/* =================================================================

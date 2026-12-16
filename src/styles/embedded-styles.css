@@ -542,8 +542,7 @@
             position: relative;
           }
 
-          .case-content-text ul li:after,
-          .r-text_grid-list ul li:after {
+          .case-content-text ul li:after {
             content: "";
             position: absolute;
             left: -1rem;

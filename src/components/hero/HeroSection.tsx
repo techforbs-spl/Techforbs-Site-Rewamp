@@ -335,22 +335,23 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         const textLayer = textFlightLayerRef.current;
         if (!textLayer || !manifesto || !buildForLeft) return;
 
-        const isMobileLayout = window.innerWidth <= 991;
+        const curVw = window.innerWidth;
+        const isMobileLayout = curVw <= 991;
         const staticPieces = manifesto.querySelectorAll<HTMLElement>(".hero-br-fade");
         const srcChars = manifesto.querySelectorAll<HTMLElement>("[data-hero-src-char]");
         const destChars = buildForLeft.querySelectorAll<HTMLElement>("[data-bf-char]");
 
-        if (isMobileLayout || prefersReducedMotion || p <= 0.02 || p >= 0.95) {
+        if (prefersReducedMotion || p <= 0.015 || p >= 0.96) {
           textLayer.style.opacity = "0";
           manifesto.style.opacity =
-            p <= 0.04 || isMobileLayout || prefersReducedMotion ? "1" : "0";
+            p <= 0.035 || prefersReducedMotion ? "1" : "0";
           staticPieces.forEach((el) => {
             el.style.opacity = "1";
           });
           srcChars.forEach((el) => {
             el.style.opacity = "1";
           });
-          const sec2Visible = isMobileLayout || prefersReducedMotion || p >= 0.91;
+          const sec2Visible = prefersReducedMotion || p >= 0.91;
           buildForLeft.style.opacity = sec2Visible ? "1" : "0";
           destChars.forEach((el) => {
             el.style.opacity = sec2Visible ? "1" : "0";
@@ -385,7 +386,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         }
 
         manifesto.style.opacity = "1";
-        const restFade = 1 - clamp01((p - 0.02) / 0.14);
+        const restFade = 1 - clamp01((p - 0.015) / 0.14);
         staticPieces.forEach((el) => {
           el.style.opacity = restFade.toFixed(3);
         });
@@ -400,6 +401,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         const srcFont = cachedSrcFont;
         const destFont = cachedDestFont;
         const targetScale = destFont / Math.max(1, srcFont);
+        const mobileSpreadScale = isMobileLayout ? Math.max(0.42, (curVw - 64) / 520) : 1;
 
         for (const { seed, idx, flightChar, destChar, srcRect, destRect } of measurements) {
           const tokT = clamp01((p - 0.04 + seed.timeOffset) / 0.84);
@@ -423,8 +425,10 @@ export default function HeroSection(props: HeroSectionProps = {}) {
           const baseY = srcRect.top + (destRect.top - srcRect.top) * ease;
 
           const scatter = Math.pow(Math.sin(tokT * Math.PI), 0.85);
-          const curX = baseX + seed.randX * scatter;
-          const curY = baseY + seed.randY * scatter;
+          const rawOffsetX = isMobileLayout ? (seed.randX - 160) * mobileSpreadScale : seed.randX;
+          const rawOffsetY = isMobileLayout ? seed.randY * 0.65 : seed.randY;
+          const curX = Math.max(12, Math.min(curVw - 28, baseX + rawOffsetX * scatter));
+          const curY = baseY + rawOffsetY * scatter;
           const curRot = seed.randRot * scatter;
 
           const baseScale = 1 + (targetScale - 1) * ease;
@@ -458,7 +462,8 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       const st = ScrollTrigger.create({
         trigger: root,
         start: "top top",
-        end: () => `+=${Math.round(Math.max(480, root.offsetHeight * 0.86))}`,
+        end: () =>
+          `+=${Math.round(Math.max(380, root.offsetHeight * (window.innerWidth <= 991 ? 0.78 : 0.86)))}`,
         scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => updateTextScatter(self.progress),
