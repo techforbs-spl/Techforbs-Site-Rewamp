@@ -8002,13 +8002,41 @@ main {
   margin-bottom: 0.45rem !important;
 }
 
+.tf-article-page .article__rich li:empty {
+  display: none !important;
+}
+
+.tf-article-page .article__rich figure,
+.tf-article-page .article__rich figure.wp-caption {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 1.75rem 0 !important;
+}
+
 .tf-article-page .article__rich img {
   display: block;
-  max-width: 100%;
-  height: auto;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
   border-radius: 1rem;
   margin: 1.75rem auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tf-article-page .article__rich figure img {
+  margin: 0 !important;
+}
+
+.tf-article-page .article__rich figcaption,
+.tf-article-page .article__rich .wp-caption-text {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 0.75rem !important;
+  text-align: center !important;
+  color: rgba(255, 255, 255, 0.68) !important;
+  font-size: 0.9rem !important;
+  line-height: 1.4 !important;
 }
 
 .tf-article-page .article__rich pre,
