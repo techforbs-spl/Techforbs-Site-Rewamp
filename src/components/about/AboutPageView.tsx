@@ -11,6 +11,7 @@ import SmoothScroll from "../smooth-scroll/SmoothScroll";
 import HireFaqAccordion from "../hire/HireFaqAccordion";
 import AboutClientInteractions from "./AboutClientInteractions";
 import PortalBgDecor from "../services/PortalBgDecor";
+import BreadcrumbSchema from "../seo/BreadcrumbSchema";
 import { StatMetricCard } from "../hire/StatMetricHelpers";
 import {
   ABOUT_HERO,
@@ -31,6 +32,12 @@ export default function AboutPageView() {
   return (
     <SmoothScroll>
       <div className="tf-about-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: "About TechForbs", path: "/about" },
+          ]}
+        />
         <Navbar />
         <AboutClientInteractions />
 

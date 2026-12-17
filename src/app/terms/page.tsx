@@ -114,6 +114,7 @@ export default function TermsOfUsePage() {
       eyebrow="Terms & Conditions"
       title="Terms & Conditions"
       subtitle="Terms of Service Agreement governing your use of www.techforbs.com."
+      path="/terms"
       lastUpdated="December 7, 2026"
       otherLegalLink={{ href: "/privacy", label: "Privacy Policy" }}
       sections={TERMS_SECTIONS}

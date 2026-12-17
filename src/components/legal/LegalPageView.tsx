@@ -6,6 +6,7 @@ import Link from "next/link";
 import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/footer/Footer";
 import SmoothScroll from "@/components/smooth-scroll/SmoothScroll";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 export interface LegalSectionItem {
   id: string;
@@ -18,6 +19,7 @@ export interface LegalPageViewProps {
   eyebrow: string;
   title: string;
   subtitle: string;
+  path?: string;
   lastUpdated: string;
   otherLegalLink: {
     href: string;
@@ -36,10 +38,12 @@ export default function LegalPageView({
   eyebrow,
   title,
   subtitle,
+  path,
   lastUpdated,
   otherLegalLink,
   sections,
 }: LegalPageViewProps) {
+  const canonicalPath = path || (title.toLowerCase().includes("term") ? "/terms" : "/privacy");
   const tocItems = useMemo(
     () => [
       ...sections.map((s) => ({ id: s.id, title: s.title })),
@@ -172,6 +176,12 @@ export default function LegalPageView({
   return (
     <SmoothScroll>
       <div className="tf-legal-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: title, path: canonicalPath },
+          ]}
+        />
         <Navbar />
 
         <main>

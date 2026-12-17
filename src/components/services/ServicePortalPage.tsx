@@ -1,6 +1,7 @@
 import React from "react";
 import "@/styles/inner-pages.css";
 import PortalBgDecor from "./PortalBgDecor";
+import BreadcrumbSchema from "../seo/BreadcrumbSchema";
 import {
   Navbar,
   ContactSection,
@@ -493,13 +494,38 @@ function renderSectionBody(section: PortalSectionData) {
   }
 }
 
+const SERVICE_BREADCRUMB_LABELS: Record<string, string> = {
+  "web-development": "Web Development",
+  "it-consultation": "IT Consultation",
+  "api-integrations": "API Integrations",
+  "custom-software": "Custom Software",
+  "ecommerce-development": "E-commerce Development",
+  "shopify-services": "Shopify Services",
+  "ui-ux-design": "UI/UX Design",
+  "digital-marketing": "Digital Marketing",
+  "website-optimization": "Website Optimization",
+  "email-marketing": "Email Marketing",
+  "mobile-development": "Mobile Development",
+  "ai-automation": "AI & Automation",
+};
+
 /**
  * Modular Portal-Style Inner Service Page renderer matching `/services/wordpress-services`.
  */
 export default function ServicePortalPage({ config }: { config: ServicePortalConfig }) {
+  const serviceLabel =
+    SERVICE_BREADCRUMB_LABELS[config.slug] ||
+    `${config.hero.kickerTop} ${config.hero.kickerBottom}`.trim();
+
   return (
     <SmoothScroll>
       <div className="tf-wp-portal-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: serviceLabel, path: `/services/${config.slug}` },
+          ]}
+        />
         <Navbar />
         <WordPressPortalInteractions />
 

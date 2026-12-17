@@ -334,8 +334,14 @@ function sanitizeCaseStudyAssets(study: PortfolioCaseStudy): PortfolioCaseStudy 
     typeof study.quoteAuthorRole === "string"
       ? study.quoteAuthorRole.replace(/,\s*TechForbs$/i, "").trim()
       : "Founder & Director";
+  const rawWebsiteUrl = typeof study.websiteUrl === "string" ? study.websiteUrl.trim() : "";
+  // Adëeva Nutritionals migrated/combined into Bodhi Health; keep legacy URL records clean.
+  const websiteUrl = /^https?:\/\/(www\.)?adeeva\.com(\/.*)?$/i.test(rawWebsiteUrl)
+    ? "https://bodhihealth.com"
+    : rawWebsiteUrl;
   return {
     ...study,
+    websiteUrl,
     heroImage: resolveVerifiedAssetUrl(study.heroImage, fallbackHero),
     challengeImage: resolveVerifiedAssetUrl(study.challengeImage, fallbackChallenge),
     implementationImage: resolveVerifiedAssetUrl(study.implementationImage, fallbackImpl),

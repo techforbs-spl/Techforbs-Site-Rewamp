@@ -44,6 +44,7 @@ export default function PrivacyPolicyPage() {
       eyebrow="Privacy Policy"
       title="Privacy Policy"
       subtitle="Cancellation and Refund Policy — TechForbs Services Private Limited."
+      path="/privacy"
       lastUpdated="December 7, 2026"
       otherLegalLink={{ href: "/terms", label: "Terms & Conditions" }}
       sections={PRIVACY_SECTIONS}

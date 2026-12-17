@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Navbar, CtaBanner, ContactSection, Footer, SmoothScroll } from "@/components";
 import { BlogDetailView } from "@/components/blog/BlogDetailView";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { ADMIN_COOKIE_NAME, verifySessionToken } from "@/lib/adminAuth";
 import { readBlogPostBySlug, readPublishedBlogPosts } from "@/lib/blogStore";
 import { buildPageMetadata } from "@/lib/seo";
@@ -91,6 +92,13 @@ export default async function BlogPostPage({
   return (
     <SmoothScroll>
       <div className="tf-article-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]}
+        />
         <Navbar />
 
         <main itemType="https://schema.org/BlogPosting" itemScope>

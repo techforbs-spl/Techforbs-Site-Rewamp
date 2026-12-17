@@ -18,6 +18,7 @@ import CtaBanner from "@/components/cta/CtaBanner";
 import ContactSection from "@/components/contact/ContactSection";
 import Footer from "@/components/footer/Footer";
 import SmoothScroll from "@/components/smooth-scroll/SmoothScroll";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 export interface PortfolioPageViewProps {
   items?: PortfolioShowcaseItem[];
@@ -321,6 +322,12 @@ export default function PortfolioPageView({
   return (
     <SmoothScroll>
       <div ref={rootRef} className="tf-portfolio-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Portfolio", path: "/portfolio" },
+          ]}
+        />
         <Navbar />
 
         <main>

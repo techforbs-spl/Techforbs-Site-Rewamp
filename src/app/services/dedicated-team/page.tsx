@@ -13,6 +13,7 @@ import {
   TestimonialsSection,
 } from "@/components";
 import { DEDICATED_TEAM_ECOSYSTEM } from "@/data/siteData";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -34,6 +35,12 @@ export default function DedicatedTeamPage() {
   return (
     <SmoothScroll>
       <div className="relative min-h-screen bg-[#101010] text-white selection:bg-[#00e5ff] selection:text-black">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Dedicated Engineering Teams", path: "/services/dedicated-team" },
+          ]}
+        />
         <Navbar />
         <ServiceClientInteractions />
 

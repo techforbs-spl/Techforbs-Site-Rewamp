@@ -129,7 +129,7 @@ export const PORTFOLIO_CASE_STUDIES: Record<string, PortfolioCaseStudy> = {
     heroImage: "/images/portfolio/details/02-adeeva/tf-adeeva.webp",
     aboutHeading:
       "Founded in Canada by Dr. James Meschino (DC, MS, ROHP), Adëeva Nutritionals partnered with TechForbs to build both its secure North American D2C store and a practitioner-gated wholesale platform for healthcare clinics.",
-    websiteUrl: "https://adeeva.com",
+    websiteUrl: "https://bodhihealth.com",
     challengeHeading: "Uniting evidence-based clinical science with strict B2B/D2C pricing rules",
     challengeParagraphs: [
       "Unlike generic supplement brands, every Adëeva formulation—from All-in-One Multi-Vitamin & Mineral to Adrnl Support Complex, Bone-Support Formula, Cardio Essentials, and Chole Forte—reflects exact dosages validated in human clinical studies.",

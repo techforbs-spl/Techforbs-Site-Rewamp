@@ -11,6 +11,7 @@ import HireFaqAccordion from "./HireFaqAccordion";
 import HireMonumentEmblem from "./HireMonumentEmblem";
 import HireClientInteractions from "./HireClientInteractions";
 import PortalBgDecor from "../services/PortalBgDecor";
+import BreadcrumbSchema from "../seo/BreadcrumbSchema";
 import { StatMetricCard } from "./StatMetricHelpers";
 import type { HeroIconKind } from "@/data/servicePortalTypes";
 import type { HireDeveloperConfig } from "@/data/hireDevelopers";
@@ -100,10 +101,17 @@ export default function HireDeveloperPage({
   config: HireDeveloperConfig;
 }) {
   const isFiveCols = config.numbers.stats.length >= 5;
+  const pageBreadcrumbLabel = config.metaTitle.split("|")[0]?.trim() || config.hero.kicker;
 
   return (
     <SmoothScroll>
       <div className="tf-wp-portal-page tf-hire-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: pageBreadcrumbLabel, path: `/${config.slug}` },
+          ]}
+        />
         <Navbar />
         <HireClientInteractions />
 

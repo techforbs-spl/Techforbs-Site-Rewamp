@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 declare global {
   interface Window {
@@ -10,64 +11,27 @@ declare global {
 }
 
 /**
- * Queues GA4 pageview hits immediately into `dataLayer` and defers fetching
- * `gtag.js` until the first user interaction (or post-TTI idle) so third-party
- * analytics never blocks initial rendering or Total Blocking Time.
+ * Tracks client-side App Router navigation pageviews via the global GA4 `gtag`
+ * initialized in `RootLayout` SSR HTML.
  */
 export default function GoogleAnalytics({ measurementId }: { measurementId: string }) {
+  const pathname = usePathname();
+  const isFirstRender = useRef(true);
+
   useEffect(() => {
     if (!measurementId || typeof window === "undefined") return;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
 
-    window.dataLayer = window.dataLayer || [];
-    const gtag = (...args: unknown[]) => {
-      window.dataLayer?.push(args);
-    };
-    window.gtag = gtag;
-    gtag("js", new Date());
-    gtag("config", measurementId);
-
-    let loaded = false;
-    const loadScript = () => {
-      if (loaded) return;
-      loaded = true;
-      cleanupListeners();
-
-      if (document.getElementById("tf-ga4-gtag")) return;
-      const script = document.createElement("script");
-      script.id = "tf-ga4-gtag";
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-      document.head.appendChild(script);
-    };
-
-    const events: (keyof WindowEventMap)[] = [
-      "pointerdown",
-      "keydown",
-      "touchstart",
-      "scroll",
-      "mousemove",
-    ];
-    const cleanupListeners = () => {
-      events.forEach((ev) => window.removeEventListener(ev, loadScript));
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") loadScript();
-    };
-
-    events.forEach((ev) =>
-      window.addEventListener(ev, loadScript, { once: true, passive: true })
-    );
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    // Passive fallback after TTI quiet window settles so silent sessions still record.
-    const fallbackTimer = window.setTimeout(loadScript, 13500);
-
-    return () => {
-      window.clearTimeout(fallbackTimer);
-      cleanupListeners();
-    };
-  }, [measurementId]);
+    if (typeof window.gtag === "function") {
+      window.gtag("config", measurementId, { page_path: pathname });
+    } else {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(["config", measurementId, { page_path: pathname }]);
+    }
+  }, [measurementId, pathname]);
 
   return null;
 }

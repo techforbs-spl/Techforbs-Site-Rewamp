@@ -160,7 +160,21 @@ export default async function RootLayout({
             {children}
           </SiteCmsProvider>
         </div>
-        {GA_MEASUREMENT_ID ? <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} /> : null}
+        {GA_MEASUREMENT_ID ? (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
+            />
+            <script
+              id="tf-ga4-init"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(GA_MEASUREMENT_ID).replace(/</g, "\\u003c")});`,
+              }}
+            />
+            <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+          </>
+        ) : null}
       </body>
     </html>
   );

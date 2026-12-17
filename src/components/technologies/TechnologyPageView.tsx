@@ -18,6 +18,7 @@ import FaqSection from "../faq/FaqSection";
 import ContactSection from "../contact/ContactSection";
 import Footer from "../footer/Footer";
 import SmoothScroll from "../smooth-scroll/SmoothScroll";
+import BreadcrumbSchema from "../seo/BreadcrumbSchema";
 
 function BlueCheckBadgeIcon() {
   return (
@@ -203,9 +204,18 @@ export default function TechnologyPageView({
       : config.slug === "shopify"
       ? SHOPIFY_PORTFOLIO_DATA
       : PORTFOLIO_DATA);
+  const pageBreadcrumbLabel =
+    config.meta.title.split("|")[0]?.replace(/\s*-\s*TechForbs$/i, "").trim() ||
+    config.ctaBanner.titleAccent;
   return (
     <SmoothScroll>
       <div className="tf-tech-page relative min-h-screen bg-[#101010] text-white selection:bg-[#00e5ff] selection:text-black">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: pageBreadcrumbLabel, path: `/technologies/${config.slug}` },
+          ]}
+        />
         <Navbar />
 
         <main className="relative z-10 flex flex-col">

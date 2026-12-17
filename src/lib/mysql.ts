@@ -286,6 +286,29 @@ async function migrateLegacyPortfolioSlugsInMysql(pool: Pool): Promise<void> {
         }
       }
     }
+
+    // Update retired adeeva.com URL to combined bodhihealth.com domain in persisted case study JSON
+    const [adeevaRows] = await pool.query<CaseStudyRow[]>(
+      "SELECT id, study_json FROM portfolio_case_studies WHERE id = ?",
+      ["adeeva-nutritionals"]
+    );
+    if (adeevaRows.length > 0 && /adeeva\.com/i.test(adeevaRows[0].study_json)) {
+      try {
+        const parsed = JSON.parse(adeevaRows[0].study_json) as Record<string, unknown>;
+        if (
+          typeof parsed.websiteUrl === "string" &&
+          /^https?:\/\/(www\.)?adeeva\.com(\/.*)?$/i.test(parsed.websiteUrl.trim())
+        ) {
+          parsed.websiteUrl = "https://bodhihealth.com";
+          await pool.query("UPDATE portfolio_case_studies SET study_json = ? WHERE id = ?", [
+            JSON.stringify(parsed),
+            "adeeva-nutritionals",
+          ]);
+        }
+      } catch {
+        // Ignore malformed JSON row
+      }
+    }
   } catch (err) {
     console.warn("[mysql] Legacy slug migration skipped:", err);
     global.__techforbsLegacySlugsMigrated = false;

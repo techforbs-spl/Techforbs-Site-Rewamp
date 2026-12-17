@@ -4,6 +4,7 @@ import "@/styles/blog-templates.css";
 import { Navbar, CtaBanner, ContactSection, Footer, SmoothScroll } from "@/components";
 import BlogClientInteractions from "@/components/blog/BlogClientInteractions";
 import { BlogIndexView } from "@/components/blog/BlogIndexView";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { readBlogPageSettings, readPublishedBlogPosts } from "@/lib/blogStore";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -25,6 +26,12 @@ export default async function BlogPage() {
   return (
     <SmoothScroll>
       <div className="tf-blog-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+          ]}
+        />
         <Navbar />
         <BlogClientInteractions />
 

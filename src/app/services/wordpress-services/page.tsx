@@ -8,6 +8,7 @@ import {
   SmoothScroll,
   WordPressPortalInteractions,
 } from "@/components";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -296,6 +297,12 @@ export default function WordPressServicesPage() {
   return (
     <SmoothScroll>
       <div className="tf-wp-portal-page">
+        <BreadcrumbSchema
+          items={[
+            { name: "Home", path: "/" },
+            { name: "WordPress Services", path: "/services/wordpress-services" },
+          ]}
+        />
         <Navbar />
         <WordPressPortalInteractions />
 
