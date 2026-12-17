@@ -8,7 +8,7 @@ import {
   verifySessionToken,
 } from "@/lib/adminAuth";
 import { isMysqlConfigured } from "@/lib/mysql";
-import { readBlogPostsWithSource } from "@/lib/blogStore";
+import { readBlogPageSettings, readBlogPostsWithSource } from "@/lib/blogStore";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,10 @@ export default async function BlogAdminPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   const authenticated = await verifySessionToken(token);
-  const { posts, source } = await readBlogPostsWithSource();
+  const [{ posts, source }, pageSettings] = await Promise.all([
+    readBlogPostsWithSource(),
+    readBlogPageSettings(),
+  ]);
 
   return (
     <BlogAdminView
@@ -34,6 +37,7 @@ export default async function BlogAdminPage() {
       mysqlConfigured={isMysqlConfigured()}
       initialPosts={posts}
       initialSource={source}
+      initialPageSettings={pageSettings}
     />
   );
 }

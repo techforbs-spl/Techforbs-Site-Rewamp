@@ -504,7 +504,7 @@ export function WordPressBodyEditor({
               <input
                 ref={inlineFileInputRef}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+                accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml"
                 style={{ display: "none" }}
                 onChange={handleInlineFilePick}
               />

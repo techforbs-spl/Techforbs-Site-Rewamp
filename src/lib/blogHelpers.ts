@@ -67,3 +67,11 @@ export function extractBlogExcerpt(html: string, maxLength = 180): string {
   const lastSpace = slice.lastIndexOf(" ");
   return `${(lastSpace > 80 ? slice.slice(0, lastSpace) : slice).trim()}...`;
 }
+
+/**
+ * Ensures TechForbs brand capitalization stays consistent (both T and F capitalized)
+ * across titles, body copy, image metadata, and SEO descriptions while leaving URLs intact.
+ */
+export function enforceTechForbsCasing(text: string): string {
+  return text.replace(/(?<![/.@-])\btechforbs\b/gi, "TechForbs");
+}

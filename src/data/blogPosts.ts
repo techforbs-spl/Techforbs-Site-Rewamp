@@ -1,4 +1,34 @@
+import type {
+  BlogDetailTemplateId,
+  BlogIndexTemplateId,
+  BlogPageSettings,
+} from "./blogTemplates";
+
+export type {
+  BlogDetailTemplateId,
+  BlogIndexTemplateId,
+  BlogPageSettings,
+};
+
 export type BlogPostStatus = "published" | "draft";
+
+export interface BlogResearchSource {
+  title: string;
+  url: string;
+  publisher: string;
+  publishedAt?: string;
+}
+
+export interface BlogGenerationMeta {
+  topic: string;
+  audience: string;
+  format: string;
+  domainAnswer: string;
+  tone: string;
+  originalityScore: number;
+  sourcesAnalyzed: number;
+  generatedAt: string;
+}
 
 export interface BlogPost {
   slug: string;
@@ -16,6 +46,10 @@ export interface BlogPost {
   status?: BlogPostStatus;
   tags?: string[];
   updatedAt?: string;
+  templateId?: BlogDetailTemplateId;
+  copyrightNotice?: string;
+  researchSources?: BlogResearchSource[];
+  generationMeta?: BlogGenerationMeta;
 }
 
 export const TECHFORBS_BLOG_POSTS: BlogPost[] = [

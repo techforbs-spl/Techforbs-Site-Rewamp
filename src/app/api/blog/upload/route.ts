@@ -16,6 +16,7 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/webp": ".webp",
   "image/gif": ".gif",
   "image/avif": ".avif",
+  "image/svg+xml": ".svg",
 };
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -25,6 +26,7 @@ const MIME_BY_EXT: Record<string, string> = {
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".avif": "image/avif",
+  ".svg": "image/svg+xml",
 };
 
 export async function POST(request: NextRequest) {
@@ -67,7 +69,7 @@ export async function POST(request: NextRequest) {
 
     if (!ext) {
       return NextResponse.json(
-        { error: "Unsupported format. Please upload PNG, JPG, WEBP, AVIF, or GIF." },
+        { error: "Unsupported format. Please upload PNG, JPG, WEBP, AVIF, GIF, or SVG." },
         { status: 400 }
       );
     }

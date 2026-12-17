@@ -1,0 +1,743 @@
+/* ==========================================================================
+   TechForbs Public Blog Templates (`/blog` Index Layouts & `/blog/[slug]` Views)
+   Loaded strictly by /blog routes (never bundled into home page).
+   ========================================================================== */
+
+.tf-article-page .article__rich {
+  text-transform: none !important;
+  color: rgba(236, 243, 255, 0.86);
+  line-height: 1.78;
+}
+
+.tf-article-page .article__rich h2 {
+  text-transform: none !important;
+  color: #ffffff;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-weight: 700;
+  scroll-margin-top: 6.25rem;
+}
+
+.tf-article-page .article__rich h3 {
+  text-transform: none !important;
+  color: #f4f9ff;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-weight: 600;
+  scroll-margin-top: 6.25rem;
+}
+
+.tf-article-page .article__rich h4,
+.tf-article-page .article__rich h5,
+.tf-article-page .article__rich li {
+  text-transform: none !important;
+}
+
+.tf-article-page .article__rich blockquote {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 3px solid #00beff;
+  background: linear-gradient(135deg, rgba(0, 119, 255, 0.12), rgba(10, 16, 28, 0.86));
+  border-radius: 0 14px 14px 0;
+  color: #e6f2ff;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+.tf-article-page .article__rich table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 190, 255, 0.24);
+  background: rgba(11, 16, 27, 0.92);
+  font-size: 0.94rem;
+}
+
+.tf-article-page .article__rich th {
+  background: rgba(0, 119, 255, 0.18);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(0, 190, 255, 0.26);
+}
+
+.tf-article-page .article__rich td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(235, 242, 255, 0.84);
+  vertical-align: top;
+}
+
+.tf-article-page .article__rich tr:last-child td {
+  border-bottom: none;
+}
+
+.tf-article-page .article__rich figure.wp-caption {
+  max-width: 100%;
+  margin: 2.25rem 0;
+  padding: 0.85rem;
+  border-radius: 18px;
+  background: rgba(12, 18, 30, 0.85);
+  border: 1px solid rgba(0, 190, 255, 0.22);
+}
+
+.tf-article-page .article__rich figure.wp-caption img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+
+.tf-article-page .article__rich figcaption {
+  margin-top: 0.7rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: rgba(203, 219, 245, 0.72);
+}
+
+.tf-article-page .article__rich ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.tf-article-page .article__rich pre {
+  margin: 1.5rem 0;
+  padding: 1.15rem 1.3rem;
+  border-radius: 12px;
+  background: #080d17;
+  border: 1px solid rgba(0, 190, 255, 0.2);
+  color: #e2e8f0;
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* ---------- Top Reading Progress Bar ---------- */
+.tf-reading-progress-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 90;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.tf-reading-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0077ff, #00d2ff);
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.65);
+  transition: width 0.08s linear;
+}
+
+/* ---------- Public /blog Category Filter Bar ---------- */
+.tf-blog-filter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tf-blog-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.tf-blog-filter-pill {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 22, 36, 0.72);
+  color: rgba(232, 240, 254, 0.8);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.tf-blog-filter-pill:hover {
+  border-color: rgba(0, 190, 255, 0.55);
+  color: #ffffff;
+}
+
+.tf-blog-filter-pill.is-active {
+  background: linear-gradient(135deg, #0077ff, #00beff);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 119, 255, 0.35);
+}
+
+.tf-blog-count-tag {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ---------- /blog Index Template 2: Magazine Featured Spotlight ---------- */
+.tf-blog-featured-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: center;
+  padding: 1.5rem;
+  margin-bottom: 3rem;
+  border-radius: 1.5rem;
+  background: radial-gradient(
+      circle at 90% 10%,
+      rgba(0, 190, 255, 0.14),
+      transparent 48%
+    ),
+    rgba(13, 18, 30, 0.94);
+  border: 1px solid rgba(0, 190, 255, 0.24);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+  transition: border-color 0.22s ease, transform 0.22s ease;
+}
+
+.tf-blog-featured-card:hover {
+  border-color: rgba(0, 210, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.tf-blog-featured-media {
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  aspect-ratio: 16 / 10;
+  background: #080d17;
+}
+
+.tf-blog-featured-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tf-blog-featured-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-right: 0.5rem;
+}
+
+.tf-blog-badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.82rem;
+  color: rgba(215, 228, 248, 0.72);
+}
+
+.tf-blog-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 190, 255, 0.16);
+  border: 1px solid rgba(0, 190, 255, 0.34);
+  color: #38bdf8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.tf-blog-featured-title {
+  margin: 0;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.tf-blog-featured-excerpt {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(226, 236, 252, 0.78);
+}
+
+.tf-blog-read-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #00d2ff;
+  margin-top: 0.25rem;
+}
+
+/* ---------- /blog Index Template 3: Executive Editorial Stream ---------- */
+.tf-blog-stream-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.tf-blog-stream-card {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: center;
+  padding: 1.25rem;
+  border-radius: 1.35rem;
+  background: rgba(13, 18, 30, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tf-blog-stream-card:hover {
+  border-color: rgba(0, 190, 255, 0.48);
+  box-shadow: 0 16px 40px rgba(0, 119, 255, 0.16);
+  transform: translateY(-2px);
+}
+
+.tf-blog-stream-thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: 0.95rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #080d17;
+}
+
+.tf-blog-stream-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tf-blog-stream-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.tf-blog-stream-title {
+  margin: 0;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+.tf-blog-stream-excerpt {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: rgba(226, 236, 252, 0.72);
+}
+
+/* ---------- Detail Template Shared Footer Meta (Tags + Copyright + Research) ---------- */
+.tf-article-footer-meta {
+  margin-top: 2.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.tf-article-copyright-box {
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(12, 20, 34, 0.88);
+  border: 1px solid rgba(0, 190, 255, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tf-article-copyright-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.tf-article-copyright-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: rgba(225, 235, 250, 0.76);
+}
+
+/* ---------- Detail Template 2: Magazine Split + Sticky TOC ---------- */
+.tf-tpl-mag-hero {
+  padding: 7.5rem 2.5rem 3.5rem;
+  background: radial-gradient(
+      circle at 18% 20%,
+      rgba(0, 119, 255, 0.18),
+      transparent 48%
+    ),
+    radial-gradient(circle at 85% 30%, rgba(0, 210, 255, 0.14), transparent 44%),
+    #060911;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tf-tpl-mag-hero-grid {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.tf-tpl-mag-hero-title {
+  margin: 0.75rem 0 1rem;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(2rem, 3.3vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: #ffffff;
+}
+
+.tf-tpl-mag-hero-desc {
+  margin: 0 0 1.4rem;
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: rgba(226, 236, 252, 0.78);
+}
+
+.tf-tpl-mag-hero-cover {
+  border-radius: 1.35rem;
+  overflow: hidden;
+  border: 1px solid rgba(0, 190, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  background: #0a101d;
+}
+
+.tf-tpl-mag-hero-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tf-tpl-mag-layout {
+  max-width: 1240px;
+  margin: 3.5rem auto;
+  padding: 0 2.5rem;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.tf-tpl-toc-rail {
+  position: sticky;
+  top: 6.25rem;
+  padding: 1.35rem;
+  border-radius: 1.15rem;
+  background: rgba(11, 17, 29, 0.92);
+  border: 1px solid rgba(0, 190, 255, 0.22);
+}
+
+.tf-tpl-toc-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 0.85rem;
+}
+
+.tf-tpl-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tf-tpl-toc-link {
+  display: block;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: rgba(220, 232, 250, 0.72);
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.tf-tpl-toc-link.is-sub {
+  padding-left: 1.25rem;
+  font-size: 0.8rem;
+}
+
+.tf-tpl-toc-link:hover,
+.tf-tpl-toc-link.is-active {
+  background: rgba(0, 119, 255, 0.14);
+  border-left-color: #00d2ff;
+  color: #ffffff;
+}
+
+.tf-tpl-mag-body {
+  max-width: 780px;
+}
+
+/* ---------- Detail Template 3: Technical Engineering Blueprint ---------- */
+.tf-tpl-bp-hero {
+  padding: 7.5rem 2rem 3rem;
+  background: linear-gradient(180deg, #040812 0%, #070e1c 100%);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.24);
+}
+
+.tf-tpl-bp-inner {
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.tf-tpl-bp-title {
+  margin: 1rem 0 1.25rem;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: #ffffff;
+}
+
+.tf-tpl-bp-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+}
+
+.tf-tpl-bp-spec-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  background: rgba(13, 21, 35, 0.92);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+.tf-tpl-bp-spec-key {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #34d399;
+  margin-bottom: 0.35rem;
+}
+
+.tf-tpl-bp-spec-val {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tf-tpl-bp-article {
+  max-width: 960px;
+  margin: 3rem auto;
+  padding: 0 2rem;
+}
+
+.tf-tpl-bp-cover {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  margin-bottom: 2.5rem;
+  background: #080d17;
+}
+
+.tf-tpl-bp-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tf-tpl-bp-article .article__rich h2 {
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+/* ---------- Detail Template 4: Executive Case Spotlight ---------- */
+.tf-tpl-exec-hero {
+  padding: 7.75rem 2rem 2.5rem;
+  background: radial-gradient(circle at 50% 0%, rgba(129, 140, 248, 0.16), transparent 55%),
+    #060911;
+}
+
+.tf-tpl-exec-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tf-tpl-exec-title {
+  margin: 0.9rem 0 1.1rem;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(2.1rem, 3.6vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: #ffffff;
+}
+
+.tf-tpl-exec-deck {
+  margin: 0 auto 1.5rem;
+  max-width: 760px;
+  font-size: 1.08rem;
+  line-height: 1.66;
+  color: rgba(226, 236, 252, 0.8);
+}
+
+.tf-tpl-exec-cover {
+  max-width: 1080px;
+  margin: 0 auto 2.75rem;
+  padding: 0 2rem;
+}
+
+.tf-tpl-exec-cover-frame {
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(129, 140, 248, 0.32);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
+  background: #090d18;
+}
+
+.tf-tpl-exec-cover-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tf-tpl-exec-brief-card {
+  max-width: 780px;
+  margin: 0 auto 2.5rem;
+  padding: 1.35rem 1.6rem;
+  border-radius: 16px;
+  background: rgba(15, 22, 38, 0.92);
+  border: 1px solid rgba(129, 140, 248, 0.32);
+}
+
+.tf-tpl-exec-brief-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a5b4fc;
+  margin-bottom: 0.5rem;
+}
+
+.tf-tpl-exec-prose {
+  max-width: 780px;
+  margin: 0 auto 3.5rem;
+  padding: 0 1.5rem;
+}
+
+.tf-tpl-related-section {
+  max-width: 1120px;
+  margin: 0 auto 4rem;
+  padding: 2.5rem 2rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tf-tpl-related-heading {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.tf-tpl-related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.tf-tpl-related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(12, 18, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tf-tpl-related-card:hover {
+  border-color: rgba(0, 190, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.tf-tpl-related-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  display: block;
+}
+
+.tf-tpl-related-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+/* ---------- Responsive Rules ---------- */
+@media screen and (max-width: 991px) {
+  .tf-blog-featured-card,
+  .tf-tpl-mag-hero-grid,
+  .tf-tpl-mag-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-tpl-toc-rail {
+    position: static;
+  }
+
+  .tf-tpl-bp-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tf-blog-stream-card {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .tf-tpl-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .tf-tpl-mag-hero,
+  .tf-tpl-mag-layout,
+  .tf-tpl-bp-hero,
+  .tf-tpl-bp-article,
+  .tf-tpl-exec-hero,
+  .tf-tpl-exec-cover,
+  .tf-tpl-exec-prose,
+  .tf-tpl-related-section {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+  }
+
+  .tf-blog-stream-card,
+  .tf-tpl-bp-specs,
+  .tf-tpl-related-grid {
+    grid-template-columns: 1fr;
+  }
+}

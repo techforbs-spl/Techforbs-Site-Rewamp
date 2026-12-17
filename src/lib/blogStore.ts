@@ -3,9 +3,18 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import {
   TECHFORBS_BLOG_POSTS,
+  type BlogGenerationMeta,
   type BlogPost,
   type BlogPostStatus,
+  type BlogResearchSource,
 } from "@/data/blogPosts";
+import {
+  DEFAULT_BLOG_PAGE_SETTINGS,
+  VALID_DETAIL_TEMPLATE_IDS,
+  VALID_INDEX_TEMPLATE_IDS,
+  type BlogDetailTemplateId,
+  type BlogPageSettings,
+} from "@/data/blogTemplates";
 import { isMysqlConfigured } from "@/lib/mysql";
 import {
   estimateReadMinutes,
@@ -18,11 +27,13 @@ import {
 import {
   deleteBlogMediaFromMysql,
   deleteBlogPostFromMysql,
+  readBlogPageSettingsFromMysql,
   readBlogPostsFromMysql,
   readBlogMediaFromMysql,
   resetBlogPostsInMysql,
   saveBlogMediaToMysql,
   upsertBlogPostInMysql,
+  writeBlogPageSettingsToMysql,
   writeBlogPostsToMysql,
 } from "@/lib/blogMysql";
 
@@ -45,6 +56,10 @@ function getBlogDataDir(): string {
 
 function getBlogJsonPath(): string {
   return path.join(getBlogDataDir(), "blog-posts.json");
+}
+
+function getBlogSettingsJsonPath(): string {
+  return path.join(getBlogDataDir(), "blog-settings.json");
 }
 
 function getBlogUploadDir(): string {
@@ -80,11 +95,16 @@ export function isAllowedBlogAssetUrl(url: string): boolean {
 
 function normalizeBlogPost(raw: BlogPost): BlogPost {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : getTodayIsoDate();
+  const templateCandidate = (raw.templateId || "classic").trim() as BlogDetailTemplateId;
+  const templateId: BlogDetailTemplateId = VALID_DETAIL_TEMPLATE_IDS.has(templateCandidate)
+    ? templateCandidate
+    : "classic";
   return {
     ...raw,
     date,
     formattedDate: raw.formattedDate || formatBlogDate(date),
     status: raw.status === "draft" ? "draft" : "published",
+    templateId,
     tags: Array.isArray(raw.tags)
       ? raw.tags.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
       : [],
@@ -458,6 +478,43 @@ export function validateBlogPostInput(
     )
   ).slice(0, 12);
 
+  const templateRaw =
+    typeof input.templateId === "string"
+      ? (input.templateId.trim() as BlogDetailTemplateId)
+      : "classic";
+  const templateId: BlogDetailTemplateId = VALID_DETAIL_TEMPLATE_IDS.has(templateRaw)
+    ? templateRaw
+    : "classic";
+
+  const copyrightNotice =
+    typeof input.copyrightNotice === "string" && input.copyrightNotice.trim()
+      ? input.copyrightNotice.trim().slice(0, 400)
+      : undefined;
+
+  const researchSources = Array.isArray(input.researchSources)
+    ? input.researchSources
+        .map((item): BlogResearchSource | null => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+          const o = item as Record<string, unknown>;
+          const srcTitle = typeof o.title === "string" ? o.title.trim().slice(0, 220) : "";
+          const srcUrl = typeof o.url === "string" ? o.url.trim().slice(0, 500) : "";
+          const publisher = typeof o.publisher === "string" ? o.publisher.trim().slice(0, 120) : "";
+          const publishedAt =
+            typeof o.publishedAt === "string" ? o.publishedAt.trim().slice(0, 64) : undefined;
+          if (!srcTitle || !isAllowedBlogAssetUrl(srcUrl)) return null;
+          return { title: srcTitle, url: srcUrl, publisher: publisher || "Web", publishedAt };
+        })
+        .filter((x): x is BlogResearchSource => x !== null)
+        .slice(0, 10)
+    : undefined;
+
+  const generationMeta =
+    input.generationMeta &&
+    typeof input.generationMeta === "object" &&
+    !Array.isArray(input.generationMeta)
+      ? (input.generationMeta as BlogGenerationMeta)
+      : undefined;
+
   return {
     ok: true,
     post: {
@@ -475,6 +532,10 @@ export function validateBlogPostInput(
       contentHtml,
       status,
       tags,
+      templateId,
+      ...(copyrightNotice ? { copyrightNotice } : {}),
+      ...(researchSources && researchSources.length > 0 ? { researchSources } : {}),
+      ...(generationMeta ? { generationMeta } : {}),
       updatedAt: new Date().toISOString(),
     },
   };
@@ -541,4 +602,78 @@ export async function readBlogUploadedMedia(
   } catch {
     return null;
   }
+}
+
+function normalizeBlogPageSettings(raw: unknown): BlogPageSettings {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ...DEFAULT_BLOG_PAGE_SETTINGS };
+  }
+  const o = raw as Record<string, unknown>;
+  const candidate =
+    typeof o.indexTemplate === "string"
+      ? (o.indexTemplate.trim() as BlogPageSettings["indexTemplate"])
+      : DEFAULT_BLOG_PAGE_SETTINGS.indexTemplate;
+  return {
+    indexTemplate: VALID_INDEX_TEMPLATE_IDS.has(candidate)
+      ? candidate
+      : DEFAULT_BLOG_PAGE_SETTINGS.indexTemplate,
+    featuredSlug:
+      typeof o.featuredSlug === "string" && o.featuredSlug.trim()
+        ? o.featuredSlug.trim().slice(0, 120)
+        : undefined,
+    updatedAt: typeof o.updatedAt === "string" ? o.updatedAt : undefined,
+  };
+}
+
+export async function readBlogPageSettings(): Promise<BlogPageSettings> {
+  if (isMysqlConfigured()) {
+    try {
+      return await readBlogPageSettingsFromMysql();
+    } catch {
+      // Fallback to local file cleanly if table unavailable
+    }
+  }
+
+  try {
+    const raw = await fs.readFile(getBlogSettingsJsonPath(), "utf8");
+    return normalizeBlogPageSettings(JSON.parse(raw));
+  } catch {
+    return { ...DEFAULT_BLOG_PAGE_SETTINGS };
+  }
+}
+
+export async function saveBlogPageSettings(
+  nextInput: Partial<BlogPageSettings>
+): Promise<{ settings: BlogPageSettings; source: BlogStoreSource }> {
+  const current = await readBlogPageSettings();
+  const merged = normalizeBlogPageSettings({
+    ...current,
+    ...nextInput,
+    updatedAt: new Date().toISOString(),
+  });
+
+  if (isMysqlConfigured()) {
+    const saved = await writeBlogPageSettingsToMysql(merged);
+    try {
+      const dataDir = getBlogDataDir();
+      await fs.mkdir(dataDir, { recursive: true });
+      await fs.writeFile(
+        getBlogSettingsJsonPath(),
+        JSON.stringify(saved, null, 2) + "\n",
+        "utf8"
+      );
+    } catch {
+      // Ignore read-only file mirror failures on serverless
+    }
+    return { settings: saved, source: "mysql" };
+  }
+
+  const dataDir = getBlogDataDir();
+  await fs.mkdir(dataDir, { recursive: true });
+  await fs.writeFile(
+    getBlogSettingsJsonPath(),
+    JSON.stringify(merged, null, 2) + "\n",
+    "utf8"
+  );
+  return { settings: merged, source: "file" };
 }

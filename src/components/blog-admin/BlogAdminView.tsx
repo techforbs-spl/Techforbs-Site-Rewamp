@@ -2,7 +2,17 @@
 
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import type { BlogPost, BlogPostStatus } from "@/data/blogPosts";
+import type {
+  BlogDetailTemplateId,
+  BlogIndexTemplateId,
+  BlogPageSettings,
+  BlogPost,
+  BlogPostStatus,
+} from "@/data/blogPosts";
+import {
+  BLOG_DETAIL_TEMPLATES,
+  BLOG_INDEX_TEMPLATES,
+} from "@/data/blogTemplates";
 import type { BlogStoreSource } from "@/lib/blogStore";
 import {
   estimateReadMinutes,
@@ -20,6 +30,7 @@ import {
   AdminTextArea,
   PublishTogglePill,
 } from "@/components/admin/AdminSharedControls";
+import { AutoBlogWizard } from "./AutoBlogWizard";
 import { WordPressBodyEditor } from "./WordPressBodyEditor";
 
 type AdminThemeId = "light-blue" | "techforbs-dark" | "editorial-ivory";
@@ -114,6 +125,7 @@ function createBlankPostDraft(defaultCover = "/images/blog/v2/cover-ai-vr.jpg"):
       "<h2>Overview</h2><p>Start writing your TechForbs engineering insight or case guide here.</p>",
     status: "published",
     tags: [],
+    templateId: "classic",
   };
 }
 
@@ -133,6 +145,7 @@ interface BlogAdminViewProps {
   mysqlConfigured: boolean;
   initialPosts: BlogPost[];
   initialSource: BlogStoreSource;
+  initialPageSettings: BlogPageSettings;
 }
 
 export function BlogAdminView({
@@ -141,6 +154,7 @@ export function BlogAdminView({
   mysqlConfigured,
   initialPosts,
   initialSource,
+  initialPageSettings,
 }: BlogAdminViewProps) {
   const theme = useSyncExternalStore<AdminThemeId>(
     subscribeTheme,
@@ -155,7 +169,9 @@ export function BlogAdminView({
 
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts);
   const [dataSource, setDataSource] = useState<BlogStoreSource>(initialSource);
-  const [mode, setMode] = useState<"directory" | "editor">("directory");
+  const [pageSettings, setPageSettings] = useState<BlogPageSettings>(initialPageSettings);
+  const [savingLayout, setSavingLayout] = useState(false);
+  const [mode, setMode] = useState<"directory" | "editor" | "auto-generate">("directory");
   const [editingOriginalSlug, setEditingOriginalSlug] = useState<string | null>(null);
   const [draft, setDraft] = useState<BlogPost>(() => createBlankPostDraft());
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -272,6 +288,12 @@ export function BlogAdminView({
     if (url) onUrl(url);
   }
 
+  function openAutoGenerateWizard() {
+    setConfirmDeleteSlug(null);
+    setMode("auto-generate");
+    setMobileMenuOpen(false);
+  }
+
   function openNewPostEditor() {
     const defaultCover = posts[0]?.coverImage || "/images/blog/v2/cover-ai-vr.jpg";
     setDraft(createBlankPostDraft(defaultCover));
@@ -281,6 +303,40 @@ export function BlogAdminView({
     setConfirmDeleteSlug(null);
     setMode("editor");
     setMobileMenuOpen(false);
+  }
+
+  async function handleUpdateBlogIndexTemplate(nextTemplate: BlogIndexTemplateId) {
+    setSavingLayout(true);
+    try {
+      const res = await fetch("/api/blog/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ indexTemplate: nextTemplate }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        settings?: BlogPageSettings;
+        source?: BlogStoreSource;
+        error?: string;
+      };
+      if (!res.ok || !data.settings) {
+        setBanner({
+          kind: "err",
+          text: data.error || "Could not update /blog page template.",
+        });
+        return;
+      }
+      setPageSettings(data.settings);
+      if (data.source) setDataSource(data.source);
+      const meta = BLOG_INDEX_TEMPLATES.find((t) => t.id === nextTemplate);
+      setBanner({
+        kind: "ok",
+        text: `Applied "${meta?.name ?? nextTemplate}" layout to public /blog page.`,
+      });
+    } catch {
+      setBanner({ kind: "err", text: "Network error while saving /blog layout." });
+    } finally {
+      setSavingLayout(false);
+    }
   }
 
   function openExistingPostEditor(post: BlogPost) {
@@ -710,6 +766,16 @@ export function BlogAdminView({
               <div className="tf-adm-sublist">
                 <button
                   type="button"
+                  onClick={openAutoGenerateWizard}
+                  className={`tf-adm-subbtn ${
+                    mode === "auto-generate" ? "is-active" : ""
+                  }`}
+                >
+                  <span className="tf-adm-subbtn-label">✨ Auto Generate Post</span>
+                  <span className="tf-wp-count-pill">AI-Free</span>
+                </button>
+                <button
+                  type="button"
                   onClick={openNewPostEditor}
                   className={`tf-adm-add-card-nav ${
                     mode === "editor" && editingOriginalSlug === null ? "is-active" : ""
@@ -855,14 +921,18 @@ export function BlogAdminView({
                   TechForbs Blog Manager ·{" "}
                   {mode === "directory"
                     ? "All Articles Overview"
-                    : editingOriginalSlug
-                      ? `Editing /blog/${editingOriginalSlug}`
-                      : "New Article Draft"}
+                    : mode === "auto-generate"
+                      ? "Global Source Auto-Generator"
+                      : editingOriginalSlug
+                        ? `Editing /blog/${editingOriginalSlug}`
+                        : "New Article Draft"}
                 </div>
                 <h1 className="tf-adm-page-title">
                   {mode === "directory"
                     ? "Manage & Publish Blog Articles"
-                    : draft.title.trim() || "Write a New Blog Article"}
+                    : mode === "auto-generate"
+                      ? "Auto-Generate Researched Blog Article"
+                      : draft.title.trim() || "Write a New Blog Article"}
                 </h1>
               </div>
             </div>
@@ -880,12 +950,27 @@ export function BlogAdminView({
                   </a>
                   <button
                     type="button"
+                    className="tf-adm-btn-secondary"
+                    onClick={openAutoGenerateWizard}
+                  >
+                    ✨ Auto Generate Post
+                  </button>
+                  <button
+                    type="button"
                     className="tf-adm-btn-primary"
                     onClick={openNewPostEditor}
                   >
                     + Write New Article
                   </button>
                 </>
+              ) : mode === "auto-generate" ? (
+                <button
+                  type="button"
+                  className="tf-adm-btn-ghost"
+                  onClick={() => setMode("directory")}
+                >
+                  ← Back to All Posts
+                </button>
               ) : (
                 <>
                   <PublishTogglePill
@@ -983,6 +1068,28 @@ export function BlogAdminView({
               </div>
             )}
 
+            {mode === "auto-generate" && (
+              <AutoBlogWizard
+                onCancel={() => setMode("directory")}
+                onGenerated={(result) => {
+                  setPosts(result.posts);
+                  if (result.source) setDataSource(result.source);
+                  setDraft({
+                    ...result.post,
+                    tags: Array.isArray(result.post.tags) ? [...result.post.tags] : [],
+                  });
+                  setEditingOriginalSlug(result.post.slug);
+                  setSlugManuallyEdited(true);
+                  setReadMinutesManuallyEdited(true);
+                  setMode("editor");
+                  setBanner({
+                    kind: "ok",
+                    text: `Generated "${result.post.title}" as Draft Preview (${result.sourcesAnalyzed} global sources analyzed · ${result.originalityScore}% verified unique · 3 bespoke visuals saved to MySQL).`,
+                  });
+                }}
+              />
+            )}
+
             {mode === "directory" && (
               <div>
                 {showGuide ? (
@@ -1010,10 +1117,11 @@ export function BlogAdminView({
                       <div className="tf-wp-guide-step">
                         <span className="tf-wp-guide-num">1</span>
                         <div>
-                          <strong>Pick or Create an Article</strong>
+                          <strong>Auto-Generate or Write Manually</strong>
                           <span>
-                            Click <strong>+ Write New Article</strong> above, or click{" "}
-                            <strong>Edit</strong> beside any existing post below.
+                            Click <strong>✨ Auto Generate Post</strong> to answer category questions
+                            and research global sources automatically, or click{" "}
+                            <strong>+ Write New Article</strong>.
                           </span>
                         </div>
                       </div>
@@ -1068,6 +1176,51 @@ export function BlogAdminView({
                   <div className="tf-wp-stat-card">
                     <span className="tf-wp-stat-label">Categories</span>
                     <span className="tf-wp-stat-value">{postStats.categories}</span>
+                  </div>
+                </div>
+
+                <div className="tf-adm-card" style={{ marginBottom: "18px" }}>
+                  <div className="tf-adm-card-head">
+                    <div>
+                      <h3 className="tf-adm-card-title">
+                        Public /blog Listing Page Theme UI Template
+                      </h3>
+                      <p className="tf-adm-card-sub">
+                        Switch how the main /blog index showcases your articles across desktop and
+                        mobile. Applies live immediately via Hostinger MySQL.
+                      </p>
+                    </div>
+                    <a
+                      href="/blog"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tf-adm-btn-ghost tf-adm-is-sm"
+                    >
+                      Preview /blog ↗
+                    </a>
+                  </div>
+
+                  <div className="tf-wp-index-tpl-grid">
+                    {BLOG_INDEX_TEMPLATES.map((tpl) => {
+                      const active = pageSettings.indexTemplate === tpl.id;
+                      return (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          disabled={savingLayout}
+                          onClick={() => handleUpdateBlogIndexTemplate(tpl.id)}
+                          className={`tf-wp-choice-card ${active ? "is-selected" : ""}`}
+                        >
+                          <div className="tf-wp-tpl-head">
+                            <span className="tf-wp-choice-title">{tpl.name}</span>
+                            <span className="tf-wp-tpl-badge">
+                              {active ? "Active on /blog" : tpl.badge}
+                            </span>
+                          </div>
+                          <div className="tf-wp-choice-hint">{tpl.tagline}</div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1172,6 +1325,11 @@ export function BlogAdminView({
 
                             <div className="tf-wp-post-meta">
                               <span className="tf-wp-category-pill">{post.category}</span>
+                              <span className="tf-wp-tpl-pill-sm">
+                                {BLOG_DETAIL_TEMPLATES.find(
+                                  (t) => t.id === (post.templateId ?? "classic")
+                                )?.name ?? "Classic Editorial"}
+                              </span>
                               <span className="tf-wp-slug-code">/blog/{post.slug}</span>
                               <span>·</span>
                               <span>{post.formattedDate}</span>
@@ -1381,6 +1539,33 @@ export function BlogAdminView({
                       placeholder="Add tag & press Enter (e.g. Next.js, Performance)"
                       maxItems={12}
                     />
+
+                    <div className="tf-adm-field" style={{ marginTop: "6px" }}>
+                      <label className="tf-adm-label">
+                        Detail Page UI Design Template (/blog/[slug])
+                      </label>
+                      <div className="tf-wp-editor-tpl-grid">
+                        {BLOG_DETAIL_TEMPLATES.map((tpl) => {
+                          const active = (draft.templateId ?? "classic") === tpl.id;
+                          return (
+                            <button
+                              key={tpl.id}
+                              type="button"
+                              onClick={() =>
+                                updateDraftField("templateId", tpl.id as BlogDetailTemplateId)
+                              }
+                              className={`tf-wp-choice-card ${active ? "is-selected" : ""}`}
+                            >
+                              <div className="tf-wp-tpl-head">
+                                <span className="tf-wp-choice-title">{tpl.name}</span>
+                                <span className="tf-wp-tpl-badge">{tpl.badge}</span>
+                              </div>
+                              <div className="tf-wp-choice-hint">{tpl.tagline}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </AdminCard>
 
                   <AdminCard
@@ -1501,7 +1686,50 @@ export function BlogAdminView({
                     <div className="tf-wp-serp-title">{liveSeoTitle}</div>
                     <div className="tf-wp-serp-desc">{liveSeoDesc}</div>
                   </div>
+
+                  <div style={{ marginTop: "14px" }}>
+                    <AdminField
+                      id="blog-copyright-notice"
+                      label="Article Ownership & Copyright Notice"
+                      value={draft.copyrightNotice || ""}
+                      onChange={(v) => updateDraftField("copyrightNotice", v)}
+                      maxLength={400}
+                      placeholder="© 2026 TechForbs Services Pvt. Ltd. Original editorial article crafted for TechForbs."
+                    />
+                  </div>
                 </AdminCard>
+
+                {draft.researchSources && draft.researchSources.length > 0 && (
+                  <AdminCard
+                    title="Verified Global Research Sources & Originality Audit"
+                    subtitle={
+                      draft.generationMeta
+                        ? `${draft.generationMeta.sourcesAnalyzed} global sources consulted · ${draft.generationMeta.originalityScore}% verified unique copy (0% verbatim copy overlap)`
+                        : "External industry references consulted for original research synthesis"
+                    }
+                  >
+                    <div className="tf-wp-sources-list">
+                      {draft.researchSources.map((src) => (
+                        <a
+                          key={src.url}
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tf-wp-source-item"
+                        >
+                          <div>
+                            <strong>{src.title}</strong>
+                            <span>
+                              {src.publisher}
+                              {src.publishedAt ? ` · ${src.publishedAt}` : ""}
+                            </span>
+                          </div>
+                          <span>Inspect Source ↗</span>
+                        </a>
+                      ))}
+                    </div>
+                  </AdminCard>
+                )}
               </div>
             )}
           </div>
