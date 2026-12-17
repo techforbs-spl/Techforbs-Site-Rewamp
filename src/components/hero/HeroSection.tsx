@@ -386,9 +386,12 @@ export default function HeroSection(props: HeroSectionProps = {}) {
       root.querySelectorAll<HTMLElement>(".hero-word-text").forEach((el) => {
         el.style.opacity = "1"; el.style.transform = "none";
       });
-      [leftBlock, manifesto, canvasSlot].forEach((node) => {
+      [leftBlock, manifesto].forEach((node) => {
         if (node) { node.style.opacity = "1"; node.style.transform = "none"; }
       });
+      if (canvasSlot) {
+        canvasSlot.style.opacity = "1";
+      }
       if (window.scrollY > 300) updateTextScatter(1);
       return () => {
         cancelled = true;
@@ -549,7 +552,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
           anim(el, [{ opacity: 0.92, transform: "translateY(12%)" }, { opacity: 1, transform: "translateY(0)" }], 90, 460);
         });
         if (canvasSlot) {
-          anim(canvasSlot, [{ opacity: 0.9, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], 40, 500);
+          anim(canvasSlot, [{ opacity: 0.85 }, { opacity: 1 }], 40, 500);
         }
         if (manifesto) {
           anim(manifesto, [{ opacity: 0.92, transform: "translate3d(0,6px,0)" }, { opacity: 1, transform: "none" }], 120, 460);

@@ -238,9 +238,9 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
 
     function getResponsiveSettings() {
       const w = window.innerWidth || 1440;
-      if (w <= 479) return { cameraZ: 80, cameraY: 0.1, logoY: 3.8, scale: 0.82 };
-      if (w <= 767) return { cameraZ: 82, cameraY: 0.1, logoY: 3.6, scale: 0.82 };
-      if (w <= 991) return { cameraZ: 88, cameraY: 0.0, logoY: 3.2, scale: 0.80 };
+      if (w <= 479) return { cameraZ: 92, cameraY: 0.2, logoY: 3.1, scale: 0.62 };
+      if (w <= 767) return { cameraZ: 92, cameraY: 0.2, logoY: 3.0, scale: 0.64 };
+      if (w <= 991) return { cameraZ: 96, cameraY: 0.1, logoY: 2.6, scale: 0.66 };
       return { cameraZ: 92, cameraY: -0.6, logoY: 3.6, scale: 0.78 };
     }
 
