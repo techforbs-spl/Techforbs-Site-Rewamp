@@ -37,7 +37,7 @@ export default function CustomersSection(props: CustomersSectionProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const strikethroughRef = useRef<HTMLDivElement>(null);
   const [manualEnable, setManualEnable] = useState(false);
-  const nearViewport = useNearViewport(sectionRef, "450px 0px");
+  const nearViewport = useNearViewport(sectionRef, "850px 0px");
   const sliderActive = manualEnable || nearViewport;
 
   useEffect(() => {
@@ -189,7 +189,7 @@ export default function CustomersSection(props: CustomersSectionProps = {}) {
               />
             ) : (
               <div className="customers-swiper tf-preview-grid-3" style={{ paddingLeft: "2.5rem", paddingRight: "2.5rem" }}>
-                {cards.slice(0, 1).map((card) => (
+                {cards.map((card) => (
                   <div key={card.id} className="customers__item">
                     <img
                       className="customers__item-bg"
@@ -198,14 +198,16 @@ export default function CustomersSection(props: CustomersSectionProps = {}) {
                       height={460}
                       alt={`${card.brand} showcase background`}
                       title={`${card.brand} Showcase`}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
+                      fetchPriority="low"
                     />
                     <div className="customers__item-gradient"></div>
                     <div className="customers__item-logo-wrap">
                       <img
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
+                        fetchPriority="low"
                         width={220}
                         height={48}
                         src={card.logo}

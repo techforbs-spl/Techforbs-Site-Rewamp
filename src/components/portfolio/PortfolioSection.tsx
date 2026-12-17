@@ -93,7 +93,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
 
   const sectionRef = useRef<HTMLElement>(null);
   const pinTargetRef = useRef<HTMLDivElement>(null);
-  const nearViewport = useNearViewport(sectionRef, "480px 0px");
+  const nearViewport = useNearViewport(sectionRef, "850px 0px");
   const circlePathRef = useRef<SVGPathElement>(null);
 
   const mobileCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -482,7 +482,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
 
             <div className="portfolio-center-controls">
               <div className="portfolio-step-dots" role="tablist" aria-label="Projects">
-                {(nearViewport ? items : items.slice(0, 1)).map((item, idx) => (
+                {items.map((item, idx) => (
                   <button
                     key={`dot-${item.id}`}
                     type="button"
@@ -500,9 +500,6 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           {/* CENTER-RIGHT ARC: Borderless Mobile Home Hero Screenshots */}
           <div className="portfolio-wheel portfolio-wheel--center" aria-label="Mobile project showcases">
             {items.map((item, idx) => {
-              if (!nearViewport && activeIndex === 0 && idx !== 0) {
-                return null;
-              }
               const shots = getPortfolioHeroShots(item);
               return (
                 <button
@@ -525,8 +522,9 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
                       title={item.title}
                       width={288}
                       height={512}
-                      loading="lazy"
+                      loading={nearViewport ? "eager" : "lazy"}
                       decoding="async"
+                      fetchPriority="low"
                       onError={(e) =>
                         handleImageFallback(
                           e,
@@ -543,9 +541,6 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
           {/* FAR-RIGHT ARC: Borderless Desktop Home Hero Screenshots */}
           <div className="portfolio-wheel portfolio-wheel--right" aria-label="Desktop project showcases">
             {items.map((item, idx) => {
-              if (!nearViewport && activeIndex === 0 && idx !== 0) {
-                return null;
-              }
               const shots = getPortfolioHeroShots(item);
               return (
                 <button
@@ -568,8 +563,9 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
                       title={item.title}
                       width={560}
                       height={350}
-                      loading="lazy"
+                      loading={nearViewport ? "eager" : "lazy"}
                       decoding="async"
+                      fetchPriority="low"
                       onError={(e) =>
                         handleImageFallback(
                           e,
@@ -598,7 +594,7 @@ export default function PortfolioSection(props: PortfolioSectionProps = {}) {
               />
             ) : (
               <div className="portfolio-slider v2 tf-preview-grid-3">
-                {items.slice(0, 1).map((item) => (
+                {items.slice(0, 3).map((item) => (
                   <PortfolioCard
                     key={item.id}
                     item={item}

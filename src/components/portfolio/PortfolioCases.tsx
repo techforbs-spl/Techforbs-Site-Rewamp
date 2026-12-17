@@ -46,7 +46,7 @@ export default function PortfolioCases({
   const sectionRef = useRef<HTMLElement>(null);
   const swiperRef = useRef<SwiperType | null>(null);
   const [manualEnable, setManualEnable] = useState(false);
-  const nearViewport = useNearViewport(sectionRef, "550px 0px");
+  const nearViewport = useNearViewport(sectionRef, "850px 0px");
   const sliderActive = manualEnable || nearViewport;
 
   const handlePortfolioNavigate = () => {

@@ -160,10 +160,10 @@ void main() {
   vec3 L1 = vec3(0.3207, 0.7127, 0.6236);
   vec3 L2 = vec3(-0.6301, 0.4537, 0.6301);
   vec3 L3 = vec3(0.0, 0.9138, -0.4061);
-  float light = 0.3342
-    + 1.45 * max(dot(N, L1), 0.0)
-    + 0.65 * max(dot(N, L2), 0.0)
-    + 0.40 * max(dot(N, L3), 0.0);
+  float light = 0.275
+    + 0.43 * max(dot(N, L1), 0.0)
+    + 0.19 * max(dot(N, L2), 0.0)
+    + 0.115 * max(dot(N, L3), 0.0);
   vColor = aColor * light;
 }
 `;
@@ -238,15 +238,14 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
 
     function getResponsiveSettings() {
       const w = window.innerWidth || 1440;
-      if (w <= 479) return { cameraZ: 88, cameraY: 0.6, logoY: 1.4, scale: 0.66 };
-      if (w <= 767) return { cameraZ: 90, cameraY: 0.5, logoY: 1.1, scale: 0.68 };
-      if (w <= 991) return { cameraZ: 96, cameraY: 0.2, logoY: 0.6, scale: 0.7 };
-      return { cameraZ: 106, cameraY: -0.6, logoY: -0.8, scale: 0.58 * 1.18 };
+      if (w <= 479) return { cameraZ: 88, cameraY: 0.6, logoY: 2.8, scale: 0.64 };
+      if (w <= 767) return { cameraZ: 90, cameraY: 0.5, logoY: 2.5, scale: 0.66 };
+      if (w <= 991) return { cameraZ: 96, cameraY: 0.3, logoY: 1.9, scale: 0.68 };
+      return { cameraZ: 108, cameraY: -0.3, logoY: 2.1, scale: 0.62 };
     }
 
     let config = getResponsiveSettings();
-    let dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.75 : 2);
-    if (isMobileViewport) dpr = Math.max(dpr, 1.25);
+    let dpr = isMobileViewport ? 0.9 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     let projMat = makePerspective(36, 1, 2, 300);
     let viewMat = makeLookAt(0, 0, config.cameraZ, 0, config.cameraY, 0);
@@ -273,8 +272,7 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
 
     function onResize() {
       isMobileViewport = window.innerWidth <= 991;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (isMobileViewport) dpr = Math.max(dpr, 1.25);
+      dpr = isMobileViewport ? 0.9 : Math.min(window.devicePixelRatio || 1, 1.5);
       config = getResponsiveSettings();
       syncCanvasSize();
     }
@@ -309,7 +307,7 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
 
     function animate(now: number) {
       if (isDestroyed || !isVisible || !gl || !meshReady || !ibo0 || !ibo1) return;
-      if (isMobileViewport && lastRenderAt > 0 && now - lastRenderAt < 30) {
+      if (isMobileViewport && lastRenderAt > 0 && now - lastRenderAt < 42) {
         queueNextFrame();
         return;
       }
@@ -326,12 +324,12 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
         const eased = 1 - Math.pow(1 - progress, 3);
         entScale = 0.96 + 0.04 * eased;
         entSpin = -Math.PI * 0.25 * (1 - eased);
-        entY = -2 * (1 - eased);
+        entY = -1.5 * (1 - eased);
       }
 
       currentRotationY += 0.45 * delta;
       const rotY = currentRotationY + entSpin;
-      const bobOffset = Math.sin(now * 0.0018) * 2.4 * config.scale;
+      const bobOffset = Math.sin(now * 0.0018) * 1.5 * config.scale;
       const posY = config.logoY + entY + bobOffset * entScale;
       const rotX = initialRotX + Math.sin(now * 0.0012) * 0.035;
       const rotZ = Math.cos(now * 0.001) * 0.025;
@@ -361,13 +359,13 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
         onReadyRef.current?.();
       }
 
-      if (renderCostMs > 24) {
+      if (renderCostMs > 16) {
         slowFrames += 1;
-        if (slowFrames >= 2 && dpr > 1.25) {
-          dpr = 1.25;
+        if (slowFrames >= 2 && dpr > 0.8) {
+          dpr = 0.8;
           syncCanvasSize();
         }
-        queueNextFrame(Math.min(480, Math.round(renderCostMs * 8)));
+        queueNextFrame(Math.min(600, Math.round(renderCostMs * 10)));
         return;
       }
 

@@ -1,14 +1,20 @@
 import React from "react";
-import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import Navbar from "@/components/navigation/Navbar";
 import HeroSection from "@/components/hero/HeroSection";
+import WhoWeBuildFor from "@/components/who-we-build-for/WhoWeBuildFor";
+import BrandLogos from "@/components/brand-logos/BrandLogos";
+import CustomersSection from "@/components/customers/CustomersSection";
+import HomeSolutionsPortfolioStage from "@/components/solutions/HomeSolutionsPortfolioStage";
+import SolutionsSection from "@/components/solutions/SolutionsSection";
+import PortfolioSection from "@/components/portfolio/PortfolioSection";
+import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
+import TeamSection from "@/components/team/TeamSection";
+import FaqSection from "@/components/faq/FaqSection";
+import ContactSection from "@/components/contact/ContactSection";
+import Footer from "@/components/footer/Footer";
 import SmoothScroll from "@/components/smooth-scroll/SmoothScroll";
-import { HomeStageGate, HomeLowerGate } from "@/components/home/HomeDeferredStages";
 import { buildPageMetadata, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
-
-const HomeUpperSections = dynamic(() => import("@/components/home/HomeUpperSections"), { ssr: true });
-const Footer = dynamic(() => import("@/components/footer/Footer"), { ssr: true });
 
 export const revalidate = 60;
 
@@ -48,9 +54,17 @@ export default function HomePage() {
 
         <main className="relative z-10 flex flex-col">
           <HeroSection />
-          <HomeUpperSections />
-          <HomeStageGate />
-          <HomeLowerGate />
+          <WhoWeBuildFor />
+          <BrandLogos />
+          <CustomersSection />
+          <HomeSolutionsPortfolioStage>
+            <SolutionsSection />
+            <PortfolioSection />
+            <TestimonialsSection />
+          </HomeSolutionsPortfolioStage>
+          <TeamSection />
+          <FaqSection />
+          <ContactSection />
         </main>
 
         <Footer />

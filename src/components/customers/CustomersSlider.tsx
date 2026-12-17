@@ -56,14 +56,16 @@ export default function CustomersSlider({
               height={460}
               alt={`${card.brand} showcase background`}
               title={`${card.brand} Showcase`}
-              loading="lazy"
+              loading="eager"
               decoding="async"
+              fetchPriority="low"
             />
             <div className="customers__item-gradient"></div>
             <div className="customers__item-logo-wrap">
               <img
-                loading="lazy"
+                loading="eager"
                 decoding="async"
+                fetchPriority="low"
                 width={220}
                 height={48}
                 src={card.logo}

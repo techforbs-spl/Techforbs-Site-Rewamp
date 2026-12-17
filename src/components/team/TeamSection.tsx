@@ -191,7 +191,7 @@ export default function TeamSection(props: TeamSectionProps = {}) {
   const [slots, setSlots] = useState<SlotIndexMap>(INITIAL_SLOTS);
   const slotsRef = useRef<SlotIndexMap>(INITIAL_SLOTS);
   const queueRef = useRef<number[]>(buildSequence(Math.min(6, totalPhotos), totalPhotos));
-  const nearViewport = useNearViewport(sectionRef, "600px 0px");
+  const nearViewport = useNearViewport(sectionRef, "900px 0px");
 
   const getPhoto = (idx: number) => gallery[((idx % totalPhotos) + totalPhotos) % totalPhotos];
 
@@ -479,60 +479,54 @@ export default function TeamSection(props: TeamSectionProps = {}) {
                   {/* Grid Item 2: Dynamic Team Photos 2a & 2b (with diagonal clip-path wipe) */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      {nearViewport && (
-                        <>
-                          <CrossfadeTeamPic
-                            src={getPhoto(slots["2a"])}
-                            alt="TechForbs Engineering Team"
-                          />
-                          <CrossfadeTeamPic
-                            src={getPhoto(slots["2b"])}
-                            alt="TechForbs Team Discussion"
-                          />
-                        </>
-                      )}
+                      <CrossfadeTeamPic
+                        src={getPhoto(slots["2a"])}
+                        alt="TechForbs Engineering Team"
+                        loading={nearViewport ? "eager" : "lazy"}
+                      />
+                      <CrossfadeTeamPic
+                        src={getPhoto(slots["2b"])}
+                        alt="TechForbs Team Discussion"
+                        loading={nearViewport ? "eager" : "lazy"}
+                      />
                     </div>
                   </div>
 
                   {/* Grid Item 3: Dynamic Team Photo Slot 3 */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      {nearViewport && (
-                        <CrossfadeTeamPic
-                          src={getPhoto(slots["3"])}
-                          alt="TechForbs Developers Collaborating"
-                        />
-                      )}
+                      <CrossfadeTeamPic
+                        src={getPhoto(slots["3"])}
+                        alt="TechForbs Developers Collaborating"
+                        loading={nearViewport ? "eager" : "lazy"}
+                      />
                     </div>
                   </div>
 
                   {/* Grid Item 4: Dynamic Center Team Photo Slot 4 */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      {nearViewport && (
-                        <CrossfadeTeamPic
-                          src={getPhoto(slots["4"])}
-                          alt="TechForbs Team Culture"
-                        />
-                      )}
+                      <CrossfadeTeamPic
+                        src={getPhoto(slots["4"])}
+                        alt="TechForbs Team Culture"
+                        loading={nearViewport ? "eager" : "lazy"}
+                      />
                     </div>
                   </div>
 
                   {/* Grid Item 5: Dynamic Team Photos 5a & 5b (with diagonal clip-path wipe) */}
                   <div role="listitem" className="team__grid_item state_v0_mod w-dyn-item">
                     <div className="team__grid_pic_wrap">
-                      {nearViewport && (
-                        <>
-                          <CrossfadeTeamPic
-                            src={getPhoto(slots["5a"])}
-                            alt="TechForbs Solution Architects"
-                          />
-                          <CrossfadeTeamPic
-                            src={getPhoto(slots["5b"])}
-                            alt="TechForbs Studio Life"
-                          />
-                        </>
-                      )}
+                      <CrossfadeTeamPic
+                        src={getPhoto(slots["5a"])}
+                        alt="TechForbs Solution Architects"
+                        loading={nearViewport ? "eager" : "lazy"}
+                      />
+                      <CrossfadeTeamPic
+                        src={getPhoto(slots["5b"])}
+                        alt="TechForbs Studio Life"
+                        loading={nearViewport ? "eager" : "lazy"}
+                      />
                     </div>
                   </div>
 

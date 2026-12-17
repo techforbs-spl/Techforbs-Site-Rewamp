@@ -1,3 +1,5 @@
+export type BlogPostStatus = "published" | "draft";
+
 export interface BlogPost {
   slug: string;
   date: string;
@@ -11,6 +13,9 @@ export interface BlogPost {
   coverImage: string;
   excerpt: string;
   contentHtml: string;
+  status?: BlogPostStatus;
+  tags?: string[];
+  updatedAt?: string;
 }
 
 export const TECHFORBS_BLOG_POSTS: BlogPost[] = [

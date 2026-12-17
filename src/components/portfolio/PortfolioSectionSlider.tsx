@@ -54,6 +54,7 @@ export default function PortfolioSectionSlider({
           <PortfolioCard
             item={item}
             href={`/portfolio/${resolveCanonicalPortfolioSlug(item.id)}`}
+            eager
           />
         </SwiperSlide>
       ))}

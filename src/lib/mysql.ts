@@ -139,6 +139,32 @@ const SCHEMA_STATEMENTS = [
     display_name VARCHAR(160) NOT NULL,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS blog_posts (
+    slug VARCHAR(120) NOT NULL PRIMARY KEY,
+    sort_order INT NOT NULL DEFAULT 0,
+    status VARCHAR(24) NOT NULL DEFAULT 'published',
+    post_date VARCHAR(20) NOT NULL,
+    formatted_date VARCHAR(64) NOT NULL,
+    category VARCHAR(80) NOT NULL,
+    author VARCHAR(100) NOT NULL,
+    read_minutes INT NOT NULL DEFAULT 3,
+    title VARCHAR(220) NOT NULL,
+    meta_title VARCHAR(220) NOT NULL,
+    meta_description VARCHAR(500) NOT NULL,
+    cover_image VARCHAR(512) NOT NULL,
+    excerpt TEXT NOT NULL,
+    tags_json TEXT NOT NULL,
+    content_html LONGTEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS blog_media (
+    filename VARCHAR(140) NOT NULL PRIMARY KEY,
+    mime_type VARCHAR(80) NOT NULL,
+    size_bytes INT UNSIGNED NOT NULL,
+    bytes LONGBLOB NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 declare global {

@@ -855,12 +855,8 @@ export default function ContactSection(props: ContactSectionProps = {}) {
               />
 
               <div ref={colsRef} className="contact__content-cols">
-                {nearViewport ? (
-                  <>
-                    {renderDesktopLeft()}
-                    {renderRightFormAndMobile()}
-                  </>
-                ) : null}
+                {renderDesktopLeft()}
+                {renderRightFormAndMobile()}
               </div>
             </div>
           </div>

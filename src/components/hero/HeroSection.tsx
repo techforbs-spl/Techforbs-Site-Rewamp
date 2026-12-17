@@ -23,6 +23,7 @@ function HeroShopifyPoster() {
         position: "relative",
         width: "100%",
         height: "100%",
+        paddingBottom: "8%",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -54,15 +55,15 @@ function HeroShopifyPoster() {
       >
         <path
           d="M46.3675 10.9967C46.329 10.7167 46.0837 10.5618 45.881 10.5447C45.6786 10.5278 41.3965 10.2104 41.3965 10.2104C41.3965 10.2104 38.4226 7.25796 38.0962 6.93117C37.7696 6.60457 37.1317 6.70391 36.8841 6.77678C36.8477 6.78752 36.2344 6.97681 35.2199 7.29076C34.2264 4.43207 32.4732 1.80506 29.3888 1.80506C29.3036 1.80506 29.216 1.80851 29.1283 1.8135C28.2511 0.653414 27.1645 0.149414 26.2259 0.149414C19.0408 0.149414 15.6082 9.13147 14.5319 13.6959C11.7399 14.561 9.75654 15.176 9.5032 15.2556C7.94479 15.7445 7.8955 15.7936 7.69087 17.262C7.53687 18.3738 3.45923 49.9081 3.45923 49.9081L35.2331 55.8614L52.4493 52.137C52.4493 52.137 46.4055 11.2767 46.3675 10.9967Z"
-          fill="#95BF46"
+          fill="#6E9434"
         />
         <path
           d="M45.8812 10.5448C45.6789 10.5279 41.3968 10.2105 41.3968 10.2105C41.3968 10.2105 38.4228 7.25802 38.0964 6.93123C37.9743 6.80964 37.8095 6.74731 37.6373 6.72046L35.2349 55.861L52.4495 52.137C52.4495 52.137 46.4057 11.2768 46.3677 10.9968C46.3292 10.7168 46.0839 10.5618 45.8812 10.5448Z"
-          fill="#5E8E3E"
+          fill="#456C2C"
         />
         <path
           d="M29.3889 20.0573L27.266 26.3719C27.266 26.3719 25.4061 25.3792 23.1263 25.3792C19.7839 25.3792 19.6157 27.4767 19.6157 28.0053C19.6157 30.8893 27.1335 31.9943 27.1335 38.7496C27.1335 44.0644 23.7626 47.4867 19.2174 47.4867C13.7631 47.4867 10.9739 44.0922 10.9739 44.0922L12.4343 39.267C12.4343 39.267 15.3014 41.7285 17.7207 41.7285C19.3016 41.7285 19.9446 40.4839 19.9446 39.5744C19.9446 35.8125 13.7769 35.6447 13.7769 29.463C13.7769 24.2602 17.5113 19.2253 25.0494 19.2253C27.954 19.2253 29.3889 20.0573 29.3889 20.0573Z"
-          fill="white"
+          fill="#EAEAEA"
         />
       </svg>
     </div>
@@ -177,9 +178,10 @@ export default function HeroSection(props: HeroSectionProps = {}) {
   const [wordIndex, setWordIndex] = useState(0);
   const [wordVisible, setWordVisible] = useState(true);
   const [enable3D, setEnable3D] = useState(false);
+  const [is3DReady, setIs3DReady] = useState(false);
   const is3DReadyRef = useRef(false);
   const [useFallbackPoster, setUseFallbackPoster] = useState(false);
-  const [flightWordmarkSrc, setFlightWordmarkSrc] = useState(desktopFlightLogoSrc);
+  const flightWordmarkSrc = desktopFlightLogoSrc;
 
   const wordCount = rotatingWords.length;
 
@@ -204,37 +206,59 @@ export default function HeroSection(props: HeroSectionProps = {}) {
     };
   }, [wordCount, rotateInterval]);
 
-  // Mount Three.js 3D Shopify model cleanly right as intro dissolves so intro animation never hitches
+  // Mount Three.js 3D Shopify model cleanly after opening reveal & idle settle (zero TBT during first paint)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setUseFallbackPoster(true);
-      return;
-    }
-
-    if (typeof window.WebGLRenderingContext !== "function") {
-      setUseFallbackPoster(true);
-      return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof window.WebGLRenderingContext !== "function"
+    ) {
+      const id = window.setTimeout(() => setUseFallbackPoster(true), 0);
+      return () => window.clearTimeout(id);
     }
 
     const immediate = window.scrollY > 100;
     const isMobile = window.innerWidth <= 991;
     let mounted3D = false;
+    let idleId = 0;
+
     const trigger3D = () => {
       if (mounted3D) return;
       mounted3D = true;
       setEnable3D(true);
     };
 
-    if (!immediate) {
-    // 3D canvas will mount automatically on timer without duplicate dynamic import
-    }
+    const schedule3D = () => {
+      const winWithIdle = window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof winWithIdle.requestIdleCallback === "function") {
+        idleId = winWithIdle.requestIdleCallback(trigger3D, { timeout: 600 });
+      } else {
+        trigger3D();
+      }
+    };
 
-    const delayMs = immediate ? 0 : isMobile ? 220 : 120;
-    const t = window.setTimeout(trigger3D, delayMs);
+    const delayMs = immediate ? 0 : isMobile ? 2800 : 1050;
+    const t = window.setTimeout(schedule3D, delayMs);
+
+    const onUserEngage = () => trigger3D();
+    if (!immediate) {
+      window.addEventListener("touchstart", onUserEngage, { once: true, passive: true });
+      window.addEventListener("pointerdown", onUserEngage, { once: true, passive: true });
+      window.addEventListener("wheel", onUserEngage, { once: true, passive: true });
+    }
 
     return () => {
       window.clearTimeout(t);
+      const winWithIdle = window as unknown as { cancelIdleCallback?: (id: number) => void };
+      if (idleId && typeof winWithIdle.cancelIdleCallback === "function") {
+        winWithIdle.cancelIdleCallback(idleId);
+      }
+      window.removeEventListener("touchstart", onUserEngage);
+      window.removeEventListener("pointerdown", onUserEngage);
+      window.removeEventListener("wheel", onUserEngage);
     };
   }, []);
 
@@ -599,18 +623,18 @@ export default function HeroSection(props: HeroSectionProps = {}) {
 
     document.documentElement.classList.remove("tf-opening-active");
 
-    // Stage 1: Blueprint vector stroke draw (WAAPI - zero 111KB GSAP at mount!)
-    anim(guides, [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1)" }], 20, 320, "ease-out");
-    anim(strokeT, [{ strokeDashoffset: tLen }, { strokeDashoffset: 0 }], 80, 500, "ease-in-out");
-    anim(strokeF, [{ strokeDashoffset: fLen }, { strokeDashoffset: 0 }], 220, 360, "ease-in-out");
+    // Stage 1: Blueprint vector stroke draw (WAAPI - crisp & fast compositor)
+    anim(guides, [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1)" }], 10, 240, "ease-out");
+    anim(strokeT, [{ strokeDashoffset: tLen }, { strokeDashoffset: 0 }], 50, 340, "ease-in-out");
+    anim(strokeF, [{ strokeDashoffset: fLen }, { strokeDashoffset: 0 }], 140, 260, "ease-in-out");
 
     // Stage 2: Crystal fill & 3D TechForbs glossy emblem reveal
-    anim(fillGroup, [{ opacity: 0 }, { opacity: 1 }], 440, 320, "ease-out");
-    anim(guides, [{ opacity: 1 }, { opacity: 0 }], 580, 260, "ease-out");
-    anim(glossyImg, [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "scale(1)" }], 560, 320, "ease-out");
-    anim(strokeT, [{ opacity: 1 }, { opacity: 0 }], 660, 220);
-    anim(strokeF, [{ opacity: 1 }, { opacity: 0 }], 660, 220);
-    anim(fillGroup, [{ opacity: 1 }, { opacity: 0 }], 700, 220);
+    anim(fillGroup, [{ opacity: 0 }, { opacity: 1 }], 280, 240, "ease-out");
+    anim(guides, [{ opacity: 1 }, { opacity: 0 }], 360, 200, "ease-out");
+    anim(glossyImg, [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "scale(1)" }], 360, 240, "ease-out");
+    anim(strokeT, [{ opacity: 1 }, { opacity: 0 }], 440, 160);
+    anim(strokeF, [{ opacity: 1 }, { opacity: 0 }], 440, 160);
+    anim(fillGroup, [{ opacity: 1 }, { opacity: 0 }], 460, 160);
 
     // Stage 3: Backdrop reveal + Header/Hero crisp finish + Smooth Logo Flight to Navbar
     timers.push(
@@ -618,34 +642,34 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         if (cancelled) return;
         document.documentElement.removeAttribute("data-hero-intro");
         if (introBackdrop) {
-          anim(introBackdrop, [{ opacity: 1 }, { opacity: 0 }], 0, 480, "ease-in-out");
+          anim(introBackdrop, [{ opacity: 1 }, { opacity: 0 }], 0, 380, "ease-in-out");
         }
         if (header) {
-          anim(header, [{ opacity: 0.35, transform: "translate3d(0,-8px,0)" }, { opacity: 1, transform: "translate3d(0,0,0)" }], 40, 480);
+          anim(header, [{ opacity: 0.35, transform: "translate3d(0,-8px,0)" }, { opacity: 1, transform: "translate3d(0,0,0)" }], 20, 420);
         }
         if (heroStage) {
-          anim(heroStage, [{ opacity: 0.96, transform: "scale(0.99)" }, { opacity: 1, transform: "none" }], 20, 550);
+          anim(heroStage, [{ opacity: 0.96, transform: "scale(0.99)" }, { opacity: 1, transform: "none" }], 10, 460);
         }
         if (heroGradient) {
-          anim(heroGradient, [{ opacity: 0.85 }, { opacity: 1 }], 20, 550);
+          anim(heroGradient, [{ opacity: 0.85 }, { opacity: 1 }], 10, 460);
         }
         root.querySelectorAll<HTMLElement>(".hero-text-line-1 .hero-word-text").forEach((el) => {
-          anim(el, [{ opacity: 0.92, transform: "translateY(12%)" }, { opacity: 1, transform: "translateY(0)" }], 80, 560);
+          anim(el, [{ opacity: 0.92, transform: "translateY(12%)" }, { opacity: 1, transform: "translateY(0)" }], 40, 460);
         });
         root.querySelectorAll<HTMLElement>(".hero-text-line-2 .hero-word-text").forEach((el) => {
-          anim(el, [{ opacity: 0.92, transform: "translateY(12%)" }, { opacity: 1, transform: "translateY(0)" }], 150, 560);
+          anim(el, [{ opacity: 0.92, transform: "translateY(12%)" }, { opacity: 1, transform: "translateY(0)" }], 90, 460);
         });
         if (canvasSlot) {
-          anim(canvasSlot, [{ opacity: 0.9, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], 80, 620);
+          anim(canvasSlot, [{ opacity: 0.9, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], 40, 500);
         }
         if (manifesto) {
-          anim(manifesto, [{ opacity: 0.92, transform: "translate3d(0,6px,0)" }, { opacity: 1, transform: "none" }], 200, 520);
+          anim(manifesto, [{ opacity: 0.92, transform: "translate3d(0,6px,0)" }, { opacity: 1, transform: "none" }], 120, 460);
         }
 
         if (introRig) introRig.style.display = "none";
         updateHeaderFlight(0);
         const flightStart = performance.now();
-        const flightDur = 800;
+        const flightDur = 720;
         const stepFlight = (now: number) => {
           if (cancelled) return;
           const p = Math.min(1, (now - flightStart) / flightDur);
@@ -658,7 +682,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
           }
         };
         flightRaf = window.requestAnimationFrame(stepFlight);
-      }, 860)
+      }, 540)
     );
 
     timers.push(
@@ -669,7 +693,7 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         if (introRig) { introRig.style.display = "none"; introRig.style.opacity = "0"; }
         if (flightLogo) { flightLogo.style.display = "none"; flightLogo.style.opacity = "0"; }
         if (headerLogoLink) headerLogoLink.setAttribute("data-hero-docked", "true");
-      }, 2200)
+      }, 1500)
     );
 
     return () => {
@@ -815,13 +839,30 @@ export default function HeroSection(props: HeroSectionProps = {}) {
           </picture>
           <div className="hero__bg-shadow-overlay" aria-hidden="true" />
 
-          {/* Interactive 3D Green Shopify Bag on Right Plinth Pedestal */}
+          {/* Interactive 3D Green Shopify Bag on Right Plinth Pedestal (Poster holds stage cleanly until WebGL frame 1) */}
           <div ref={canvasSlotRef} className="hero-classic-3d-slot">
-            {useFallbackPoster ? (
-              <HeroShopifyPoster />
-            ) : enable3D ? (
-              <Hero3DCanvas onReady={() => { is3DReadyRef.current = true; }} />
-            ) : null}
+            {(!is3DReady || useFallbackPoster) && (
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 14,
+                  opacity: is3DReady && !useFallbackPoster ? 0 : 1,
+                  transition: "opacity 220ms ease-out",
+                  pointerEvents: "none",
+                }}
+              >
+                <HeroShopifyPoster />
+              </div>
+            )}
+            {!useFallbackPoster && enable3D && (
+              <Hero3DCanvas
+                onReady={() => {
+                  is3DReadyRef.current = true;
+                  setIs3DReady(true);
+                }}
+              />
+            )}
           </div>
 
           {/* Foreground Left Headline + Scatter Manifesto Statement */}

@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import type { BrandLogo } from "@/data/siteData";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
-import { useNearViewport } from "@/hooks/useNearViewport";
 
 function BrandLogoOverlayLink({ logo }: { logo: BrandLogo }) {
   const link = logo.link?.trim();
@@ -49,8 +48,6 @@ export default function BrandLogos({
 }: BrandLogosProps = {}) {
   const { cms } = useSiteCms();
   const cmsBrands = cms.home.brandLogos;
-  const sectionRef = useRef<HTMLElement>(null);
-  const nearViewport = useNearViewport(sectionRef, "450px 0px");
 
   if (!explicitLogos && !cmsBrands.visible) {
     return null;
@@ -62,11 +59,11 @@ export default function BrandLogos({
   const midpoint = Math.ceil(logos.length / 2);
   const rowOneLogos = logos.slice(0, midpoint);
   const rowTwoLogos = logos.slice(midpoint);
-  const visibleRow1 = nearViewport ? [...rowOneLogos, ...rowOneLogos] : rowOneLogos;
-  const visibleRow2 = nearViewport ? [...rowTwoLogos, ...rowTwoLogos] : rowTwoLogos;
+  const visibleRow1 = [...rowOneLogos, ...rowOneLogos];
+  const visibleRow2 = [...rowTwoLogos, ...rowTwoLogos];
 
   return (
-    <section ref={sectionRef} id={id} className={cx("section--awards-grid is_home", className)}>
+    <section id={id} className={cx("section--awards-grid is_home", className)}>
       <div className="container">
         <div itemType="https://schema.org/Organization" itemScope>
           <div className="w-dyn-list">
@@ -80,8 +77,9 @@ export default function BrandLogos({
                 >
                   <img
                     src={logo.src}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
+                    fetchPriority="low"
                     width={logo.width}
                     height={logo.height}
                     alt={logo.alt || logo.name}
@@ -111,8 +109,9 @@ export default function BrandLogos({
                     >
                       <img
                         src={logo.src}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
+                        fetchPriority="low"
                         width={logo.width}
                         height={logo.height}
                         alt={logo.alt || logo.name}
@@ -135,8 +134,9 @@ export default function BrandLogos({
                       >
                       <img
                         src={logo.src}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
+                        fetchPriority="low"
                         width={logo.width}
                         height={logo.height}
                         alt={logo.alt || logo.name}

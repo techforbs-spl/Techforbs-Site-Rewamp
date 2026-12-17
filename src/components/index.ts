@@ -90,6 +90,7 @@ export { default as AboutPageView } from "./about/AboutPageView";
 export { default as WordPressServicesShowcase } from "./services/WordPressServicesShowcase";
 export { default as WordPressCustomTabs } from "./services/WordPressCustomTabs";
 export { default as InnerServicesStackSection } from "./services/InnerServicesStackSection";
+export { BlogAdminView } from "./blog-admin/BlogAdminView";
 export type {
   InnerServicesStackSectionProps,
   StackServiceItem,

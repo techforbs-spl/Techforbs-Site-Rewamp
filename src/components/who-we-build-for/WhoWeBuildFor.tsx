@@ -53,11 +53,11 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.scrollY > 2) {
-      setScrollUnlocked(true);
-      return;
-    }
     const unlock = () => setScrollUnlocked(true);
+    if (window.scrollY > 2) {
+      const id = window.setTimeout(unlock, 0);
+      return () => window.clearTimeout(id);
+    }
     window.addEventListener("scroll", unlock, { once: true, passive: true });
     window.addEventListener("wheel", unlock, { once: true, passive: true });
     window.addEventListener("touchmove", unlock, { once: true, passive: true });
@@ -207,7 +207,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
     <section
       ref={sectionRef}
       id={id}
-      className={cx("section--build-for", !scrollUnlocked && "tf-cv-defer", className)}
+      className={cx("section--build-for", className)}
     >
       <div className="spacer-42"></div>
       <div className="build-for__seciton-overlay-wrap">
@@ -285,7 +285,7 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
 
           {/* All Viewports: Vertical MindMarket-Style Sticky Stacking Card Deck */}
           <div className="build-for__inner-right">
-            {(scrollUnlocked ? cards : cards.slice(0, 1)).map((card, idx) => (
+            {cards.map((card, idx) => (
               <div
                 key={card.id || `${card.title}-${idx}`}
                 className="build-for__card-slot"
@@ -302,8 +302,9 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                   <div className="build-for__card-head">
                     <div className="build-for__card-head-left">
                       <img
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
+                        fetchPriority="low"
                         src={card.icon}
                         alt={card.title}
                         title={card.title}
@@ -318,8 +319,9 @@ export default function WhoWeBuildFor(props: WhoWeBuildForProps = {}) {
                     </div>
                   </div>
                   <img
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
+                    fetchPriority="low"
                     src={card.image}
                     srcSet={
                       card.image.startsWith("/images/ui/6aab97") && card.image.endsWith(".webp") && !card.image.endsWith("-p-500.webp")

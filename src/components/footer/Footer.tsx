@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { cx } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
-import { useNearViewport } from "@/hooks/useNearViewport";
 import { handleImageFallback } from "@/lib/imageFallback";
 import type { CmsFooterConfig } from "@/data/siteCmsDefaults";
-
-const FooterCrowd = dynamic(() => import("./FooterCrowd"), { ssr: false });
+import FooterCrowd from "./FooterCrowd";
 
 export interface FooterProps {
   /** Extra class names appended to the <footer> element. */
@@ -22,8 +19,6 @@ export interface FooterProps {
 export default function Footer({ className, config }: FooterProps = {}) {
   const { cms } = useSiteCms();
   const footer = config ?? cms.footer;
-  const footerRef = useRef<HTMLElement>(null);
-  const showCrowd = useNearViewport(footerRef, "650px 0px");
 
   if (!footer.visible && !config) {
     return null;
@@ -35,7 +30,7 @@ export default function Footer({ className, config }: FooterProps = {}) {
 
   return (
     <>
-      <footer ref={footerRef} className={cx("footer", className)}>
+      <footer className={cx("footer", className)}>
       <div className="container">
         <div className="footer-inner">
           <div className="footer_row">
@@ -165,7 +160,7 @@ export default function Footer({ className, config }: FooterProps = {}) {
         </div>
       </div>
       </footer>
-      {showCrowd ? <FooterCrowd /> : <div className="tf-crowd tf-crowd--light" aria-hidden="true" />}
+      <FooterCrowd />
     </>
   );
 }

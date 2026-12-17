@@ -11,6 +11,8 @@ export interface PortfolioCardProps {
   href?: string;
   /** Optional click handler for clean section scrolling without URL hash changes. */
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  /** Eagerly load card thumbnails when inside an active horizontal carousel. */
+  eager?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ export interface PortfolioCardProps {
  * the site — the home section and the services-page "clients' success" block.
  * Change it here and every page follows.
  */
-export default function PortfolioCard({ item, href, onClick }: PortfolioCardProps) {
+export default function PortfolioCard({ item, href, onClick, eager = false }: PortfolioCardProps) {
   return (
     <div className="case-item is-no-link">
       {href && (
@@ -47,8 +49,9 @@ export default function PortfolioCard({ item, href, onClick }: PortfolioCardProp
           height={618}
           alt={item.title}
           title={item.title}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
+          fetchPriority="low"
           onError={(e) =>
             handleImageFallback(e, "/images/portfolio/techforbs-home-hero.jpg")
           }

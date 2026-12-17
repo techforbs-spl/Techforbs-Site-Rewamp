@@ -3,8 +3,10 @@ import "@/styles/inner-pages.css";
 import Link from "next/link";
 import { Navbar, CtaBanner, ContactSection, Footer, SmoothScroll } from "@/components";
 import BlogClientInteractions from "@/components/blog/BlogClientInteractions";
-import { TECHFORBS_BLOG_POSTS } from "@/data/blogPosts";
+import { readPublishedBlogPosts } from "@/lib/blogStore";
 import { buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "TechForbs Blog | Web Development, AI, Cloud & SEO Guides",
@@ -13,7 +15,9 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/blog",
 });
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await readPublishedBlogPosts();
+
   return (
     <SmoothScroll>
       <div className="tf-blog-page">
@@ -76,7 +80,7 @@ export default function BlogPage() {
             <div className="blog-pagination-scroll-anchor" />
             <div className="news__inner">
               <div itemType="https://schema.org/ItemList" itemScope role="list" className="news__list blog-posts-list">
-                {TECHFORBS_BLOG_POSTS.map((post) => (
+                {posts.map((post) => (
                   <article
                     key={post.slug}
                     itemProp="itemListElement"
@@ -143,7 +147,7 @@ export default function BlogPage() {
                     color: "rgba(255, 255, 255, 0.56)",
                   }}
                 >
-                  Showing all {TECHFORBS_BLOG_POSTS.length} TechForbs articles
+                  Showing all {posts.length} TechForbs articles
                 </span>
               </div>
             </div>

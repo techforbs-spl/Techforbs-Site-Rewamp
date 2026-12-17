@@ -416,24 +416,17 @@ function EditorialWalker({ walker }: { walker: WalkerConfig }) {
 export default function FooterCrowd() {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
-  const [stageMounted, setStageMounted] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
-      setStageMounted(true);
-      setInView(true);
-      return;
+      const id = window.setTimeout(() => setInView(true), 0);
+      return () => window.clearTimeout(id);
     }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setStageMounted(true);
-            setInView(true);
-          } else {
-            setInView(false);
-          }
+          setInView(entry.isIntersecting);
         }
       },
       { rootMargin: "700px 0px" }
@@ -456,8 +449,7 @@ export default function FooterCrowd() {
 
       <div className="tf-crowd__ground-line" aria-hidden="true" />
 
-      {stageMounted && (
-        <div className="tf-crowd__stage">
+      <div className="tf-crowd__stage">
         {WALKERS.map((walker) => (
           <EditorialWalker key={walker.id} walker={walker} />
         ))}
@@ -582,7 +574,6 @@ export default function FooterCrowd() {
           </div>
         </div>
       </div>
-      )}
     </section>
   );
 }

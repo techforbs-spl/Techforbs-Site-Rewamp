@@ -208,7 +208,6 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
                     role="tabpanel"
                     aria-hidden={activeTab !== index}
                   >
-                    {(nearViewport || activeTab === index) && (
                       <div className="solutions__tabs-pane-content">
                         <div className="solutions__tabs-head">
                           <h3 className="heading-style-h3-24">{item.name}</h3>
@@ -251,7 +250,6 @@ export default function SolutionsSection(props: SolutionsSectionProps = {}) {
                           ))}
                         </ul>
                       </div>
-                    )}
                   </div>
                 );
               })}

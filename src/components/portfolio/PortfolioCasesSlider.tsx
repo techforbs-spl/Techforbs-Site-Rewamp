@@ -40,7 +40,7 @@ export default function PortfolioCasesSlider({
     >
       {items.map((item) => (
         <SwiperSlide key={item.id} className="w-dyn-item">
-          <PortfolioCard item={item} href={`/portfolio/${item.id}`} />
+          <PortfolioCard item={item} href={`/portfolio/${item.id}`} eager />
         </SwiperSlide>
       ))}
     </Swiper>

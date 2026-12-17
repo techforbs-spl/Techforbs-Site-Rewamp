@@ -49,7 +49,7 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const deckRef = useRef<HTMLDivElement | null>(null);
-  const nearViewport = useNearViewport(sectionRef, "450px 0px");
+  const nearViewport = useNearViewport(sectionRef, "850px 0px");
 
   const [rawActiveIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -350,10 +350,6 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                 slotClass = "orbital-slot--queue-right";
               }
 
-              if (!nearViewport && activeIndex === 0 && !isDragging && idx !== 0) {
-                return null;
-              }
-
               return (
                 <article
                   key={t.id}
@@ -384,8 +380,9 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                         width={56}
                         height={56}
                         className="testimonials-deck-avatar"
-                        loading="lazy"
+                        loading={nearViewport ? "eager" : "lazy"}
                         decoding="async"
+                        fetchPriority="low"
                       />
                       <div className="testimonials-deck-author-meta">
                         <h3 className="testimonials-deck-name">{t.name}</h3>
@@ -402,8 +399,9 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
                         width={140}
                         height={42}
                         className="testimonial-card__brand-logo"
-                        loading="lazy"
+                        loading={nearViewport ? "eager" : "lazy"}
                         decoding="async"
+                        fetchPriority="low"
                       />
                     </div>
                   </div>

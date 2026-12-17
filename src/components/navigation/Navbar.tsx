@@ -159,7 +159,6 @@ export default function Navbar({ className }: NavbarProps = {}) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [panelsMounted, setPanelsMounted] = useState(false);
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const [scrollReady, setScrollReady] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -191,7 +190,6 @@ export default function Navbar({ className }: NavbarProps = {}) {
   }, [isHome]);
 
   const handleMouseEnter = (name: string) => {
-    setPanelsMounted(true);
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -272,7 +270,6 @@ export default function Navbar({ className }: NavbarProps = {}) {
   }
 
   const toggleDropdown = (name: string) => {
-    setPanelsMounted(true);
     setActiveDropdown((prev) => (prev === name ? null : name));
   };
 
@@ -395,60 +392,58 @@ export default function Navbar({ className }: NavbarProps = {}) {
               <div className="header__nav-link-with-sub header__nav-link--inner">{item.label}</div>
               <CaretIcon />
             </div>
-            {panelsMounted && (
-              <div
-                className="header__nav-sub is-large"
-                onMouseEnter={cancelLeave}
-                onMouseLeave={handleMouseLeave}
-              >
-                <div className="header__nav-sub-body">
-                  <div className="tf-services-mega">
-                    <div className="tf-services-mega-right">
-                      {groups.map((grp, gIdx) => {
-                        const visibleSubs = grp.items.filter((s) => s.visible !== false);
-                        if (visibleSubs.length === 0) return null;
-                        return (
-                          <div
-                            key={grp.id}
-                            className={`tf-services-mega-group ${gIdx < 2 ? "tf-services-mega-group--top" : ""}`}
-                          >
-                            <div className="tf-services-mega-cat">{grp.title}</div>
-                            <div className="tf-services-mega-links">
-                              {visibleSubs.map((sub) =>
-                                renderNavLink(
-                                  sub,
-                                  "tf-services-mega-link",
-                                  <>
-                                    <ServiceMegaIcon iconKey={sub.iconKey} />
-                                    <span>{sub.label}</span>
-                                  </>
-                                )
-                              )}
-                            </div>
+            <div
+              className="header__nav-sub is-large"
+              onMouseEnter={cancelLeave}
+              onMouseLeave={handleMouseLeave}
+            >
+              <div className="header__nav-sub-body">
+                <div className="tf-services-mega">
+                  <div className="tf-services-mega-right">
+                    {groups.map((grp, gIdx) => {
+                      const visibleSubs = grp.items.filter((s) => s.visible !== false);
+                      if (visibleSubs.length === 0) return null;
+                      return (
+                        <div
+                          key={grp.id}
+                          className={`tf-services-mega-group ${gIdx < 2 ? "tf-services-mega-group--top" : ""}`}
+                        >
+                          <div className="tf-services-mega-cat">{grp.title}</div>
+                          <div className="tf-services-mega-links">
+                            {visibleSubs.map((sub) =>
+                              renderNavLink(
+                                sub,
+                                "tf-services-mega-link",
+                                <>
+                                  <ServiceMegaIcon iconKey={sub.iconKey} />
+                                  <span>{sub.label}</span>
+                                </>
+                              )
+                            )}
                           </div>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      );
+                    })}
+                  </div>
 
-                    <div className="tf-services-mega-left">
-                      <div>
-                        <div className="tf-services-mega-heading">{featured.heading}</div>
-                        <div className="tf-services-mega-hr" />
-                        <div className="tf-services-mega-sub">{featured.sub}</div>
-                      </div>
-                      <a
-                        href={resolveSectionHref(featured.ctaHref)}
-                        onClick={(e) => handleDynamicNavClick(e, featured.ctaHref)}
-                        className="tf-services-mega-cta"
-                      >
-                        <span>{featured.ctaLabel}</span>
-                        <span aria-hidden="true">→</span>
-                      </a>
+                  <div className="tf-services-mega-left">
+                    <div>
+                      <div className="tf-services-mega-heading">{featured.heading}</div>
+                      <div className="tf-services-mega-hr" />
+                      <div className="tf-services-mega-sub">{featured.sub}</div>
                     </div>
+                    <a
+                      href={resolveSectionHref(featured.ctaHref)}
+                      onClick={(e) => handleDynamicNavClick(e, featured.ctaHref)}
+                      className="tf-services-mega-cta"
+                    >
+                      <span>{featured.ctaLabel}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
                   </div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         </li>
       );
@@ -474,45 +469,45 @@ export default function Navbar({ className }: NavbarProps = {}) {
             <div className="header__nav-link-with-sub header__nav-link--inner">{item.label}</div>
             <CaretIcon />
           </div>
-          {panelsMounted && (
-            <div
-              className={`header__nav-sub ${item.align === "right" ? "right-side" : ""}`}
-              onMouseEnter={cancelLeave}
-              onMouseLeave={handleMouseLeave}
-            >
-              <div className="header__nav-sub-inner" style={DROPDOWN_PANEL_STYLE}>
-                {(isTechGrid || item.align === "right") && <DropdownArrow />}
-                <div className="header__nav-sub-group-wrap">
-                  {item.groupTitle && (
-                    <div className="header__nav-sub-group-title">{item.groupTitle}</div>
+          <div
+            className={`header__nav-sub ${item.align === "right" ? "right-side" : ""}`}
+            onMouseEnter={cancelLeave}
+            onMouseLeave={handleMouseLeave}
+          >
+            <div className="header__nav-sub-inner" style={DROPDOWN_PANEL_STYLE}>
+              {(isTechGrid || item.align === "right") && <DropdownArrow />}
+              <div className="header__nav-sub-group-wrap">
+                {item.groupTitle && (
+                  <div className="header__nav-sub-group-title">{item.groupTitle}</div>
+                )}
+                <div className={`header__nav-sub-group ${isTechGrid ? "" : "one-column"}`}>
+                  {visibleLinks.map((sub) =>
+                    isTechGrid && sub.icon
+                      ? renderNavLink(
+                          sub,
+                          "header__nav-sub-link with_icon w-inline-block",
+                          <>
+                            <img
+                              src={sub.icon}
+                              loading="eager"
+                              decoding="async"
+                              fetchPriority="low"
+                              width={36}
+                              height={36}
+                              alt={sub.label}
+                              title={sub.label}
+                              className="header__nav-sub-icon"
+                              style={{ width: "36px", height: "36px", objectFit: "contain" }}
+                            />
+                            <div>{sub.label}</div>
+                          </>
+                        )
+                      : renderNavLink(sub, "header__nav-sub-link", sub.label)
                   )}
-                  <div className={`header__nav-sub-group ${isTechGrid ? "" : "one-column"}`}>
-                    {visibleLinks.map((sub) =>
-                      isTechGrid && sub.icon
-                        ? renderNavLink(
-                            sub,
-                            "header__nav-sub-link with_icon w-inline-block",
-                            <>
-                              <img
-                                src={sub.icon}
-                                loading="lazy"
-                                width={36}
-                                height={36}
-                                alt={sub.label}
-                                title={sub.label}
-                                className="header__nav-sub-icon"
-                                style={{ width: "36px", height: "36px", objectFit: "contain" }}
-                              />
-                              <div>{sub.label}</div>
-                            </>
-                          )
-                        : renderNavLink(sub, "header__nav-sub-link", sub.label)
-                    )}
-                  </div>
                 </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
       </li>
     );
@@ -624,13 +619,11 @@ export default function Navbar({ className }: NavbarProps = {}) {
             <div
               className={`header__mobile-trigger ${mobileOpen ? "is-active" : ""}`}
               onClick={() => {
-                setPanelsMounted(true);
                 setMobileOpen(!mobileOpen);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setPanelsMounted(true);
                   setMobileOpen((prev) => !prev);
                 }
               }}

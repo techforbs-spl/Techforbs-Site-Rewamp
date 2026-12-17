@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
 import { useNearViewport } from "@/hooks/useNearViewport";
 
@@ -47,8 +47,7 @@ export default function HomeSolutionsPortfolioStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const moverRef = useRef<HTMLDivElement>(null);
-  const nearViewport = useNearViewport(stageRef, "220px 0px");
-  const stageLayoutNear = nearViewport;
+  const nearViewport = useNearViewport(stageRef, "750px 0px");
 
   const [activeSolutionTab, setActiveSolutionTab] = useState(0);
   const activeSolutionTabRef = useRef(0);
@@ -57,14 +56,14 @@ export default function HomeSolutionsPortfolioStage({
   const lastPfProgressRef = useRef(0);
   const pfCallbacksRef = useRef<Set<(delta: number) => void>>(new Set());
 
-  const registerPortfolioScrub = useRef((cb: (deltaProgress: number) => void) => {
+  const registerPortfolioScrub = useCallback((cb: (deltaProgress: number) => void) => {
     pfCallbacksRef.current.add(cb);
     return () => {
       pfCallbacksRef.current.delete(cb);
     };
-  }).current;
+  }, []);
 
-  const jumpToSolutionTab = useRef((index: number) => {
+  const jumpToSolutionTab = useCallback((index: number) => {
     setActiveSolutionTab(index);
     activeSolutionTabRef.current = index;
     if (typeof window === "undefined" || window.innerWidth < 992 || !stRef.current) return;
@@ -78,7 +77,7 @@ export default function HomeSolutionsPortfolioStage({
     } else {
       window.scrollTo({ top: targetScroll, behavior: "smooth" });
     }
-  }).current;
+  }, [solCount]);
 
   useEffect(() => {
     if (!nearViewport || typeof window === "undefined") return;
@@ -238,18 +237,21 @@ export default function HomeSolutionsPortfolioStage({
     };
   }, [nearViewport, solCount, pfCount]);
 
+  const ctxValue = useMemo(
+    () => ({
+      inStage: true,
+      activeSolutionTab,
+      jumpToSolutionTab,
+      registerPortfolioScrub,
+    }),
+    [activeSolutionTab, jumpToSolutionTab, registerPortfolioScrub]
+  );
+
   return (
-    <HomeSolutionsPortfolioContext.Provider
-      value={{
-        inStage: true,
-        activeSolutionTab,
-        jumpToSolutionTab,
-        registerPortfolioScrub,
-      }}
-    >
+    <HomeSolutionsPortfolioContext.Provider value={ctxValue}>
       <div
         ref={stageRef}
-        className={stageLayoutNear ? "tf-sp-stage" : "tf-sp-stage tf-cv-defer"}
+        className="tf-sp-stage"
         id="solutions-portfolio-stage"
       >
         <div ref={pinRef} className="tf-sp-pin">

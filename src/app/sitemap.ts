@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { TECHFORBS_BLOG_POSTS } from "@/data/blogPosts";
+import { readPublishedBlogPosts } from "@/lib/blogStore";
 import { PORTFOLIO_SHOWCASE_DATA } from "@/data/siteData";
 import { SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 const CORE_ROUTES: Array<{
   path: string;
@@ -58,8 +58,9 @@ const TECHNOLOGY_ROUTES = [
   "/technologies/wordpress-development-agency",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const publishedPosts = await readPublishedBlogPosts();
 
   const coreEntries: MetadataRoute.Sitemap = CORE_ROUTES.map((route) => ({
     url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,
@@ -89,12 +90,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  const blogEntries: MetadataRoute.Sitemap = TECHFORBS_BLOG_POSTS.map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.date),
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
+  const blogEntries: MetadataRoute.Sitemap = publishedPosts.map((post) => {
+    const parsedDate = new Date(post.date);
+    return {
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: Number.isNaN(parsedDate.getTime()) ? now : parsedDate,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    };
+  });
 
   const portfolioEntries: MetadataRoute.Sitemap = PORTFOLIO_SHOWCASE_DATA.map((item) => ({
     url: `${SITE_URL}/portfolio/${item.id}`,
