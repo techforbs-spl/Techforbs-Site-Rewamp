@@ -14,7 +14,10 @@ export async function GET() {
   try {
     const pdfCfg = await readActivePortfolioPdfConfig();
     if (pdfCfg?.slug) {
-      dynamicPdfDisallows = [`/${pdfCfg.slug}`, `/${pdfCfg.slug}/`];
+      const bare = pdfCfg.slug.replace(/\.pdf$/i, "");
+      dynamicPdfDisallows = Array.from(
+        new Set([`/${pdfCfg.slug}`, `/${pdfCfg.slug}/`, `/${bare}.pdf`])
+      );
     }
   } catch {
     dynamicPdfDisallows = [];
@@ -27,8 +30,10 @@ export async function GET() {
     "Disallow: /blog-admin",
     "Disallow: /blog-admin/",
     "Disallow: /profile/",
+    "Disallow: /Portfolio-PDF/",
     ...dynamicPdfDisallows.map((p) => `Disallow: ${p}`),
     "Disallow: /*.pdf",
+    "Disallow: /*.pdf$",
   ];
 
   const blocks = [
@@ -63,7 +68,7 @@ export async function GET() {
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
     },
   });
 }

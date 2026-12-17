@@ -16,7 +16,7 @@ export interface PortfolioPdfConfig {
   source: "mysql" | "file" | "default";
 }
 
-export const DEFAULT_PORTFOLIO_PDF_SLUG = "techforbs-company-profile-2026";
+export const DEFAULT_PORTFOLIO_PDF_SLUG = "portfolio.pdf";
 export const DEFAULT_PORTFOLIO_PDF_TITLE = "TechForbs Company Profile";
 export const PDF_CHUNK_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB keeps every response safely below Vercel 4.5 MB cap
 
@@ -32,7 +32,9 @@ const RESERVED_TOP_SLUGS = new Set([
   "admin",
   "api",
   "blog",
+  "blog-admin",
   "portfolio",
+  "profile",
   "privacy",
   "terms",
   "services",
@@ -74,8 +76,7 @@ export function validatePortfolioPdfSlug(rawSlug: unknown):
   const normalized = rawSlug
     .trim()
     .toLowerCase()
-    .replace(/^\/+|\/+$/g, "")
-    .replace(/\.pdf$/i, "");
+    .replace(/^\/+|\/+$/g, "");
 
   if (normalized.length < 4 || normalized.length > 80) {
     return {
@@ -84,11 +85,11 @@ export function validatePortfolioPdfSlug(rawSlug: unknown):
     };
   }
 
-  if (!/^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(normalized)) {
+  if (!/^[a-z0-9][a-z0-9-]*[a-z0-9](\.pdf)?$/.test(normalized)) {
     return {
       ok: false,
       error:
-        "Use only lowercase letters (a-z), numbers (0-9), and hyphens (-), starting and ending with a letter or number.",
+        "Use only lowercase letters (a-z), numbers (0-9), hyphens (-), and an optional .pdf suffix.",
     };
   }
 
@@ -99,7 +100,7 @@ export function validatePortfolioPdfSlug(rawSlug: unknown):
   if (RESERVED_TOP_SLUGS.has(normalized) || normalized.startsWith("hire-") || normalized.startsWith("_next")) {
     return {
       ok: false,
-      error: "That slug is reserved by an existing public route. Choose another private slug.",
+      error: "That slug is reserved by an existing public route. Choose another private slug (e.g. portfolio.pdf).",
     };
   }
 
@@ -109,7 +110,7 @@ export function validatePortfolioPdfSlug(rawSlug: unknown):
 export function generateRandomPortfolioPdfSlug(): string {
   const token = crypto.randomBytes(4).toString("hex");
   const yr = new Date().getFullYear();
-  return `tf-profile-${yr}-${token}`;
+  return `tf-portfolio-${yr}-${token}.pdf`;
 }
 
 async function readFromLocalFile(): Promise<{

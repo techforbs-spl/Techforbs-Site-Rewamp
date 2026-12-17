@@ -48,6 +48,7 @@ export async function PUT(request: NextRequest) {
     try {
       revalidatePath(`/${previous.slug}`);
       revalidatePath(`/${config.slug}`);
+      revalidatePath("/portfolio.pdf");
     } catch {
       // Ignore outside request context
     }

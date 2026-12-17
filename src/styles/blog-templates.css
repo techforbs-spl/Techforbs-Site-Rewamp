@@ -222,6 +222,17 @@
   display: block;
 }
 
+.tf-blog-featured-media.is-svg-cover,
+.tf-blog-stream-thumb.is-svg-cover {
+  background: radial-gradient(circle at 50% 42%, rgba(0, 140, 255, 0.2), #060b16 74%);
+  padding: 0.45rem;
+}
+
+.tf-blog-featured-media.is-svg-cover img,
+.tf-blog-stream-thumb.is-svg-cover img {
+  object-fit: contain;
+}
+
 .tf-blog-featured-body {
   display: flex;
   flex-direction: column;
@@ -687,6 +698,12 @@
   object-fit: cover;
   border-radius: 0.75rem;
   display: block;
+}
+
+.tf-tpl-related-card img[src*=".svg"] {
+  object-fit: contain;
+  background: #060b16;
+  padding: 0.35rem;
 }
 
 .tf-tpl-related-title {

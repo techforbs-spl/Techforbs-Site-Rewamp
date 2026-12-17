@@ -10,9 +10,13 @@ interface BlogIndexViewProps {
   featuredSlug?: string;
 }
 
+function isSvgAsset(src: string): boolean {
+  return src.toLowerCase().split("?")[0].endsWith(".svg");
+}
+
 function getCoverAspectDimensions(coverImage: string): { width: number; height: number } {
-  return coverImage.toLowerCase().endsWith(".svg")
-    ? { width: 1200, height: 800 }
+  return isSvgAsset(coverImage)
+    ? { width: 1200, height: 900 }
     : { width: 1200, height: 900 };
 }
 
@@ -84,7 +88,11 @@ export function BlogIndexView({
 
         {templateId === "magazine-featured" && leadPost && (
           <Link href={`/blog/${leadPost.slug}`} className="tf-blog-featured-card">
-            <div className="tf-blog-featured-media">
+            <div
+              className={`tf-blog-featured-media${
+                isSvgAsset(leadPost.coverImage) ? " is-svg-cover" : ""
+              }`}
+            >
               <img
                 src={leadPost.coverImage}
                 alt={leadPost.title}
@@ -137,7 +145,11 @@ export function BlogIndexView({
                     href={`/blog/${post.slug}`}
                     className="tf-blog-stream-card"
                   >
-                    <div className="tf-blog-stream-thumb">
+                    <div
+                      className={`tf-blog-stream-thumb${
+                        isSvgAsset(post.coverImage) ? " is-svg-cover" : ""
+                      }`}
+                    >
                       <img
                         itemProp="image"
                         src={post.coverImage}
@@ -200,7 +212,11 @@ export function BlogIndexView({
                     href={`/blog/${post.slug}`}
                     className="news__item-link"
                   >
-                    <div className="tf-blog-thumb-wrap">
+                    <div
+                      className={`tf-blog-thumb-wrap${
+                        isSvgAsset(post.coverImage) ? " is-svg-cover" : ""
+                      }`}
+                    >
                       <img
                         itemProp="image"
                         src={post.coverImage}

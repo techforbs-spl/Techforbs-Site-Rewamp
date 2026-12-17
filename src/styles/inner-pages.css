@@ -4653,8 +4653,22 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+.tf-blog-page .tf-blog-thumb-wrap.is-svg-cover {
+  background: radial-gradient(circle at 50% 42%, rgba(0, 140, 255, 0.2) 0%, #060b16 74%) !important;
+  padding: 0.45rem;
+}
+
+.tf-blog-page .tf-blog-thumb-wrap.is-svg-cover .news__img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
 .tf-blog-page .news__item:hover .news__img {
   transform: scale(1.04) !important;
+}
+
+.tf-blog-page .news__item:hover .tf-blog-thumb-wrap.is-svg-cover .news__img {
+  transform: scale(1.02) !important;
 }
 
 .tf-blog-page .article-date {
@@ -4790,6 +4804,12 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   margin-bottom: clamp(1.5rem, 2.5vw, 2rem) !important;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #161822;
+}
+
+.tf-article-page .article_cover[src*=".svg"] {
+  max-height: none;
+  object-fit: contain !important;
+  background: #060b16 !important;
 }
 
 .tf-article-page .article__rich {
@@ -5240,11 +5260,18 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 .tf-hire-page .tf-hire-clients-head .tech-section-title,
 .tf-hire-page .tf-hire-center-head .tech-section-title {
   text-align: center !important;
+  margin-top: 1.1rem !important;
+  margin-bottom: 1.1rem !important;
+}
+
+.tf-hire-page .tf-hire-clients-head .tech-section-title:last-child,
+.tf-hire-page .tf-hire-center-head .tech-section-title:last-child {
+  margin-bottom: 0 !important;
 }
 
 .tf-hire-page .tf-hire-center-head .tf-portal-sub,
 .tf-hire-page .tf-hire-clients-head .tf-portal-sub {
-  margin: 0.9rem auto 0 !important;
+  margin: 0 auto !important;
   text-align: center !important;
 }
 
@@ -5296,8 +5323,18 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   align-items: start;
 }
 
-.tf-hire-page .tf-hire-overview-main .section-label {
+.tf-hire-page .tf-hire-overview-main > .section-label {
   display: inline-block;
+  margin: 0 !important;
+}
+
+.tf-hire-page .tf-hire-overview-main > .tech-section-title {
+  margin-top: 1.35rem !important;
+  margin-bottom: 1.35rem !important;
+}
+
+.tf-hire-page .tf-hire-overview-main > .section-label + .tech-section-title + .tf-hire-prose {
+  margin-top: 0 !important;
 }
 
 .tf-hire-page .tf-hire-prose {
@@ -5548,14 +5585,24 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* Why Choose TechForbs */
+/* Why Choose TechForbs — equal space above & below the headline between Tagline & Copy */
 .tf-hire-page .tf-hire-why-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.45rem;
   max-width: 52rem;
-  margin-bottom: 2.75rem;
+  margin-bottom: 1.45rem;
 }
 
 .tf-hire-page .tf-hire-why-header .section-label {
   display: inline-block;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+}
+
+.tf-hire-page .tf-hire-why-header .tech-section-title {
+  margin: 0 !important;
 }
 
 .tf-hire-page .tf-hire-why-split {
@@ -5569,6 +5616,10 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.tf-hire-page .tf-hire-why-copy > p:first-child {
+  margin-top: 0 !important;
 }
 
 .tf-hire-page .tf-hire-why-btn-wrap {

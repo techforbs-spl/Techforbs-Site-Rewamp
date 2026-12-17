@@ -801,7 +801,7 @@ export async function readPortfolioPdfSettingFromMysql(): Promise<{
 
   const [rows] = await pool.query<PortfolioPdfRow[]>(
     "SELECT setting_key, slug, display_name, updated_at FROM portfolio_pdf_settings WHERE setting_key = ? LIMIT 1",
-    ["active_profile_pdf"]
+    ["active_portfolio_pdf_v2"]
   );
   const row = rows[0];
   if (!row || !row.slug) return null;
@@ -829,7 +829,7 @@ export async function writePortfolioPdfSettingToMysql(input: {
        slug = VALUES(slug),
        display_name = VALUES(display_name),
        updated_at = CURRENT_TIMESTAMP`,
-    ["active_profile_pdf", input.slug, input.displayName]
+    ["active_portfolio_pdf_v2", input.slug, input.displayName]
   );
   const saved = await readPortfolioPdfSettingFromMysql();
   return (

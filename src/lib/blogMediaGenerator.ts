@@ -151,7 +151,7 @@ function renderCoverArtSvg(params: {
         <path d="M826 446 L878 398 L932 426 L986 368 L1052 384" fill="none" stroke="${palette.secondary}" stroke-width="4" stroke-linecap="round"/>
       </g>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="${escapeXml(
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeXml(
     params.title
   )}">
   <defs>
@@ -172,34 +172,36 @@ function renderCoverArtSvg(params: {
       <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect width="1200" height="800" fill="url(#bgGrad)"/>
-  <rect width="1200" height="800" fill="url(#gridPat)"/>
-  <rect width="1200" height="800" fill="url(#orbLeft)"/>
-  <rect width="1200" height="800" fill="url(#orbRight)"/>
-  ${motifShapes}
-  <rect x="74" y="96" width="236" height="40" rx="20" fill="${palette.badgeBg}" stroke="${palette.badgeBorder}" stroke-width="1.5"/>
-  <text x="192" y="122" text-anchor="middle" fill="${palette.primary}" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.4">${escapeXml(
-    params.category.toUpperCase().slice(0, 22)
-  )}</text>
-  <text x="74" y="198" fill="rgba(255,255,255,0.62)" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="16" font-weight="600" letter-spacing="2.2">TECHFORBS ORIGINAL RESEARCH</text>
-  ${titleLines
-    .map(
-      (line, idx) =>
-        `<text x="74" y="${startY + idx * 62}" fill="#ffffff" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="48" font-weight="700">${escapeXml(
-          line
-        )}</text>`
-    )
-    .join("\n  ")}
-  <line x1="74" y1="538" x2="680" y2="538" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
-  <text x="74" y="584" fill="#38bdf8" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="17" font-weight="600">FOCUS: ${escapeXml(
-    params.domainAnswer.slice(0, 48)
-  )}</text>
-  <text x="74" y="618" fill="rgba(225,235,250,0.72)" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="15">Prepared for ${escapeXml(
-    params.audience.slice(0, 44)
-  )} · ${Math.max(1, params.sourcesAnalyzed)} global sources analyzed</text>
-  <rect x="74" y="672" width="1052" height="58" rx="14" fill="rgba(12,20,35,0.88)" stroke="rgba(255,255,255,0.1)"/>
-  <text x="102" y="707" fill="#ffffff" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="16" font-weight="700">TechForbs Services Pvt. Ltd.</text>
-  <text x="1096" y="707" text-anchor="end" fill="${palette.primary}" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="14" font-weight="600">Original Editorial Brief · Zero-Copy Verified</text>
+  <rect width="1200" height="900" fill="url(#bgGrad)"/>
+  <rect width="1200" height="900" fill="url(#gridPat)"/>
+  <rect width="1200" height="900" fill="url(#orbLeft)"/>
+  <rect width="1200" height="900" fill="url(#orbRight)"/>
+  <g transform="translate(0, 48)">
+    ${motifShapes}
+    <rect x="74" y="96" width="236" height="40" rx="20" fill="${palette.badgeBg}" stroke="${palette.badgeBorder}" stroke-width="1.5"/>
+    <text x="192" y="122" text-anchor="middle" fill="${palette.primary}" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.4">${escapeXml(
+      params.category.toUpperCase().slice(0, 22)
+    )}</text>
+    <text x="74" y="198" fill="rgba(255,255,255,0.62)" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="16" font-weight="600" letter-spacing="2.2">TECHFORBS ORIGINAL RESEARCH</text>
+    ${titleLines
+      .map(
+        (line, idx) =>
+          `<text x="74" y="${startY + idx * 62}" fill="#ffffff" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="46" font-weight="700">${escapeXml(
+            line
+          )}</text>`
+      )
+      .join("\n    ")}
+    <line x1="74" y1="538" x2="680" y2="538" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+    <text x="74" y="584" fill="#38bdf8" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="17" font-weight="600">FOCUS: ${escapeXml(
+      params.domainAnswer.slice(0, 48)
+    )}</text>
+    <text x="74" y="618" fill="rgba(225,235,250,0.72)" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="15">Prepared for ${escapeXml(
+      params.audience.slice(0, 44)
+    )} · ${Math.max(1, params.sourcesAnalyzed)} global sources analyzed</text>
+    <rect x="74" y="672" width="1052" height="58" rx="14" fill="rgba(12,20,35,0.88)" stroke="rgba(255,255,255,0.1)"/>
+    <text x="102" y="707" fill="#ffffff" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="16" font-weight="700">TechForbs Services Pvt. Ltd.</text>
+    <text x="1096" y="707" text-anchor="end" fill="${palette.primary}" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-size="14" font-weight="600">Original Editorial Brief · Zero-Copy Verified</text>
+  </g>
 </svg>`;
 }
 

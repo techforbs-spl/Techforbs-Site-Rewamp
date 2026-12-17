@@ -143,7 +143,7 @@ export default function HireDeveloperPage({
             <div className="container-1116">
               <div className="tf-hire-clients-head">
                 <div className="body-smaller text-uppercase section-label">TRUSTED WORLDWIDE</div>
-                <h2 className="tech-section-title" style={{ marginTop: "0.75rem" }}>
+                <h2 className="tech-section-title">
                   {config.clientsHeading}
                 </h2>
               </div>
@@ -162,7 +162,7 @@ export default function HireDeveloperPage({
                   <div className="body-smaller text-uppercase section-label">
                     {config.overview.kicker}
                   </div>
-                  <h2 className="tech-section-title" style={{ marginTop: "0.85rem" }}>
+                  <h2 className="tech-section-title">
                     {config.overview.heading}{" "}
                     <span className="tf-portal-accent">{config.overview.subheading}</span>
                   </h2>
@@ -259,7 +259,7 @@ export default function HireDeveloperPage({
               <div className="container-1116">
                 <div className="tf-hire-center-head">
                   <div className="body-smaller text-uppercase section-label">TRACK RECORD</div>
-                  <h2 className="tech-section-title" style={{ marginTop: "0.75rem" }}>
+                  <h2 className="tech-section-title">
                     {config.numbers.heading}
                   </h2>
                 </div>
@@ -288,7 +288,7 @@ export default function HireDeveloperPage({
                 <div className="body-smaller text-uppercase section-label">
                   {config.whyChoose.advantageKicker}
                 </div>
-                <h2 className="tech-section-title" style={{ marginTop: "0.9rem" }}>
+                <h2 className="tech-section-title">
                   {config.whyChoose.heading}
                 </h2>
               </div>
@@ -349,10 +349,10 @@ export default function HireDeveloperPage({
               <div className="container-1116">
                 <div className="tf-hire-center-head">
                   <div className="body-smaller text-uppercase section-label">ENGAGEMENT MODELS</div>
-                  <h2 className="tech-section-title" style={{ marginTop: "0.75rem" }}>
+                  <h2 className="tech-section-title">
                     {config.hiringModels.heading}
                   </h2>
-                  <p className="tf-portal-sub" style={{ margin: "0.9rem auto 0", maxWidth: "46ch" }}>
+                  <p className="tf-portal-sub" style={{ margin: "0 auto", maxWidth: "46ch" }}>
                     {config.hiringModels.subtitle}
                   </p>
                 </div>
@@ -461,7 +461,7 @@ export default function HireDeveloperPage({
               <div className="tf-hire-faq-inner">
                 <div className="tf-hire-center-head" style={{ marginBottom: "2.75rem" }}>
                   <div className="body-smaller text-uppercase section-label">GOT QUESTIONS?</div>
-                  <h2 className="tech-section-title" style={{ marginTop: "0.75rem" }}>
+                  <h2 className="tech-section-title">
                     Frequently Asked Questions
                   </h2>
                 </div>
