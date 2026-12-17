@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
             { source: "/profile/:path*", headers: noIndexHeaders },
             { source: "/admin", headers: noIndexHeaders },
             { source: "/admin/:path*", headers: noIndexHeaders },
+            { source: "/blog-admin", headers: noIndexHeaders },
+            { source: "/blog-admin/:path*", headers: noIndexHeaders },
             { source: "/api/portfolio-pdf", headers: noIndexHeaders },
             { source: "/:path(.*\\.pdf)", headers: noIndexHeaders },
           ];

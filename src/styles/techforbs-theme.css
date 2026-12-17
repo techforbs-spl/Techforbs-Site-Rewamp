@@ -2248,8 +2248,8 @@ body {
 }
 
 .contact-section__title.title_regular {
-  font-size: 3.5rem !important;
-  line-height: 1.05 !important;
+  font-size: clamp(1.95rem, 2.75vw, 3.05rem) !important;
+  line-height: 1.08 !important;
   font-weight: 400 !important;
   color: #ffffff !important;
   margin: 0 !important;
@@ -4877,11 +4877,11 @@ html[data-hero-intro="active"] .header {
 
 .hero-classic-3d-slot {
   position: absolute;
-  top: 47.5%;
-  right: clamp(3%, 6.8vw, 8.5%);
+  top: 41%;
+  right: clamp(2.5%, 6.2vw, 8%);
   transform: translateY(-50%);
-  width: clamp(320px, 34vw, 500px);
-  height: clamp(320px, 48vh, 460px);
+  width: clamp(360px, 38vw, 560px);
+  height: clamp(360px, 54vh, 520px);
   z-index: 15;
   pointer-events: auto;
 }
@@ -4925,9 +4925,10 @@ html[data-hero-intro="active"] .header {
     right: auto;
     transform: none;
     width: 100%;
-    max-width: 390px;
-    height: clamp(260px, 38vh, 345px);
-    margin: -0.65rem auto 0.4rem !important;
+    max-width: 430px;
+    height: clamp(300px, 44vh, 410px);
+    margin: -1.15rem auto clamp(2rem, 6.5vh, 3.25rem) !important;
+    padding-bottom: 1rem;
     order: 2;
   }
 }

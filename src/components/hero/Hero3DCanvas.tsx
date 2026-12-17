@@ -238,10 +238,10 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
 
     function getResponsiveSettings() {
       const w = window.innerWidth || 1440;
-      if (w <= 479) return { cameraZ: 88, cameraY: 0.6, logoY: 2.8, scale: 0.64 };
-      if (w <= 767) return { cameraZ: 90, cameraY: 0.5, logoY: 2.5, scale: 0.66 };
-      if (w <= 991) return { cameraZ: 96, cameraY: 0.3, logoY: 1.9, scale: 0.68 };
-      return { cameraZ: 108, cameraY: -0.3, logoY: 2.1, scale: 0.62 };
+      if (w <= 479) return { cameraZ: 80, cameraY: 0.1, logoY: 3.8, scale: 0.82 };
+      if (w <= 767) return { cameraZ: 82, cameraY: 0.1, logoY: 3.6, scale: 0.82 };
+      if (w <= 991) return { cameraZ: 88, cameraY: 0.0, logoY: 3.2, scale: 0.80 };
+      return { cameraZ: 92, cameraY: -0.6, logoY: 3.6, scale: 0.78 };
     }
 
     let config = getResponsiveSettings();
@@ -499,6 +499,7 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
     return (
       <div
         className="hero__3d-fallback"
+        aria-hidden="true"
         style={{
           width: "100%",
           height: "100%",
@@ -507,17 +508,17 @@ export default function Hero3DCanvas({ onReady }: { onReady?: () => void } = {})
           justifyContent: "center",
           position: "relative",
           zIndex: 10,
+          pointerEvents: "none",
         }}
       >
-        <img
-          src="/images/brand/shopify-hero-logo.png"
-          alt="Shopify Partner"
-          title="Shopify Partner"
-          width={280}
-          height={320}
-          loading="lazy"
-          decoding="async"
-          style={{ objectFit: "contain" }}
+        <div
+          style={{
+            width: "clamp(200px, 50vw, 280px)",
+            height: "clamp(200px, 50vw, 280px)",
+            borderRadius: "50%",
+            background:
+              "radial-gradient(circle, rgba(149, 191, 70, 0.24) 0%, rgba(0, 190, 255, 0.08) 45%, transparent 72%)",
+          }}
         />
       </div>
     );

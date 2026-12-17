@@ -18,15 +18,18 @@ export default function ContactMarquee({
   className,
   text = DEFAULT_MARQUEE_TEXT,
 }: ContactMarqueeProps = {}) {
+  const normalizedText = text.replace(/[\s·\u00B7]+$/, "").trim();
+  const displayRun = `${normalizedText}\u00A0\u00B7\u00A0`;
+
   return (
     <div
       className={cx("contact__marquee", className)}
       aria-label="Global Innovation Marquee"
     >
       <div className="contact__marquee-track">
-        <div className="contact__marquee-text title_huge">{text}</div>
+        <div className="contact__marquee-text title_huge">{displayRun}</div>
         <div className="contact__marquee-text title_huge" aria-hidden="true">
-          {text}
+          {displayRun}
         </div>
       </div>
     </div>

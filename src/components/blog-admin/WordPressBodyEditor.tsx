@@ -480,14 +480,14 @@ export function WordPressBodyEditor({
               <div className="tf-wp-row-actions">
                 <button
                   type="button"
-                  className="tf-adm-btn tf-adm-btn-primary"
+                  className="tf-adm-btn-primary tf-adm-is-sm"
                   onClick={handleApplyLink}
                 >
                   Insert Link
                 </button>
                 <button
                   type="button"
-                  className="tf-adm-btn tf-adm-btn-ghost"
+                  className="tf-adm-btn-ghost tf-adm-is-sm"
                   onClick={() => setShowLinkBox(false)}
                 >
                   Cancel
@@ -524,7 +524,7 @@ export function WordPressBodyEditor({
                     />
                     <button
                       type="button"
-                      className="tf-adm-btn tf-adm-btn-ghost"
+                      className="tf-adm-btn-ghost tf-adm-is-sm"
                       disabled={uploadingInline}
                       onClick={() => inlineFileInputRef.current?.click()}
                     >
@@ -580,14 +580,14 @@ export function WordPressBodyEditor({
               <div className="tf-wp-row-actions">
                 <button
                   type="button"
-                  className="tf-adm-btn tf-adm-btn-primary"
+                  className="tf-adm-btn-primary tf-adm-is-sm"
                   onClick={handleInsertInlineImage}
                 >
                   Insert Into Article
                 </button>
                 <button
                   type="button"
-                  className="tf-adm-btn tf-adm-btn-ghost"
+                  className="tf-adm-btn-ghost tf-adm-is-sm"
                   onClick={() => setShowImageBox(false)}
                 >
                   Cancel

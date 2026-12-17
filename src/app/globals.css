@@ -496,23 +496,63 @@ body {
   width: 100% !important;
   overflow: hidden !important;
   display: flex !important;
+  justify-content: flex-start !important;
   align-items: center !important;
   height: 13.4rem !important;
   position: relative !important;
   border-top: 1px solid rgba(0, 119, 255, 0.2) !important;
   border-bottom: 1px solid rgba(0, 119, 255, 0.2) !important;
   padding: 0 !important;
+  background: transparent !important;
 }
 
 .contact__marquee-track {
   display: flex !important;
+  align-items: center !important;
   width: max-content !important;
   will-change: transform !important;
-  animation: marqueeLoop 26s linear infinite !important;
+  animation: marqueeLoop 24s linear infinite !important;
+}
+
+.contact__marquee-text,
+.contact__marquee-text.title_huge {
+  font-size: 8rem !important;
+  line-height: 1.0 !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  flex: none !important;
+  padding-left: 0 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: 0 0 25px rgba(0, 136, 255, 0.35) !important;
+  will-change: transform !important;
+  transform-style: preserve-3d !important;
 }
 
 .contact__marquee:hover .contact__marquee-track {
   animation-play-state: paused !important;
+}
+
+@media screen and (max-width: 991px) {
+  .contact__marquee {
+    height: 9rem !important;
+  }
+
+  .contact__marquee-text,
+  .contact__marquee-text.title_huge {
+    font-size: 5rem !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .contact__marquee {
+    height: 6.8125rem !important;
+  }
+
+  .contact__marquee-text,
+  .contact__marquee-text.title_huge {
+    font-size: 3rem !important;
+  }
 }
 
 @keyframes marqueeLoop {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import type { BlogPost, BlogPostStatus } from "@/data/blogPosts";
 import type { BlogStoreSource } from "@/lib/blogStore";
 import {
@@ -173,6 +174,7 @@ export function BlogAdminView({
   const [sidebarNavOpen, setSidebarNavOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
 
   const currentThemeMeta = useMemo(
     () => BLOG_ADMIN_THEMES.find((t) => t.id === theme) ?? BLOG_ADMIN_THEMES[0],
@@ -542,7 +544,7 @@ export function BlogAdminView({
             </p>
 
             {!adminConfigured && (
-              <div className="tf-adm-banner err" style={{ marginBottom: "16px" }}>
+              <div className="tf-adm-banner is-error" style={{ marginBottom: "16px" }}>
                 ADMIN_PASSWORD is not configured in environment variables.
               </div>
             )}
@@ -550,7 +552,7 @@ export function BlogAdminView({
             <form onSubmit={handleLogin}>
               <div className="tf-adm-field">
                 <label className="tf-adm-label" htmlFor="blog-admin-password">
-                  Admin Password
+                  Administrator Password
                 </label>
                 <input
                   id="blog-admin-password"
@@ -558,7 +560,7 @@ export function BlogAdminView({
                   className="tf-adm-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password"
+                  placeholder="Enter admin password to continue"
                   autoFocus
                   required
                 />
@@ -572,17 +574,19 @@ export function BlogAdminView({
 
               <button
                 type="submit"
-                className="tf-adm-btn tf-adm-btn-primary"
+                className="tf-adm-btn-primary"
                 style={{ width: "100%", marginTop: "16px" }}
                 disabled={loggingIn || !adminConfigured}
               >
-                {loggingIn ? "Signing in…" : "Open WordPress Blog Studio →"}
+                {loggingIn ? "Signing in…" : "Open Blog Publishing Studio →"}
               </button>
             </form>
 
             <div className="tf-adm-login-status">
-              <span>Database: {mysqlConfigured ? "Hostinger MySQL Active" : "Local JSON Studio"}</span>
-              <span>Theme: {currentThemeMeta.name}</span>
+              <span>{mysqlConfigured ? "● Hostinger MySQL Connected" : "Local JSON Sandbox"}</span>
+              <Link href="/blog" className="tf-adm-login-back">
+                View Public Blog ↗
+              </Link>
             </div>
           </div>
         </div>
@@ -593,129 +597,164 @@ export function BlogAdminView({
   return (
     <div className="tf-admin-shell" data-admin-theme={theme}>
       <div className="tf-adm-layout">
-        {mobileMenuOpen && (
-          <div
-            className="tf-adm-backdrop"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-        )}
+        <div
+          className={`tf-adm-drawer-backdrop ${mobileMenuOpen ? "is-open" : ""}`}
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
 
         <aside className={`tf-adm-sidebar ${mobileMenuOpen ? "is-open" : ""}`}>
           <div className="tf-adm-brand-bar">
-            <div className="tf-adm-brand-row">
-              <div className="tf-adm-brand">
-                <div className="tf-adm-brand-mark">TF</div>
-                <div>
-                  <div className="tf-adm-brand-title">TechForbs Blog</div>
-                  <div className="tf-adm-brand-sub">WordPress Studio</div>
-                </div>
-              </div>
-
-              <div style={{ position: "relative" }}>
-                <button
-                  type="button"
-                  className="tf-adm-theme-trigger"
-                  onClick={() => setThemeMenuOpen((prev) => !prev)}
-                  title="Switch Studio Theme"
-                  aria-expanded={themeMenuOpen}
-                >
-                  <span
-                    className="tf-adm-theme-dot"
-                    style={{ background: currentThemeMeta.swatches[2] }}
-                  />
-                  <span>Theme</span>
-                </button>
-
-                {themeMenuOpen && (
-                  <div className="tf-adm-theme-popover" role="menu">
-                    <div className="tf-adm-theme-pop-head">
-                      <span>Studio Theme</span>
-                      <span>3 Presets</span>
-                    </div>
-                    {BLOG_ADMIN_THEMES.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={theme === item.id}
-                        className={`tf-adm-theme-option ${theme === item.id ? "is-active" : ""}`}
-                        onClick={() => {
-                          persistTheme(item.id);
-                          setThemeMenuOpen(false);
-                        }}
-                      >
-                        <div className="tf-adm-theme-swatches">
-                          {item.swatches.map((hex, idx) => (
-                            <span
-                              key={idx}
-                              style={{ background: hex }}
-                            />
-                          ))}
-                        </div>
-                        <div className="tf-adm-theme-meta">
-                          <strong>{item.name}</strong>
-                          <span>{item.tagline}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
+            <div className="tf-adm-brand-lockup">
+              <div className="tf-adm-brand-mark">TF</div>
+              <div style={{ minWidth: 0 }}>
+                <div className="tf-adm-brand-name">TechForbs Blog</div>
+                <div className="tf-adm-brand-role">Publishing Studio</div>
               </div>
             </div>
 
-            <div className="tf-adm-db-pill" style={{ marginTop: "12px" }}>
+            <button
+              type="button"
+              className="tf-adm-theme-trigger"
+              onClick={() => setThemeMenuOpen((prev) => !prev)}
+              title={`Theme: ${currentThemeMeta.name}`}
+              aria-expanded={themeMenuOpen}
+              aria-haspopup="menu"
+              aria-label="Switch Blog Studio Theme"
+            >
+              <span className="tf-adm-theme-swatches" aria-hidden="true">
+                <span
+                  className="tf-adm-theme-dot"
+                  style={{ backgroundColor: currentThemeMeta.swatches[0] }}
+                />
+                <span
+                  className="tf-adm-theme-dot"
+                  style={{ backgroundColor: currentThemeMeta.swatches[2] }}
+                />
+              </span>
+              <span>Theme</span>
+              <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
+              </svg>
+            </button>
+
+            {themeMenuOpen && (
+              <div className="tf-adm-theme-menu" role="menu" aria-label="Blog Studio Themes">
+                <div className="tf-adm-theme-menu-head">Select Workspace Theme</div>
+                {BLOG_ADMIN_THEMES.map((item) => {
+                  const selected = theme === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      className={`tf-adm-theme-opt ${selected ? "is-selected" : ""}`}
+                      onClick={() => {
+                        persistTheme(item.id);
+                        setThemeMenuOpen(false);
+                      }}
+                    >
+                      <span className="tf-adm-theme-opt-left">
+                        <span
+                          className="tf-adm-theme-preview"
+                          style={{ backgroundColor: item.swatches[0] }}
+                        >
+                          <span
+                            className="tf-adm-theme-preview-accent"
+                            style={{ backgroundColor: item.swatches[2] }}
+                          />
+                        </span>
+                        <span>
+                          <div className="tf-adm-theme-opt-title">{item.name}</div>
+                          <div className="tf-adm-theme-opt-desc">{item.tagline}</div>
+                        </span>
+                      </span>
+                      {selected && (
+                        <span className="tf-adm-theme-check" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="tf-adm-db-pill" title="Active Blog Persistence Storage">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
               <span className="tf-adm-db-dot" />
               <span>
                 {dataSource === "mysql"
-                  ? "HOSTINGER MYSQL CONNECTED"
-                  : "LOCAL JSON SANDBOX"}
+                  ? "Hostinger MySQL Live"
+                  : mysqlConfigured
+                    ? "MySQL Configured"
+                    : "Local JSON Sandbox"}
               </span>
-            </div>
+            </span>
+            <span className="tf-adm-sync-tag">SYNC</span>
           </div>
 
           <nav className="tf-adm-nav-scroll" aria-label="Blog Studio Navigation">
-            <div className="tf-adm-group">
-              <div className="tf-adm-group-title" style={{ cursor: "default" }}>
-                <span>WordPress Posts</span>
-                <span>{posts.length}</span>
+            <div className={`tf-adm-group ${mode === "directory" || (mode === "editor" && editingOriginalSlug === null) ? "is-active-group" : ""}`}>
+              <div className="tf-adm-group-head" style={{ cursor: "default" }}>
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 6h16M4 12h16M4 18h10" />
+                  </svg>
+                  <span>Blog Workspace</span>
+                </span>
+                <span className="tf-wp-count-pill">{postStats.total}</span>
               </div>
-              <div className="tf-adm-sub-list">
+              <div className="tf-adm-sublist">
                 <button
                   type="button"
-                  className={`tf-adm-sub-btn ${mode === "directory" ? "is-active" : ""}`}
+                  onClick={openNewPostEditor}
+                  className={`tf-adm-add-card-nav ${
+                    mode === "editor" && editingOriginalSlug === null ? "is-active" : ""
+                  }`}
+                >
+                  <span>+ Write New Article</span>
+                </button>
+                <button
+                  type="button"
+                  className={`tf-adm-subbtn ${mode === "directory" ? "is-active" : ""}`}
                   onClick={() => {
                     setMode("directory");
                     setMobileMenuOpen(false);
                   }}
                 >
-                  <span>All Posts Directory</span>
-                  <span className="tf-adm-pill-mini">{postStats.total}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`tf-adm-sub-btn ${
-                    mode === "editor" && editingOriginalSlug === null ? "is-active" : ""
-                  }`}
-                  onClick={openNewPostEditor}
-                >
-                  <span>+ Write New Post</span>
+                  <span className="tf-adm-subbtn-label">All Blog Posts</span>
+                  <span className="tf-wp-count-pill">{postStats.total}</span>
                 </button>
               </div>
             </div>
 
-            <div className="tf-adm-group">
+            <div className={`tf-adm-group ${mode === "editor" && editingOriginalSlug !== null ? "is-active-group" : ""}`}>
               <button
                 type="button"
-                className="tf-adm-group-title"
+                className={`tf-adm-group-head ${mode === "editor" && editingOriginalSlug !== null ? "is-selected" : ""}`}
                 onClick={() => setSidebarNavOpen((prev) => !prev)}
                 aria-expanded={sidebarNavOpen}
               >
-                <span>Articles & Drafts ({posts.length})</span>
-                <span>{sidebarNavOpen ? "▾" : "▸"}</span>
+                <span className="tf-adm-group-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                    <path d="M8 9h8M8 13h8M8 17h5" />
+                  </svg>
+                  <span>Quick Switch ({posts.length})</span>
+                </span>
+                <svg
+                  className={`tf-adm-chevron ${sidebarNavOpen ? "is-open" : ""}`}
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
+                </svg>
               </button>
               {sidebarNavOpen && (
-                <div className="tf-adm-sub-list">
+                <div className="tf-adm-sublist">
                   {posts.map((post) => {
                     const isPublished = (post.status ?? "published") === "published";
                     const isActive =
@@ -724,26 +763,17 @@ export function BlogAdminView({
                       <button
                         key={post.slug}
                         type="button"
-                        className={`tf-adm-sub-btn ${isActive ? "is-active" : ""}`}
+                        className={`tf-adm-subbtn ${isActive ? "is-active" : ""}`}
                         onClick={() => openExistingPostEditor(post)}
                         title={post.title}
                       >
+                        <span className="tf-adm-subbtn-label">{post.title}</span>
                         <span
                           className={`tf-wp-nav-dot ${
                             isPublished ? "is-published" : "is-draft"
                           }`}
+                          title={isPublished ? "Published Live" : "Draft"}
                         />
-                        <span
-                          style={{
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                            flex: 1,
-                            textAlign: "left",
-                          }}
-                        >
-                          {post.title}
-                        </span>
                       </button>
                     );
                   })}
@@ -752,94 +782,110 @@ export function BlogAdminView({
             </div>
           </nav>
 
-          <div className="tf-adm-sidebar-foot">
+          <div className="tf-wp-sidebar-foot">
             <a
               href="/blog"
               target="_blank"
               rel="noopener noreferrer"
-              className="tf-adm-btn tf-adm-btn-ghost"
-              style={{ textDecoration: "none", justifyContent: "center" }}
+              className="tf-adm-btn-secondary tf-adm-is-sm"
+              style={{ width: "100%", textDecoration: "none" }}
             >
-              View Live Blog ↗
+              View Live /blog Page ↗
             </a>
 
-            {confirmReset ? (
-              <div style={{ display: "flex", gap: "6px" }}>
-                <button
-                  type="button"
-                  className="tf-adm-btn tf-adm-btn-danger"
-                  style={{ flex: 1 }}
-                  disabled={saving}
-                  onClick={handleResetDefaults}
-                >
-                  Confirm Reset
-                </button>
-                <button
-                  type="button"
-                  className="tf-adm-btn tf-adm-btn-ghost"
-                  onClick={() => setConfirmReset(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="tf-adm-btn tf-adm-btn-ghost"
-                onClick={() => setConfirmReset(true)}
-                disabled={saving}
-              >
-                Restore Default Posts
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="tf-adm-btn tf-adm-btn-ghost"
-              onClick={handleLogout}
-            >
-              Sign Out
-            </button>
+            <div style={{ display: "flex", gap: "8px" }}>
+              {confirmReset ? (
+                <>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-danger tf-adm-is-sm"
+                    style={{ flex: 1 }}
+                    disabled={saving}
+                    onClick={handleResetDefaults}
+                  >
+                    Confirm Reset
+                  </button>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-ghost tf-adm-is-sm"
+                    onClick={() => setConfirmReset(false)}
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-ghost tf-adm-is-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => setConfirmReset(true)}
+                    disabled={saving}
+                  >
+                    Restore Defaults
+                  </button>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-ghost tf-adm-is-sm"
+                    onClick={handleLogout}
+                  >
+                    Sign Out
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </aside>
 
         <main className="tf-adm-main">
           <header className="tf-adm-topbar">
-            <div className="tf-adm-top-left">
+            <div className="tf-adm-topbar-left">
               <button
                 type="button"
-                className="tf-adm-mobile-btn"
+                className="tf-adm-mobile-menu-btn"
                 onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open Blog Studio Menu"
+                aria-label="Open Blog Studio Navigation"
               >
-                ☰
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
               </button>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div className="tf-adm-crumb">
-                  Blog WordPress Studio /{" "}
+                  TechForbs Blog Manager ·{" "}
                   {mode === "directory"
-                    ? "All Posts"
+                    ? "All Articles Overview"
                     : editingOriginalSlug
-                      ? "Edit Article"
-                      : "Write New Article"}
+                      ? `Editing /blog/${editingOriginalSlug}`
+                      : "New Article Draft"}
                 </div>
                 <h1 className="tf-adm-page-title">
                   {mode === "directory"
-                    ? "All Blog Posts"
-                    : draft.title.trim() || "Untitled Article"}
+                    ? "Manage & Publish Blog Articles"
+                    : draft.title.trim() || "Write a New Blog Article"}
                 </h1>
               </div>
             </div>
 
-            <div className="tf-adm-top-actions">
+            <div className="tf-adm-topbar-actions">
               {mode === "directory" ? (
-                <button
-                  type="button"
-                  className="tf-adm-btn tf-adm-btn-primary"
-                  onClick={openNewPostEditor}
-                >
-                  + Add New Post
-                </button>
+                <>
+                  <a
+                    href="/blog"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tf-adm-btn-secondary"
+                  >
+                    Open Public /blog ↗
+                  </a>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-primary"
+                    onClick={openNewPostEditor}
+                  >
+                    + Write New Article
+                  </button>
+                </>
               ) : (
                 <>
                   <PublishTogglePill
@@ -860,8 +906,7 @@ export function BlogAdminView({
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="tf-adm-btn tf-adm-btn-ghost"
-                      style={{ textDecoration: "none" }}
+                      className="tf-adm-btn-secondary"
                     >
                       {(draft.status ?? "published") === "draft"
                         ? "Preview Draft ↗"
@@ -871,11 +916,11 @@ export function BlogAdminView({
 
                   <button
                     type="button"
-                    className="tf-adm-btn tf-adm-btn-ghost"
+                    className="tf-adm-btn-ghost"
                     onClick={handleDiscardEdits}
                     disabled={saving}
                   >
-                    {editingOriginalSlug ? "Discard" : "Back"}
+                    {editingOriginalSlug ? "Back to Posts" : "Cancel"}
                   </button>
 
                   {editingOriginalSlug &&
@@ -883,7 +928,7 @@ export function BlogAdminView({
                       <div style={{ display: "inline-flex", gap: "6px" }}>
                         <button
                           type="button"
-                          className="tf-adm-btn tf-adm-btn-danger"
+                          className="tf-adm-btn-danger"
                           disabled={saving}
                           onClick={() => handleDeletePost(editingOriginalSlug)}
                         >
@@ -891,16 +936,16 @@ export function BlogAdminView({
                         </button>
                         <button
                           type="button"
-                          className="tf-adm-btn tf-adm-btn-ghost"
+                          className="tf-adm-btn-ghost"
                           onClick={() => setConfirmDeleteSlug(null)}
                         >
-                          Cancel
+                          Keep
                         </button>
                       </div>
                     ) : (
                       <button
                         type="button"
-                        className="tf-adm-btn tf-adm-btn-danger"
+                        className="tf-adm-btn-danger"
                         disabled={saving}
                         onClick={() => setConfirmDeleteSlug(editingOriginalSlug)}
                       >
@@ -910,7 +955,7 @@ export function BlogAdminView({
 
                   <button
                     type="button"
-                    className="tf-adm-btn tf-adm-btn-primary"
+                    className="tf-adm-btn-primary"
                     disabled={saving}
                     onClick={() => handleSavePost()}
                   >
@@ -919,8 +964,8 @@ export function BlogAdminView({
                       : (draft.status ?? "published") === "draft"
                         ? "Save Draft"
                         : editingOriginalSlug
-                          ? "Update Post"
-                          : "Publish Post"}
+                          ? "Update Live Article"
+                          : "Publish Live Article"}
                   </button>
                 </>
               )}
@@ -930,9 +975,9 @@ export function BlogAdminView({
           <div className="tf-adm-canvas">
             {banner && (
               <div
-                className={`tf-adm-banner ${banner.kind}`}
+                className={`tf-adm-banner ${banner.kind === "err" ? "is-error" : ""}`}
                 role="status"
-                style={{ marginBottom: "18px" }}
+                style={{ marginBottom: "6px" }}
               >
                 {banner.text}
               </div>
@@ -940,6 +985,73 @@ export function BlogAdminView({
 
             {mode === "directory" && (
               <div>
+                {showGuide ? (
+                  <div className="tf-wp-guide-card">
+                    <div className="tf-wp-guide-head">
+                      <div>
+                        <h2 className="tf-wp-guide-title">
+                          How to Publish or Edit Articles on TechForbs.com
+                        </h2>
+                        <p className="tf-wp-guide-sub">
+                          This workspace controls everything shown on the public{" "}
+                          <strong>/blog</strong> page. Saved articles go directly to Hostinger
+                          MySQL without touching code.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="tf-adm-btn-ghost tf-adm-is-sm"
+                        onClick={() => setShowGuide(false)}
+                      >
+                        Hide Guide
+                      </button>
+                    </div>
+                    <div className="tf-wp-guide-steps">
+                      <div className="tf-wp-guide-step">
+                        <span className="tf-wp-guide-num">1</span>
+                        <div>
+                          <strong>Pick or Create an Article</strong>
+                          <span>
+                            Click <strong>+ Write New Article</strong> above, or click{" "}
+                            <strong>Edit</strong> beside any existing post below.
+                          </span>
+                        </div>
+                      </div>
+                      <div className="tf-wp-guide-step">
+                        <span className="tf-wp-guide-num">2</span>
+                        <div>
+                          <strong>Add Cover, Text &amp; Images</strong>
+                          <span>
+                            Set your headline, upload a cover image, and write sections cleanly
+                            using the Visual Editor, HTML tab, or Live Preview.
+                          </span>
+                        </div>
+                      </div>
+                      <div className="tf-wp-guide-step">
+                        <span className="tf-wp-guide-num">3</span>
+                        <div>
+                          <strong>Check SEO &amp; Publish Live</strong>
+                          <span>
+                            Review the Google search preview, choose{" "}
+                            <strong>Published Live</strong> (or Draft), and click{" "}
+                            <strong>Publish Live Article</strong>.
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
+                    <button
+                      type="button"
+                      className="tf-adm-btn-ghost tf-adm-is-sm"
+                      onClick={() => setShowGuide(true)}
+                    >
+                      Show Publishing Guide
+                    </button>
+                  </div>
+                )}
+
                 <div className="tf-wp-directory-stats">
                   <div className="tf-wp-stat-card">
                     <span className="tf-wp-stat-label">Total Articles</span>
@@ -950,7 +1062,7 @@ export function BlogAdminView({
                     <span className="tf-wp-stat-value">{postStats.published}</span>
                   </div>
                   <div className="tf-wp-stat-card">
-                    <span className="tf-wp-stat-label">Draft Queue</span>
+                    <span className="tf-wp-stat-label">Drafts (Hidden)</span>
                     <span className="tf-wp-stat-value">{postStats.drafts}</span>
                   </div>
                   <div className="tf-wp-stat-card">
@@ -1008,14 +1120,14 @@ export function BlogAdminView({
                 {filteredPosts.length === 0 ? (
                   <AdminCard
                     title="No Matching Posts"
-                    subtitle="Try clearing your filters or create a brand-new article."
+                    subtitle="Try clearing your search filters or start a brand-new blog article."
                   >
                     <button
                       type="button"
-                      className="tf-adm-btn tf-adm-btn-primary"
+                      className="tf-adm-btn-primary"
                       onClick={openNewPostEditor}
                     >
-                      + Create New Article
+                      + Write New Article
                     </button>
                   </AdminCard>
                 ) : (
@@ -1054,7 +1166,7 @@ export function BlogAdminView({
                                 disabled={saving}
                                 title="Click to toggle Published / Draft status"
                               >
-                                {isPublished ? "● Published" : "● Draft"}
+                                {isPublished ? "● Published Live" : "● Draft Only"}
                               </button>
                             </div>
 
@@ -1073,14 +1185,14 @@ export function BlogAdminView({
                           <div className="tf-wp-row-actions">
                             <button
                               type="button"
-                              className="tf-adm-btn tf-adm-btn-primary"
+                              className="tf-adm-btn-primary tf-adm-is-sm"
                               onClick={() => openExistingPostEditor(post)}
                             >
-                              Edit
+                              Edit Article
                             </button>
                             <button
                               type="button"
-                              className="tf-adm-btn tf-adm-btn-ghost"
+                              className="tf-adm-btn-secondary tf-adm-is-sm"
                               onClick={() => openDuplicatePost(post)}
                             >
                               Duplicate
@@ -1089,8 +1201,7 @@ export function BlogAdminView({
                               href={isPublished ? `/blog/${post.slug}` : `/blog/${post.slug}?preview=1`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="tf-adm-btn tf-adm-btn-ghost"
-                              style={{ textDecoration: "none" }}
+                              className="tf-adm-btn-ghost tf-adm-is-sm"
                             >
                               {isPublished ? "View ↗" : "Preview ↗"}
                             </a>
@@ -1098,7 +1209,7 @@ export function BlogAdminView({
                               <>
                                 <button
                                   type="button"
-                                  className="tf-adm-btn tf-adm-btn-danger"
+                                  className="tf-adm-btn-danger tf-adm-is-sm"
                                   disabled={saving}
                                   onClick={() => handleDeletePost(post.slug)}
                                 >
@@ -1106,7 +1217,7 @@ export function BlogAdminView({
                                 </button>
                                 <button
                                   type="button"
-                                  className="tf-adm-btn tf-adm-btn-ghost"
+                                  className="tf-adm-btn-ghost tf-adm-is-sm"
                                   onClick={() => setConfirmDeleteSlug(null)}
                                 >
                                   Cancel
@@ -1115,7 +1226,7 @@ export function BlogAdminView({
                             ) : (
                               <button
                                 type="button"
-                                className="tf-adm-btn tf-adm-btn-danger"
+                                className="tf-adm-btn-danger tf-adm-is-sm"
                                 disabled={saving}
                                 onClick={() => setConfirmDeleteSlug(post.slug)}
                               >
@@ -1133,9 +1244,22 @@ export function BlogAdminView({
 
             {mode === "editor" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+                <div className="tf-wp-stepbar" aria-label="Editor Section Shortcuts">
+                  <span className="tf-wp-stepbar-label">Quick Jump:</span>
+                  <a href="#band-blog-card" className="tf-wp-stepbar-link">
+                    1. Title, Category &amp; Cover Image
+                  </a>
+                  <a href="#band-blog-editor" className="tf-wp-stepbar-link">
+                    2. Write Article Content
+                  </a>
+                  <a href="#band-blog-seo" className="tf-wp-stepbar-link">
+                    3. Google SEO &amp; Live URL Preview
+                  </a>
+                </div>
+
                 <AdminBandHeader
                   id="band-blog-card"
-                  eyebrow="Band 01 · Blog Archive Card & Metadata"
+                  eyebrow="Step 1 · Basic Info, URL Slug & Cover Image"
                   title="Blog Card Listing (/blog) & Permalink"
                 />
 
@@ -1233,7 +1357,7 @@ export function BlogAdminView({
                           />
                           <button
                             type="button"
-                            className="tf-adm-btn tf-adm-btn-ghost"
+                            className="tf-adm-btn-ghost"
                             onClick={() => {
                               setReadMinutesManuallyEdited(false);
                               updateDraftField(
@@ -1286,7 +1410,7 @@ export function BlogAdminView({
                       />
                       <button
                         type="button"
-                        className="tf-adm-btn tf-adm-btn-ghost"
+                        className="tf-adm-btn-ghost"
                         style={{ marginTop: "6px" }}
                         onClick={() =>
                           updateDraftField(
@@ -1303,7 +1427,7 @@ export function BlogAdminView({
 
                 <AdminBandHeader
                   id="band-blog-editor"
-                  eyebrow="Band 02 · WordPress Article Body & Media Composer"
+                  eyebrow="Step 2 · Write Article Content & Insert Media"
                   title="Article Content Editor (/blog/[slug])"
                 />
 
@@ -1328,7 +1452,7 @@ export function BlogAdminView({
 
                 <AdminBandHeader
                   id="band-blog-seo"
-                  eyebrow="Band 03 · Search Engine Optimization & Live Status"
+                  eyebrow="Step 3 · Search Engine Optimization & Live Status"
                   title="SEO Meta & Google Snippet Preview"
                 />
 

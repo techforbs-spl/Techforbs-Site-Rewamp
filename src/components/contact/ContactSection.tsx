@@ -356,11 +356,14 @@ export default function ContactSection(props: ContactSectionProps = {}) {
       let cachedIsMobile = false;
 
       const measureTargetSize = () => {
-        const prevColsW = cols.style.width;
-        const w = Math.max(stage.clientWidth, 300);
+        const stageCS = window.getComputedStyle(stage);
+        const padX =
+          (parseFloat(stageCS.paddingLeft) || 0) + (parseFloat(stageCS.paddingRight) || 0);
+        const boxOuterW = Math.min(1440, Math.max(stage.clientWidth - padX, 300));
+        // Subtract the 1px left + 1px right border of .contact-expand-box so cols never changes width when settling
+        const w = Math.max(boxOuterW - 2, 298);
         cols.style.width = `${w.toFixed(1)}px`;
         const h = Math.max(cols.scrollHeight, window.innerWidth <= 991 ? 480 : 440);
-        cols.style.width = prevColsW;
         cachedFullW = w;
         cachedFullH = h;
         cachedIsMobile = window.innerWidth <= 991;
@@ -379,7 +382,8 @@ export default function ContactSection(props: ContactSectionProps = {}) {
           const fullH = cachedFullH;
           const isMobile = cachedIsMobile;
 
-          cols.style.width = p < 0.99 ? `${fullW.toFixed(1)}px` : "100%";
+          // Keep cols at exact resting inner width through the entire scroll progress so typography never reflows
+          cols.style.width = `${fullW.toFixed(1)}px`;
 
           const startW = isMobile ? Math.min(270, fullW * 0.78) : Math.min(350, fullW * 0.36);
           const startH = isMobile ? 225 : 290;
