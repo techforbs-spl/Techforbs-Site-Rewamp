@@ -4725,11 +4725,16 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   padding-right: clamp(1.5rem, 4vw, 3rem);
 }
 
+.tf-article-page .tf-blog-cta-wrap {
+  padding-top: clamp(1rem, 2vw, 1.5rem) !important;
+  padding-bottom: clamp(1.5rem, 2.5vw, 2rem) !important;
+}
+
 /* Single Article Page (/blog/[slug]) */
 .tf-article-page .article-hero {
   position: relative !important;
   padding: 0.5rem !important;
-  margin-bottom: 3.5rem !important;
+  margin-bottom: clamp(1.75rem, 3vw, 2.25rem) !important;
   background-color: #101010 !important;
 }
 
@@ -4740,7 +4745,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   background:
     radial-gradient(circle at 50% 35%, rgba(0, 119, 255, 0.18) 0%, transparent 60%),
     #111218 !important;
-  padding: clamp(7rem, 12vh, 9rem) clamp(1.5rem, 6vw, 7rem) clamp(3.5rem, 6vh, 4.75rem) !important;
+  padding: clamp(5.5rem, 9vh, 6.75rem) clamp(1.5rem, 5vw, 5.5rem) clamp(2.25rem, 4vh, 3rem) !important;
   min-height: auto !important;
   overflow: hidden !important;
 }
@@ -4755,7 +4760,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .tf-article-back:hover {
@@ -4773,7 +4778,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 
 .tf-article-page .article__content {
   max-width: 56rem !important;
-  margin: 0 auto clamp(4.5rem, 7vh, 6rem) auto !important;
+  margin: 0 auto clamp(2rem, 3.5vw, 2.75rem) auto !important;
   padding: 0 1.5rem !important;
 }
 
@@ -4782,7 +4787,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   max-height: 30rem;
   object-fit: cover;
   border-radius: 1.5rem 0.5rem !important;
-  margin-bottom: 2.75rem !important;
+  margin-bottom: clamp(1.5rem, 2.5vw, 2rem) !important;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #161822;
 }
@@ -4794,6 +4799,14 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   line-height: 1.72 !important;
 }
 
+.tf-article-page .article__rich > *:first-child {
+  margin-top: 0 !important;
+}
+
+.tf-article-page .article__rich > *:last-child {
+  margin-bottom: 0 !important;
+}
+
 .tf-article-page .article__rich h1,
 .tf-article-page .article__rich h2,
 .tf-article-page .article__rich h3,
@@ -4803,8 +4816,8 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   text-transform: none !important;
   background-image: none !important;
   -webkit-text-fill-color: #ffffff !important;
-  margin-top: 2.25rem !important;
-  margin-bottom: 0.9rem !important;
+  margin-top: 1.75rem !important;
+  margin-bottom: 0.75rem !important;
   line-height: 1.28 !important;
 }
 
@@ -4813,12 +4826,17 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 
 .tf-article-page .article__rich p {
   color: rgba(255, 255, 255, 0.78) !important;
-  margin-bottom: 1.15rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.tf-article-page .article__rich p:empty {
+  display: none !important;
+  margin: 0 !important;
 }
 
 .tf-article-page .article__rich ul,
 .tf-article-page .article__rich ol {
-  margin: 0 0 1.35rem 1.45rem !important;
+  margin: 0 0 1.15rem 1.45rem !important;
   color: rgba(255, 255, 255, 0.8) !important;
 }
 
@@ -4835,7 +4853,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
-  margin: 1.75rem 0 !important;
+  margin: 1.35rem 0 !important;
 }
 
 .tf-article-page .article__rich img {
@@ -4844,7 +4862,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   max-width: 100% !important;
   height: auto !important;
   border-radius: 1rem;
-  margin: 1.75rem auto;
+  margin: 1.35rem auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -7917,8 +7935,12 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 
 .tf-case-study-page .case-template-hero {
   position: relative;
-  padding: clamp(7.25rem, 12vh, 10rem) 0 2.5rem !important;
+  padding: clamp(5.75rem, 9.5vh, 7.25rem) 0 clamp(1.5rem, 2.5vw, 2rem) !important;
   overflow: hidden;
+}
+
+.tf-case-study-page .case-template-hero .case-content.case-content_narrow {
+  margin-bottom: 0 !important;
 }
 
 .tf-case-study-page .section--about-project,
@@ -7929,8 +7951,18 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 .tf-case-study-page .section--works,
 .tf-case-study-page .section--portfolio.v3 {
   position: relative;
-  padding-top: 2.5rem !important;
-  padding-bottom: 2.5rem !important;
+  padding-top: clamp(1.5rem, 2.5vw, 2rem) !important;
+  padding-bottom: clamp(1.5rem, 2.5vw, 2rem) !important;
+}
+
+.tf-case-study-page .section--contact.contact-expand-section,
+.tf-article-page .section--contact.contact-expand-section {
+  padding-top: clamp(1.75rem, 3vw, 2.5rem) !important;
+}
+
+.tf-case-study-page .contact-expand-prelude,
+.tf-article-page .contact-expand-prelude {
+  margin-bottom: clamp(1.25rem, 2.4vw, 1.85rem) !important;
 }
 
 .tf-case-hero-decor {
@@ -7982,7 +8014,12 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 }
 
 .tf-case-study-page .case-content.case-content_narrow {
-  margin-bottom: 2.5rem !important;
+  margin-bottom: clamp(1.5rem, 2.5vw, 2rem) !important;
+}
+
+.tf-case-study-page .case-content:last-child,
+.tf-case-study-page .case-content.case-content_narrow:last-child {
+  margin-bottom: 0 !important;
 }
 
 .tf-case-study-page .case-template-inner {
@@ -8023,7 +8060,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 .tf-case-study-page .case-template-hero-thumb-wrapper {
   border: 0.625rem solid #1b1f2c !important;
   border-radius: 1.25rem !important;
-  margin-top: clamp(2.75rem, 6vw, 4.75rem) !important;
+  margin-top: clamp(1.75rem, 3.2vw, 2.5rem) !important;
   background: #121521;
   box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
   overflow: hidden;
@@ -8045,11 +8082,13 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   font-size: clamp(1.65rem, 2.8vw, 2.6rem) !important;
   font-weight: 500 !important;
   line-height: 1.28 !important;
-  margin: 0 0 1.75rem !important;
+  margin: 0 0 1.25rem !important;
 }
 
-.tf-case-more-title {
+.tf-case-more-title,
+.tf-case-study-page .title_48.tf-case-more-title {
   text-transform: lowercase !important;
+  margin-bottom: 0 !important;
 }
 
 .tf-case-about-actions {
@@ -8101,6 +8140,15 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   border-color: #00e5ff;
 }
 
+.tf-case-study-page .case-content-text {
+  margin-bottom: 0 !important;
+}
+
+.tf-case-study-page .case-content-text > *:last-child,
+.tf-case-study-page .r-text_grid-list > *:last-child {
+  margin-bottom: 0 !important;
+}
+
 .tf-case-study-page .case-content-text h2 {
   color: #ffffff !important;
   font-family: var(--font-sora), Sora, Inter, sans-serif !important;
@@ -8108,7 +8156,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   font-weight: 600 !important;
   line-height: 1.15 !important;
   text-transform: lowercase !important;
-  margin: 0 0 1.75rem !important;
+  margin: 0 0 1.15rem !important;
 }
 
 .tf-case-study-page .case-content-text p {
@@ -8116,11 +8164,15 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   opacity: 1 !important;
   font-size: 1rem !important;
   line-height: 1.72 !important;
-  margin: 0 0 1.35rem !important;
+  margin: 0 0 0.95rem !important;
+}
+
+.tf-case-study-page .case-content-text p:last-child {
+  margin-bottom: 0 !important;
 }
 
 .tf-case-study-page .case-template-tags-list {
-  margin-top: 2.25rem;
+  margin-top: 1.5rem !important;
 }
 
 .tf-case-study-page .case-template-tags-label {
@@ -8174,13 +8226,17 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   z-index: 2;
 }
 
+.tf-case-study-page .feedback_r-text {
+  margin-bottom: 0 !important;
+}
+
 .tf-case-study-page .feedback_r-text h2 {
   color: #ffffff !important;
   font-family: var(--font-sora), Sora, Inter, sans-serif !important;
   font-size: clamp(1.4rem, 2.3vw, 2.15rem) !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
-  margin: 0 0 1.75rem !important;
+  margin: 0 0 1.25rem !important;
 }
 
 .tf-case-study-page .case-insights-author-img {
@@ -8216,8 +8272,8 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 
 /* Section 07: Giant Cyan Metrics */
 .tf-case-study-page .case-template-keys-block {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
+  margin-top: 1.65rem;
+  padding-top: 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -8416,6 +8472,35 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
     display: block !important;
   }
 
+  .tf-case-study-page .case-template-hero {
+    padding: clamp(5rem, 8.5vh, 6rem) 0 1.25rem !important;
+  }
+
+  .tf-case-study-page .case-template-hero-thumb-wrapper {
+    margin-top: 1.35rem !important;
+  }
+
+  .tf-case-study-page .section--about-project,
+  .tf-case-study-page .section--challenge,
+  .tf-case-study-page .section--feedback,
+  .tf-case-study-page .section--insights,
+  .tf-case-study-page .section--implementation,
+  .tf-case-study-page .section--works,
+  .tf-case-study-page .section--portfolio.v3 {
+    padding-top: 1.35rem !important;
+    padding-bottom: 1.35rem !important;
+  }
+
+  .tf-case-study-page .case-content.case-content_narrow {
+    margin-bottom: 1.35rem !important;
+  }
+
+  .tf-case-study-page .case-content:last-child,
+  .tf-case-study-page .case-content.case-content_narrow:last-child,
+  .tf-case-study-page .case-template-hero .case-content.case-content_narrow {
+    margin-bottom: 0 !important;
+  }
+
   .tf-case-study-page .case-template-inner,
   .tf-case-study-page .case-container {
     padding-left: 1.5rem !important;
@@ -8425,7 +8510,7 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
   .tf-case-study-page .case-template-hero-label {
     position: static !important;
     display: block;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.55rem;
   }
 
   .tf-case-study-page .case-insights {
