@@ -84,6 +84,7 @@ export default function HireMonumentEmblem({ kind }: { kind: HeroIconKind }) {
       <img
         src={logo.src}
         alt={logo.alt}
+        title={logo.alt}
         width={340}
         height={340}
         loading="eager"

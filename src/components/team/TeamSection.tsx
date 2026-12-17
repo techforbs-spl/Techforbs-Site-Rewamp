@@ -412,7 +412,8 @@ export default function TeamSection(props: TeamSectionProps = {}) {
           height={986}
           loading="lazy"
           decoding="async"
-          alt=""
+          alt="Our team section geometric pattern"
+          title="Our team section geometric pattern"
           style={{ width: "68.5rem", height: "61.625rem", maxWidth: "none", display: "block" }}
         />
       </div>

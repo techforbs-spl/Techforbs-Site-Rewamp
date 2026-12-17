@@ -95,7 +95,7 @@ const SUGGESTED_CATEGORIES = [
   "Technology",
 ];
 
-function createBlankPostDraft(defaultCover = "/images/ai-vr-cover.jpg"): BlogPost {
+function createBlankPostDraft(defaultCover = "/images/blog/v2/cover-ai-vr.jpg"): BlogPost {
   const today = getTodayIsoDate();
   return {
     slug: "",
@@ -271,7 +271,7 @@ export function BlogAdminView({
   }
 
   function openNewPostEditor() {
-    const defaultCover = posts[0]?.coverImage || "/images/ai-vr-cover.jpg";
+    const defaultCover = posts[0]?.coverImage || "/images/blog/v2/cover-ai-vr.jpg";
     setDraft(createBlankPostDraft(defaultCover));
     setEditingOriginalSlug(null);
     setSlugManuallyEdited(false);
@@ -1028,6 +1028,9 @@ export function BlogAdminView({
                             <img
                               src={post.coverImage}
                               alt={post.title}
+                              title={post.title}
+                              width={160}
+                              height={120}
                               loading="lazy"
                             />
                           </div>

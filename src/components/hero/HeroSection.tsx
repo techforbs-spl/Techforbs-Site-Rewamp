@@ -782,7 +782,10 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         <img
           ref={introGlossyImgRef}
           src="/images/footer-3d/techforbs-3d.png"
-          alt=""
+          width={220}
+          height={220}
+          alt="TechForbs 3D prism emblem"
+          title="TechForbs 3D prism emblem"
           className="hero-intro-glossy"
         />
       </div>
@@ -792,13 +795,19 @@ export default function HeroSection(props: HeroSectionProps = {}) {
         <img
           ref={flightEmblemRef}
           src="/images/footer-3d/techforbs-3d.png"
-          alt=""
+          width={220}
+          height={220}
+          alt="TechForbs brand emblem"
+          title="TechForbs brand emblem"
           className="hero-flight-emblem"
         />
         <img
           ref={flightWordmarkRef}
           src={flightWordmarkSrc}
-          alt=""
+          width={360}
+          height={48}
+          alt="TechForbs wordmark logo"
+          title="TechForbs wordmark logo"
           className="hero-flight-wordmark"
         />
       </div>

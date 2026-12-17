@@ -101,7 +101,8 @@ export default function CustomersSection(props: CustomersSectionProps = {}) {
           height={986}
           loading="lazy"
           decoding="async"
-          alt=""
+          alt="Customers section geometric pattern"
+          title="Customers section geometric pattern"
           style={{ width: "68.9375rem", height: "61.625rem", maxWidth: "none", display: "block" }}
         />
       </div>

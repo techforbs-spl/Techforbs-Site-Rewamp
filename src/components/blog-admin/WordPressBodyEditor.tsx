@@ -643,6 +643,8 @@ export function WordPressBodyEditor({
                 src={coverImage}
                 alt={title || "Featured cover image"}
                 title={title || "Featured cover image"}
+                width={1200}
+                height={900}
               />
             </div>
           )}

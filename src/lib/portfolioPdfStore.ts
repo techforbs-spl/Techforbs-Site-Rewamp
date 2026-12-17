@@ -42,6 +42,7 @@ const RESERVED_TOP_SLUGS = new Set([
   "robots",
   "robots.txt",
   "llms.txt",
+  "llm.txt",
   "favicon.ico",
   "favicon.png",
   "images",

@@ -261,7 +261,8 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
           height={986}
           loading="lazy"
           decoding="async"
-          alt=""
+          alt="Testimonials section geometric pattern"
+          title="Testimonials section geometric pattern"
           style={{ width: "45rem", height: "61.625rem", maxWidth: "none", display: "block" }}
         />
       </div>
