@@ -33,7 +33,7 @@ function buildRandomSlug(): string {
     token += chars[Math.floor(Math.random() * chars.length)];
   }
   const yr = new Date().getFullYear();
-  return `tf-portfolio-${yr}-${token}.pdf`;
+  return `tf-profile-${yr}-${token}`;
 }
 
 export default function PortfolioPdfEditor({
@@ -50,10 +50,11 @@ export default function PortfolioPdfEditor({
   const normalizedDraft = draftSlug
     .trim()
     .toLowerCase()
-    .replace(/^\/+|\/+$/g, "");
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\.pdf$/i, "");
 
-  const activeFullUrl = `https://www.techforbs.com/${savedConfig.slug}`;
-  const previewDraftUrl = `https://www.techforbs.com/${normalizedDraft || savedConfig.slug}`;
+  const activeFullUrl = `https://www.techforbs.com/profile/${savedConfig.slug}`;
+  const previewDraftUrl = `https://www.techforbs.com/profile/${normalizedDraft || savedConfig.slug}`;
   const sizeMb =
     savedConfig.fileSizeBytes > 0
       ? `${(savedConfig.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB`
@@ -84,7 +85,7 @@ export default function PortfolioPdfEditor({
               {copied ? "Copied Active Link ✓" : "Copy Client Link"}
             </button>
             <Link
-              href={`/${savedConfig.slug}`}
+              href={`/profile/${savedConfig.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               className="tf-adm-btn-brass tf-adm-is-sm"
@@ -117,7 +118,7 @@ export default function PortfolioPdfEditor({
             {activeFullUrl}
           </div>
           <div style={{ fontSize: "12px", color: "var(--adm-ink-muted)" }}>
-            Saved Slug: <code>/{savedConfig.slug}</code> · Last Updated:{" "}
+            Saved Slug: <code>/profile/{savedConfig.slug}</code> · Last Updated:{" "}
             {new Date(savedConfig.updatedAt).toLocaleString()} · Storage:{" "}
             {savedConfig.source === "mysql" ? "Hostinger MySQL Live" : "Local Config"}
           </div>
@@ -143,7 +144,7 @@ export default function PortfolioPdfEditor({
               type="text"
               value={draftSlug}
               onChange={(e) => onChangeSlug(e.target.value)}
-              placeholder="e.g. portfolio.pdf or tf-deck-2026.pdf"
+              placeholder="e.g. techforbs-company-profile-q2"
               maxLength={80}
               className="tf-adm-input"
             />
@@ -174,7 +175,7 @@ export default function PortfolioPdfEditor({
           }}
         >
           <span className="tf-adm-hint">
-            Use lowercase letters, numbers, hyphens (-), and optional .pdf suffix. Public pages never link here.
+            Use lowercase letters, numbers, and hyphens only (`a-z`, `0-9`, `-`). Public pages never link here.
           </span>
           <button
             type="button"

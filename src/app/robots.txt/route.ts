@@ -14,10 +14,7 @@ export async function GET() {
   try {
     const pdfCfg = await readActivePortfolioPdfConfig();
     if (pdfCfg?.slug) {
-      const bare = pdfCfg.slug.replace(/\.pdf$/i, "");
-      dynamicPdfDisallows = Array.from(
-        new Set([`/${pdfCfg.slug}`, `/${pdfCfg.slug}/`, `/${bare}.pdf`])
-      );
+      dynamicPdfDisallows = [`/${pdfCfg.slug}`, `/${pdfCfg.slug}/`];
     }
   } catch {
     dynamicPdfDisallows = [];

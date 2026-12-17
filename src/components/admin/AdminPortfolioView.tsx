@@ -279,7 +279,7 @@ export default function AdminPortfolioView({
 
   // Private Portfolio PDF URL State
   const defaultPdfState: AdminPortfolioPdfState = initialPortfolioPdf ?? {
-    slug: "portfolio.pdf",
+    slug: "techforbs-company-profile-2026",
     displayName: "TechForbs Company Profile",
     updatedAt: new Date().toISOString(),
     fileSizeBytes: 0,

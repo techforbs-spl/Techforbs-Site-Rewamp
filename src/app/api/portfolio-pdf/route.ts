@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
   const requestedSlug = (searchParams.get("slug") || "")
     .trim()
     .toLowerCase()
-    .replace(/^\/+|\/+$/g, "");
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\.pdf$/i, "");
 
   if (!requestedSlug) {
     return NextResponse.json(

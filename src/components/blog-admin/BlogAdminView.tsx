@@ -753,7 +753,7 @@ export function BlogAdminView({
           </div>
 
           <nav className="tf-adm-nav-scroll" aria-label="Blog Studio Navigation">
-            <div className={`tf-adm-group ${mode === "directory" || (mode === "editor" && editingOriginalSlug === null) ? "is-active-group" : ""}`}>
+            <div className={`tf-adm-group ${mode === "directory" || mode === "auto-generate" || (mode === "editor" && editingOriginalSlug === null) ? "is-active-group" : ""}`}>
               <div className="tf-adm-group-head" style={{ cursor: "default" }}>
                 <span className="tf-adm-group-left">
                   <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -767,7 +767,7 @@ export function BlogAdminView({
                 <button
                   type="button"
                   onClick={openAutoGenerateWizard}
-                  className={`tf-adm-subbtn ${
+                  className={`tf-adm-add-card-nav tf-wp-auto-gen-nav ${
                     mode === "auto-generate" ? "is-active" : ""
                   }`}
                 >
