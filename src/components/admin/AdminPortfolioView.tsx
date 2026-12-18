@@ -36,6 +36,8 @@ import PortfolioPdfEditor, {
 } from "@/components/admin/PortfolioPdfEditor";
 import AdminAccountsPanel from "@/components/admin/AdminAccountsPanel";
 import AdminBlogStudioPanel from "@/components/admin/AdminBlogStudioPanel";
+import AdminOverviewPanel from "@/components/admin/AdminOverviewPanel";
+import AdminPortfolioGridPanel from "@/components/admin/AdminPortfolioGridPanel";
 import { useBlogStudioController } from "@/components/admin/useBlogStudioController";
 import {
   AdminBandHeader,
@@ -81,8 +83,10 @@ interface DraftCard {
 }
 
 type ActiveTarget =
+  | { kind: "overview" }
   | { kind: "navbar" }
   | { kind: "home"; sectionKey: Exclude<SiteCmsSectionKey, "navbar" | "footer"> }
+  | { kind: "portfolio-grid" }
   | { kind: "portfolio-card"; cardId: string | "new" }
   | { kind: "blog" }
   | { kind: "portfolio-pdf" }
@@ -249,36 +253,23 @@ function getSectionPayload(cms: SiteCmsConfig, sectionKey: SiteCmsSectionKey): u
 
 function resolveFirstAllowedTarget(
   session: AdminSessionSummary | null,
-  cardItems: PortfolioShowcaseItem[]
+  _cardItems: PortfolioShowcaseItem[]
 ): ActiveTarget {
+  void _cardItems;
   if (!session) {
-    return { kind: "home", sectionKey: "home.hero" };
+    return { kind: "overview" };
   }
-  const firstHome = HOME_SECTION_MENU.find((sec) =>
-    hasAdminPermission(session, sec.key)
-  );
-  if (firstHome) {
-    return { kind: "home", sectionKey: firstHome.key };
+  if (!session.isMaster && session.permissions.length === 0) {
+    return { kind: "no-access" };
   }
-  if (hasAdminPermission(session, "navbar")) {
-    return { kind: "navbar" };
-  }
-  if (hasAdminPermission(session, "blog.manage")) {
+  if (
+    !session.isMaster &&
+    session.permissions.length === 1 &&
+    session.permissions[0] === "blog.manage"
+  ) {
     return { kind: "blog" };
   }
-  if (hasAdminPermission(session, "portfolio.manage")) {
-    return { kind: "portfolio-card", cardId: cardItems[0]?.id ?? "new" };
-  }
-  if (hasAdminPermission(session, "portfolio.pdf")) {
-    return { kind: "portfolio-pdf" };
-  }
-  if (hasAdminPermission(session, "footer")) {
-    return { kind: "footer" };
-  }
-  if (session.isMaster) {
-    return { kind: "accounts" };
-  }
-  return { kind: "no-access" };
+  return { kind: "overview" };
 }
 
 export default function AdminPortfolioView({
@@ -328,9 +319,11 @@ export default function AdminPortfolioView({
     resolveFirstAllowedTarget(initialSession, initialItems)
   );
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(true);
-  const [portfolioDropdownOpen, setPortfolioDropdownOpen] = useState(true);
+  const [portfolioDropdownOpen, setPortfolioDropdownOpen] = useState(false);
   const [blogDropdownOpen, setBlogDropdownOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [railSearch, setRailSearch] = useState("");
+  const [portfolioTab, setPortfolioTab] = useState<"card" | "details">("card");
 
   // Portfolio Card Draft
   const firstCard = initialItems[0];
@@ -408,6 +401,12 @@ export default function AdminPortfolioView({
   const showToast = useCallback((type: "success" | "error", text: string) => {
     setStatusBanner({ type, text });
   }, []);
+
+  useEffect(() => {
+    if (!statusBanner) return;
+    const timer = window.setTimeout(() => setStatusBanner(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [statusBanner]);
 
   const blog = useBlogStudioController({
     initialPosts: initialBlogPosts,
@@ -551,11 +550,15 @@ export default function AdminPortfolioView({
     setStatusBanner(null);
   };
 
-  const selectPortfolioCard = (cardId: string | "new") => {
+  const selectPortfolioCard = (
+    cardId: string | "new",
+    initialTab: "card" | "details" = "card"
+  ) => {
     setConfirmDeleteId(null);
     setConfirmReset(false);
     setStatusBanner(null);
     setDrawerOpen(false);
+    setPortfolioTab(initialTab);
     setActiveTarget({ kind: "portfolio-card", cardId });
 
     if (cardId === "new") {
@@ -569,6 +572,16 @@ export default function AdminPortfolioView({
     if (found) {
       setCardDraft(itemToDraft(found));
       setStudyDraft(caseStudies[found.id] ?? buildDefaultCaseStudyForCard(found));
+    }
+  };
+
+  const selectSiteSection = (sectionKey: SiteCmsSectionKey) => {
+    if (sectionKey === "navbar") {
+      selectCmsTarget({ kind: "navbar" });
+    } else if (sectionKey === "footer") {
+      selectCmsTarget({ kind: "footer" });
+    } else {
+      selectCmsTarget({ kind: "home", sectionKey });
     }
   };
 
@@ -913,6 +926,22 @@ export default function AdminPortfolioView({
   };
 
   const headerMeta = useMemo(() => {
+    if (activeTarget.kind === "overview") {
+      return {
+        crumb: "TechForbs Studio / Command Center",
+        title: "Admin Workspace Overview",
+        visible: true,
+        setVisible: () => undefined,
+      };
+    }
+    if (activeTarget.kind === "portfolio-grid") {
+      return {
+        crumb: "Portfolio / All Showcase Projects",
+        title: "Portfolio Cards & Case Studies",
+        visible: true,
+        setVisible: () => undefined,
+      };
+    }
     if (activeTarget.kind === "navbar") {
       return {
         crumb: "Global Chrome / Header",
@@ -1045,9 +1074,18 @@ export default function AdminPortfolioView({
                   autoComplete="username"
                   autoFocus
                 />
-                <span className="tf-adm-hint">
-                  Super Admin ID: <strong>{masterEmail}</strong>
-                </span>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                  <span className="tf-adm-hint">
+                    Super Admin ID: <strong>{masterEmail}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-ghost tf-adm-is-sm"
+                    onClick={() => setLoginEmail(masterEmail)}
+                  >
+                    Fill Super Admin ID
+                  </button>
+                </div>
               </div>
 
               <div className="tf-adm-field">
@@ -1115,14 +1153,14 @@ export default function AdminPortfolioView({
           aria-hidden="true"
         />
 
-        {/* LEFT SIDEBAR */}
+        {/* LEFT SIDEBAR RAIL */}
         <aside className={`tf-adm-sidebar ${drawerOpen ? "is-open" : ""}`}>
           <div className="tf-adm-brand-bar" ref={themeWrapRef}>
             <div className="tf-adm-brand-lockup">
               <div className="tf-adm-brand-mark">TF</div>
               <div>
-                <div className="tf-adm-brand-name">TechForbs CMS</div>
-                <div className="tf-adm-brand-role">Editorial Site Studio</div>
+                <div className="tf-adm-brand-name">TechForbs</div>
+                <div className="tf-adm-brand-role">Command Studio</div>
               </div>
             </div>
 
@@ -1192,71 +1230,66 @@ export default function AdminPortfolioView({
             )}
           </div>
 
-          <div className="tf-adm-db-pill" title="Active Data Persistence Layer">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
-              <span className="tf-adm-db-dot" />
-              <span>
-                {dataSource === "mysql"
-                  ? "Hostinger MySQL Live"
-                  : databaseConfigured
-                  ? "MySQL Configured"
-                  : "Local JSON Fallback"}
-              </span>
-            </span>
-            <span className="tf-adm-sync-tag">SYNC</span>
+          <div className="tf-adm-rail-search">
+            <div className="tf-adm-rail-search-wrap">
+              <svg className="tf-adm-rail-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                value={railSearch}
+                onChange={(e) => setRailSearch(e.target.value)}
+                placeholder="Quick find section or tool..."
+                aria-label="Quick find in studio sidebar"
+                className="tf-adm-rail-search-input"
+              />
+            </div>
           </div>
 
-          {session && (
-            <div className="tf-adm-user-pill" title={`Signed in as ${session.email}`}>
-              <div style={{ minWidth: 0 }}>
-                <div className="tf-adm-user-id">{session.displayName}</div>
-                <div className="tf-adm-user-sub">{session.email}</div>
-              </div>
-              <span className="tf-adm-role-pill">{getRoleDisplayLabel(session.role)}</span>
-            </div>
-          )}
-
-          <nav className="tf-adm-nav-scroll" aria-label="Site Content Explorer">
-            {/* 1. NAVBAR */}
-            {can("navbar") && (
-              <div className={`tf-adm-group ${activeTarget.kind === "navbar" ? "is-active-group" : ""}`}>
-                <button
-                  type="button"
-                  onClick={() => selectCmsTarget({ kind: "navbar" })}
-                  className={`tf-adm-group-head ${activeTarget.kind === "navbar" ? "is-selected" : ""}`}
-                >
-                  <span className="tf-adm-group-left">
-                    <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="4" width="18" height="5" rx="1.5" />
-                      <path d="M3 14h18M3 19h12" />
-                    </svg>
-                    <span>Navbar</span>
-                  </span>
-                  <span
-                    className={`tf-adm-vis-dot ${!draftCms.navbar.visible ? "is-hidden" : ""}`}
-                    title={draftCms.navbar.visible ? "Published" : "Hidden"}
-                  />
-                </button>
-              </div>
+          <nav className="tf-adm-rail-nav" aria-label="Studio Navigation">
+            {activeTarget.kind !== "no-access" && (
+              <button
+                type="button"
+                onClick={() => selectCmsTarget({ kind: "overview" })}
+                className={`tf-adm-rail-btn ${activeTarget.kind === "overview" ? "is-active" : ""}`}
+              >
+                <span className="tf-adm-rail-btn-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                    <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                    <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                  </svg>
+                  <span>Dashboard</span>
+                </span>
+              </button>
             )}
 
-            {/* 2. HOME PAGE (Expandable Permitted Sections) */}
-            {allowedHomeMenu.length > 0 && (
-              <div className={`tf-adm-group ${activeTarget.kind === "home" ? "is-active-group" : ""}`}>
+            {(can("navbar") || allowedHomeMenu.length > 0 || can("footer")) && (
+              <>
+                <div className="tf-adm-rail-label">Website Content</div>
+
                 <button
                   type="button"
                   onClick={() => setHomeDropdownOpen((o) => !o)}
-                  className={`tf-adm-group-head ${activeTarget.kind === "home" ? "is-selected" : ""}`}
+                  className={`tf-adm-rail-btn ${
+                    activeTarget.kind === "home" ||
+                    activeTarget.kind === "navbar" ||
+                    activeTarget.kind === "footer"
+                      ? "is-active"
+                      : ""
+                  }`}
                   aria-expanded={homeDropdownOpen}
                 >
-                  <span className="tf-adm-group-left">
+                  <span className="tf-adm-rail-btn-left">
                     <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
                     </svg>
-                    <span>Home Page</span>
+                    <span>Site Pages &amp; Sections</span>
                   </span>
                   <svg
-                    className={`tf-adm-chevron ${homeDropdownOpen ? "is-open" : ""}`}
+                    className={`tf-adm-chevron ${homeDropdownOpen || railSearch.trim() ? "is-open" : ""}`}
                     viewBox="0 0 20 20"
                     fill="currentColor"
                   >
@@ -1264,146 +1297,206 @@ export default function AdminPortfolioView({
                   </svg>
                 </button>
 
-                {homeDropdownOpen && (
-                  <div className="tf-adm-sublist">
-                    {allowedHomeMenu.map((sec) => {
-                      const active =
-                        activeTarget.kind === "home" && activeTarget.sectionKey === sec.key;
-                      const vis = getCmsVisibility(draftCms, sec.key);
-                      return (
+                {(homeDropdownOpen || railSearch.trim().length > 0) && (
+                  <div className="tf-adm-rail-sublist">
+                    {can("navbar") &&
+                      ("navbar header".includes(railSearch.trim().toLowerCase()) ||
+                        !railSearch.trim()) && (
                         <button
-                          key={sec.key}
                           type="button"
-                          onClick={() => selectCmsTarget({ kind: "home", sectionKey: sec.key })}
-                          className={`tf-adm-subbtn ${active ? "is-active" : ""}`}
+                          onClick={() => selectCmsTarget({ kind: "navbar" })}
+                          className={`tf-adm-rail-subbtn ${
+                            activeTarget.kind === "navbar" ? "is-active" : ""
+                          }`}
                         >
-                          <span className="tf-adm-subbtn-label">
-                            {sec.code} · {sec.label}
-                          </span>
+                          <span className="tf-adm-subbtn-label">Navbar Header</span>
                           <span
-                            className={`tf-adm-vis-dot ${!vis ? "is-hidden" : ""}`}
-                            title={vis ? "Published" : "Hidden"}
+                            className={`tf-adm-vis-dot ${!draftCms.navbar.visible ? "is-hidden" : ""}`}
                           />
                         </button>
-                      );
-                    })}
+                      )}
+
+                    {allowedHomeMenu
+                      .filter(
+                        (sec) =>
+                          !railSearch.trim() ||
+                          `${sec.code} ${sec.label}`
+                            .toLowerCase()
+                            .includes(railSearch.trim().toLowerCase())
+                      )
+                      .map((sec) => {
+                        const active =
+                          activeTarget.kind === "home" && activeTarget.sectionKey === sec.key;
+                        const vis = getCmsVisibility(draftCms, sec.key);
+                        return (
+                          <button
+                            key={sec.key}
+                            type="button"
+                            onClick={() => selectCmsTarget({ kind: "home", sectionKey: sec.key })}
+                            className={`tf-adm-rail-subbtn ${active ? "is-active" : ""}`}
+                          >
+                            <span className="tf-adm-subbtn-label">
+                              {sec.code} · {sec.label}
+                            </span>
+                            <span className={`tf-adm-vis-dot ${!vis ? "is-hidden" : ""}`} />
+                          </button>
+                        );
+                      })}
+
+                    {can("footer") &&
+                      ("footer legal".includes(railSearch.trim().toLowerCase()) ||
+                        !railSearch.trim()) && (
+                        <button
+                          type="button"
+                          onClick={() => selectCmsTarget({ kind: "footer" })}
+                          className={`tf-adm-rail-subbtn ${
+                            activeTarget.kind === "footer" ? "is-active" : ""
+                          }`}
+                        >
+                          <span className="tf-adm-subbtn-label">Footer Section</span>
+                          <span
+                            className={`tf-adm-vis-dot ${!draftCms.footer.visible ? "is-hidden" : ""}`}
+                          />
+                        </button>
+                      )}
                   </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* 3. PORTFOLIO PAGE (Expandable Brand Cards + More Details) */}
+            {(can("portfolio.manage") || can("blog.manage")) && (
+              <div className="tf-adm-rail-label">Publishing Modules</div>
+            )}
+
             {can("portfolio.manage") && (
-              <div className={`tf-adm-group ${activeTarget.kind === "portfolio-card" ? "is-active-group" : ""}`}>
+              <>
                 <button
                   type="button"
-                  onClick={() => setPortfolioDropdownOpen((o) => !o)}
-                  className={`tf-adm-group-head ${activeTarget.kind === "portfolio-card" ? "is-selected" : ""}`}
-                  aria-expanded={portfolioDropdownOpen}
+                  onClick={() => {
+                    selectCmsTarget({ kind: "portfolio-grid" });
+                    setPortfolioDropdownOpen(true);
+                  }}
+                  className={`tf-adm-rail-btn ${
+                    activeTarget.kind === "portfolio-grid" ||
+                    activeTarget.kind === "portfolio-card"
+                      ? "is-active"
+                      : ""
+                  }`}
                 >
-                  <span className="tf-adm-group-left">
+                  <span className="tf-adm-rail-btn-left">
                     <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <rect x="3" y="4" width="18" height="16" rx="2" />
                       <path d="M3 10h18M9 10v10" />
                     </svg>
-                    <span>Portfolio Page ({items.length})</span>
+                    <span>Portfolio</span>
                   </span>
-                  <svg
-                    className={`tf-adm-chevron ${portfolioDropdownOpen ? "is-open" : ""}`}
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
-                  </svg>
+                  <span className="tf-wp-count-pill">{items.length}</span>
                 </button>
 
-                {portfolioDropdownOpen && (
-                  <div className="tf-adm-sublist">
+                {(portfolioDropdownOpen || railSearch.trim().length > 0) && (
+                  <div className="tf-adm-rail-sublist">
                     <button
                       type="button"
-                      onClick={() => selectPortfolioCard("new")}
-                      className={`tf-adm-add-card-nav ${
+                      onClick={() => selectCmsTarget({ kind: "portfolio-grid" })}
+                      className={`tf-adm-rail-subbtn ${
+                        activeTarget.kind === "portfolio-grid" ? "is-active" : ""
+                      }`}
+                    >
+                      <span>All Brand Cards</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectPortfolioCard("new", "card")}
+                      className={`tf-adm-rail-subbtn ${
                         activeTarget.kind === "portfolio-card" && activeTarget.cardId === "new"
                           ? "is-active"
                           : ""
                       }`}
                     >
-                      <span>+ Add New Brand Card</span>
+                      <span>+ Add New Brand</span>
                     </button>
-
-                    {items.map((item) => {
-                      const active =
-                        activeTarget.kind === "portfolio-card" && activeTarget.cardId === item.id;
-                      const vis = item.visible !== false;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => selectPortfolioCard(item.id)}
-                          className={`tf-adm-subbtn ${active ? "is-active" : ""}`}
-                        >
-                          <span className="tf-adm-subbtn-label">{item.brand}</span>
-                          <span
-                            className={`tf-adm-vis-dot ${!vis ? "is-hidden" : ""}`}
-                            title={vis ? "Published" : "Hidden"}
-                          />
-                        </button>
-                      );
-                    })}
+                    {railSearch.trim() &&
+                      items
+                        .filter((i) =>
+                          i.brand.toLowerCase().includes(railSearch.trim().toLowerCase())
+                        )
+                        .map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => selectPortfolioCard(item.id, "card")}
+                            className={`tf-adm-rail-subbtn ${
+                              activeTarget.kind === "portfolio-card" &&
+                              activeTarget.cardId === item.id
+                                ? "is-active"
+                                : ""
+                            }`}
+                          >
+                            <span className="tf-adm-subbtn-label">{item.brand}</span>
+                          </button>
+                        ))}
                   </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* 4. BLOG STUDIO (Unified Inside Admin Panel) */}
             {can("blog.manage") && (
-              <div className={`tf-adm-group ${activeTarget.kind === "blog" ? "is-active-group" : ""}`}>
+              <>
                 <button
                   type="button"
-                  onClick={() => setBlogDropdownOpen((o) => !o)}
-                  className={`tf-adm-group-head ${activeTarget.kind === "blog" ? "is-selected" : ""}`}
-                  aria-expanded={blogDropdownOpen}
+                  onClick={() => {
+                    selectCmsTarget({ kind: "blog" });
+                    blog.openDirectory();
+                    setBlogDropdownOpen(true);
+                  }}
+                  className={`tf-adm-rail-btn ${activeTarget.kind === "blog" ? "is-active" : ""}`}
                 >
-                  <span className="tf-adm-group-left">
+                  <span className="tf-adm-rail-btn-left">
                     <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M4 6h16M4 12h16M4 18h10" />
                     </svg>
-                    <span>Blog Studio ({blog.postStats.total})</span>
+                    <span>Blog Studio</span>
                   </span>
-                  <svg
-                    className={`tf-adm-chevron ${blogDropdownOpen ? "is-open" : ""}`}
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" />
-                  </svg>
+                  <span className="tf-wp-count-pill">{blog.postStats.total}</span>
                 </button>
 
-                {blogDropdownOpen && (
-                  <div className="tf-adm-sublist">
+                {(blogDropdownOpen || railSearch.trim().length > 0) && (
+                  <div className="tf-adm-rail-sublist">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        selectCmsTarget({ kind: "blog" });
+                        blog.openDirectory();
+                      }}
+                      className={`tf-adm-rail-subbtn ${
+                        activeTarget.kind === "blog" && blog.mode === "directory"
+                          ? "is-active"
+                          : ""
+                      }`}
+                    >
+                      <span>All Blog Posts</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
                         selectCmsTarget({ kind: "blog" });
                         blog.openAutoGenerateWizard();
                       }}
-                      className={`tf-adm-add-card-nav tf-wp-auto-gen-nav ${
+                      className={`tf-adm-rail-subbtn ${
                         activeTarget.kind === "blog" && blog.mode === "auto-generate"
                           ? "is-active"
                           : ""
                       }`}
                     >
-                      <span className="tf-adm-subbtn-label">✨ Auto Generate Post</span>
-                      <span className="tf-wp-count-pill">AI-Free</span>
+                      <span>✨ Auto Generate</span>
                     </button>
-
                     <button
                       type="button"
                       onClick={() => {
                         selectCmsTarget({ kind: "blog" });
                         blog.openNewPostEditor();
                       }}
-                      className={`tf-adm-add-card-nav ${
+                      className={`tf-adm-rail-subbtn ${
                         activeTarget.kind === "blog" &&
                         blog.mode === "editor" &&
                         blog.editingOriginalSlug === null
@@ -1413,148 +1506,102 @@ export default function AdminPortfolioView({
                     >
                       <span>+ Write New Article</span>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        selectCmsTarget({ kind: "blog" });
-                        blog.openDirectory();
-                      }}
-                      className={`tf-adm-subbtn ${
-                        activeTarget.kind === "blog" && blog.mode === "directory"
-                          ? "is-active"
-                          : ""
-                      }`}
-                    >
-                      <span className="tf-adm-subbtn-label">All Blog Posts</span>
-                      <span className="tf-wp-count-pill">{blog.postStats.total}</span>
-                    </button>
-
-                    {blog.posts.map((post) => {
-                      const isPublished = (post.status ?? "published") === "published";
-                      const isActive =
-                        activeTarget.kind === "blog" &&
-                        blog.mode === "editor" &&
-                        blog.editingOriginalSlug === post.slug;
-                      return (
-                        <button
-                          key={post.slug}
-                          type="button"
-                          onClick={() => {
-                            selectCmsTarget({ kind: "blog" });
-                            blog.openExistingPostEditor(post);
-                          }}
-                          className={`tf-adm-subbtn ${isActive ? "is-active" : ""}`}
-                          title={post.title}
-                        >
-                          <span className="tf-adm-subbtn-label">{post.title}</span>
-                          <span
-                            className={`tf-wp-nav-dot ${
-                              isPublished ? "is-published" : "is-draft"
+                    {railSearch.trim() &&
+                      blog.posts
+                        .filter((p) =>
+                          p.title.toLowerCase().includes(railSearch.trim().toLowerCase())
+                        )
+                        .map((post) => (
+                          <button
+                            key={post.slug}
+                            type="button"
+                            onClick={() => {
+                              selectCmsTarget({ kind: "blog" });
+                              blog.openExistingPostEditor(post);
+                            }}
+                            className={`tf-adm-rail-subbtn ${
+                              activeTarget.kind === "blog" &&
+                              blog.mode === "editor" &&
+                              blog.editingOriginalSlug === post.slug
+                                ? "is-active"
+                                : ""
                             }`}
-                            title={isPublished ? "Published Live" : "Draft"}
-                          />
-                        </button>
-                      );
-                    })}
+                          >
+                            <span className="tf-adm-subbtn-label">{post.title}</span>
+                          </button>
+                        ))}
                   </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* 5. PRIVATE PORTFOLIO PDF LINK */}
+            {(can("portfolio.pdf") || session?.isMaster) && (
+              <div className="tf-adm-rail-label">Settings &amp; Security</div>
+            )}
+
             {can("portfolio.pdf") && (
-              <div className={`tf-adm-group ${activeTarget.kind === "portfolio-pdf" ? "is-active-group" : ""}`}>
-                <button
-                  type="button"
-                  onClick={() => selectCmsTarget({ kind: "portfolio-pdf" })}
-                  className={`tf-adm-group-head ${activeTarget.kind === "portfolio-pdf" ? "is-selected" : ""}`}
-                >
-                  <span className="tf-adm-group-left">
-                    <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="4" y="11" width="16" height="10" rx="2" />
-                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                    </svg>
-                    <span>Portfolio PDF Link</span>
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "9.5px",
-                      fontWeight: 700,
-                      padding: "2px 6px",
-                      borderRadius: "999px",
-                      background: "var(--adm-blue-tint)",
-                      color: "var(--adm-blue-strong)",
-                      border: "1px solid var(--adm-border-blue)",
-                    }}
-                  >
-                    PRIVATE
-                  </span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => selectCmsTarget({ kind: "portfolio-pdf" })}
+                className={`tf-adm-rail-btn ${activeTarget.kind === "portfolio-pdf" ? "is-active" : ""}`}
+              >
+                <span className="tf-adm-rail-btn-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
+                  <span>Private PDF Vault</span>
+                </span>
+              </button>
             )}
 
-            {/* 6. FOOTER */}
-            {can("footer") && (
-              <div className={`tf-adm-group ${activeTarget.kind === "footer" ? "is-active-group" : ""}`}>
-                <button
-                  type="button"
-                  onClick={() => selectCmsTarget({ kind: "footer" })}
-                  className={`tf-adm-group-head ${activeTarget.kind === "footer" ? "is-selected" : ""}`}
-                >
-                  <span className="tf-adm-group-left">
-                    <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="4" width="18" height="16" rx="1.5" />
-                      <path d="M3 15h18" />
-                    </svg>
-                    <span>Footer</span>
-                  </span>
-                  <span
-                    className={`tf-adm-vis-dot ${!draftCms.footer.visible ? "is-hidden" : ""}`}
-                    title={draftCms.footer.visible ? "Published" : "Hidden"}
-                  />
-                </button>
-              </div>
-            )}
-
-            {/* 7. ACCOUNT CREATOR & ROLE-BASED ACCESS (Super Admin Only) */}
             {session?.isMaster && (
-              <div className={`tf-adm-group ${activeTarget.kind === "accounts" ? "is-active-group" : ""}`}>
-                <button
-                  type="button"
-                  onClick={() => selectCmsTarget({ kind: "accounts" })}
-                  className={`tf-adm-group-head ${activeTarget.kind === "accounts" ? "is-selected" : ""}`}
-                >
-                  <span className="tf-adm-group-left">
-                    <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
-                    <span>Accounts &amp; Roles</span>
-                  </span>
-                  <span className="tf-wp-count-pill">{teamUsers.length + 1}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => selectCmsTarget({ kind: "accounts" })}
+                className={`tf-adm-rail-btn ${activeTarget.kind === "accounts" ? "is-active" : ""}`}
+              >
+                <span className="tf-adm-rail-btn-left">
+                  <svg className="tf-adm-group-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                  <span>Accounts &amp; Roles</span>
+                </span>
+                <span className="tf-wp-count-pill">{teamUsers.length + 1}</span>
+              </button>
             )}
           </nav>
 
-          <div className="tf-adm-sidebar-foot">
-            <Link
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tf-adm-btn-brass tf-adm-is-sm"
-            >
-              Preview Site ↗
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="tf-adm-btn-secondary tf-adm-is-sm"
-            >
-              Sign Out
-            </button>
+          <div className="tf-adm-rail-footer">
+            {session && (
+              <div className="tf-adm-user-pill" title={`Signed in as ${session.email}`}>
+                <div style={{ minWidth: 0 }}>
+                  <div className="tf-adm-user-id">{session.displayName}</div>
+                  <div className="tf-adm-user-sub">{session.email}</div>
+                </div>
+                <span className="tf-adm-role-pill">{getRoleDisplayLabel(session.role)}</span>
+              </div>
+            )}
+
+            <div className="tf-adm-rail-foot-btns">
+              <Link
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tf-adm-btn-brass tf-adm-is-sm"
+              >
+                Live Site ↗
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="tf-adm-btn-secondary tf-adm-is-sm"
+              >
+                Sign Out
+              </button>
+            </div>
           </div>
         </aside>
 
@@ -1694,7 +1741,9 @@ export default function AdminPortfolioView({
                     </button>
                   </>
                 )
-              ) : activeTarget.kind === "accounts" || activeTarget.kind === "no-access" ? (
+              ) : activeTarget.kind === "overview" ||
+                activeTarget.kind === "accounts" ||
+                activeTarget.kind === "no-access" ? (
                 <Link
                   href="/"
                   target="_blank"
@@ -1703,15 +1752,26 @@ export default function AdminPortfolioView({
                 >
                   Open Live Site ↗
                 </Link>
+              ) : activeTarget.kind === "portfolio-grid" ? (
+                <>
+                  <Link
+                    href="/portfolio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tf-adm-btn-secondary"
+                  >
+                    Live /portfolio ↗
+                  </Link>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-primary"
+                    onClick={() => selectPortfolioCard("new", "card")}
+                  >
+                    + Add New Brand Card
+                  </button>
+                </>
               ) : (
                 <>
-                  {isDirty && (
-                    <span className="tf-adm-dirty-pill">
-                      <span className="tf-adm-db-dot" />
-                      Unsaved changes
-                    </span>
-                  )}
-
                   {activeTarget.kind === "portfolio-pdf" ? (
                     <span
                       style={{
@@ -1730,19 +1790,9 @@ export default function AdminPortfolioView({
                     <PublishTogglePill
                       visible={headerMeta.visible}
                       onChange={headerMeta.setVisible}
-                      publishedLabel="Publish on Site"
+                      publishedLabel="Published"
                       hiddenLabel="Hidden"
                     />
-                  )}
-
-                  {isDirty && (
-                    <button
-                      type="button"
-                      onClick={handleDiscardChanges}
-                      className="tf-adm-btn-secondary tf-adm-is-sm"
-                    >
-                      Discard
-                    </button>
                   )}
 
                   {currentCmsSectionKey && (
@@ -1802,12 +1852,78 @@ export default function AdminPortfolioView({
           </header>
 
           <div className="tf-adm-canvas">
-            {statusBanner && (
-              <div
-                role="status"
-                className={`tf-adm-banner ${statusBanner.type === "error" ? "is-error" : ""}`}
-              >
-                {statusBanner.text}
+            {activeTarget.kind === "overview" && (
+              <AdminOverviewPanel
+                session={session}
+                cms={draftCms}
+                portfolioItems={items}
+                blogStats={blog.postStats}
+                usersCount={teamUsers.length}
+                dataSource={dataSource}
+                databaseConfigured={databaseConfigured}
+                searchQuery={railSearch}
+                onSearchQueryChange={setRailSearch}
+                onOpenSection={selectSiteSection}
+                onOpenPortfolioGrid={() => selectCmsTarget({ kind: "portfolio-grid" })}
+                onOpenPortfolioCard={(id) => selectPortfolioCard(id, "card")}
+                onOpenBlog={(m) => {
+                  selectCmsTarget({ kind: "blog" });
+                  if (m === "auto-generate") blog.openAutoGenerateWizard();
+                  else if (m === "editor") blog.openNewPostEditor();
+                  else blog.openDirectory();
+                }}
+                onOpenPdfVault={() => selectCmsTarget({ kind: "portfolio-pdf" })}
+                onOpenAccounts={() => selectCmsTarget({ kind: "accounts" })}
+              />
+            )}
+
+            {activeTarget.kind === "portfolio-grid" && can("portfolio.manage") && (
+              <AdminPortfolioGridPanel
+                items={items}
+                onSelectCard={(cardId, tab) => selectPortfolioCard(cardId, tab)}
+              />
+            )}
+
+            {(activeTarget.kind === "navbar" ||
+              activeTarget.kind === "home" ||
+              activeTarget.kind === "footer") && (
+              <div className="tf-adm-section-strip" role="navigation" aria-label="Quick section switcher">
+                {can("navbar") && (
+                  <button
+                    type="button"
+                    onClick={() => selectSiteSection("navbar")}
+                    className={`tf-adm-strip-pill ${activeTarget.kind === "navbar" ? "is-active" : ""}`}
+                  >
+                    <span>Navbar</span>
+                    <span className={`tf-adm-vis-dot ${!draftCms.navbar.visible ? "is-hidden" : ""}`} />
+                  </button>
+                )}
+                {allowedHomeMenu.map((sec) => {
+                  const active =
+                    activeTarget.kind === "home" && activeTarget.sectionKey === sec.key;
+                  const vis = getCmsVisibility(draftCms, sec.key);
+                  return (
+                    <button
+                      key={sec.key}
+                      type="button"
+                      onClick={() => selectSiteSection(sec.key)}
+                      className={`tf-adm-strip-pill ${active ? "is-active" : ""}`}
+                    >
+                      <span>{sec.code} · {sec.label}</span>
+                      <span className={`tf-adm-vis-dot ${!vis ? "is-hidden" : ""}`} />
+                    </button>
+                  );
+                })}
+                {can("footer") && (
+                  <button
+                    type="button"
+                    onClick={() => selectSiteSection("footer")}
+                    className={`tf-adm-strip-pill ${activeTarget.kind === "footer" ? "is-active" : ""}`}
+                  >
+                    <span>Footer</span>
+                    <span className={`tf-adm-vis-dot ${!draftCms.footer.visible ? "is-hidden" : ""}`} />
+                  </button>
+                )}
               </div>
             )}
 
@@ -1890,72 +2006,93 @@ export default function AdminPortfolioView({
 
             {activeTarget.kind === "portfolio-card" && (
               <div className="tf-admin-stack">
-                {/* BAND 01: PORTFOLIO PAGE CARD DETAILS */}
-                <AdminBandHeader
-                  eyebrow="Showcase Card · Home Carousel & Portfolio Page Grid"
-                  title="Portfolio Page Card Details"
-                  rightSlot={
-                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-                      <a
-                        href="#more-details-page-change"
-                        className="tf-adm-btn-secondary tf-adm-is-sm"
+                <div className="tf-adm-tabs-row">
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="tf-adm-btn-ghost tf-adm-is-sm"
+                      onClick={() => selectCmsTarget({ kind: "portfolio-grid" })}
+                    >
+                      ← All Portfolio Brands
+                    </button>
+
+                    <div className="tf-adm-tabs-pills" role="tablist" aria-label="Portfolio Editor Sections">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={portfolioTab === "card"}
+                        className={`tf-adm-tab-btn ${portfolioTab === "card" ? "is-active" : ""}`}
+                        onClick={() => setPortfolioTab("card")}
                       >
-                        Jump to More Details ↓
-                      </a>
-                      {activeTarget.cardId !== "new" && cardDraft.id && (
-                        <Link
-                          href={`/portfolio/${cardDraft.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="tf-adm-btn-brass tf-adm-is-sm"
-                        >
-                          Preview Details Page ↗
-                        </Link>
-                      )}
-                      {activeTarget.cardId !== "new" &&
-                        cardDraft.id &&
-                        (confirmDeleteId === cardDraft.id ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePortfolioCard(cardDraft.id!)}
-                              className="tf-adm-btn-danger tf-adm-is-sm"
-                            >
-                              Confirm Delete
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="tf-adm-btn-ghost tf-adm-is-sm"
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
+                        1. Showcase Card Details
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={portfolioTab === "details"}
+                        className={`tf-adm-tab-btn ${portfolioTab === "details" ? "is-active" : ""}`}
+                        onClick={() => setPortfolioTab("details")}
+                      >
+                        2. More Details Case Study
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                    {activeTarget.cardId !== "new" && cardDraft.id && (
+                      <Link
+                        href={`/portfolio/${cardDraft.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tf-adm-btn-brass tf-adm-is-sm"
+                      >
+                        Preview Case Study ↗
+                      </Link>
+                    )}
+                    {activeTarget.cardId !== "new" &&
+                      cardDraft.id &&
+                      (confirmDeleteId === cardDraft.id ? (
+                        <>
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(cardDraft.id!)}
+                            onClick={() => handleDeletePortfolioCard(cardDraft.id!)}
                             className="tf-adm-btn-danger tf-adm-is-sm"
                           >
-                            Delete Card
+                            Confirm Delete
                           </button>
-                        ))}
-                    </div>
-                  }
-                />
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="tf-adm-btn-ghost tf-adm-is-sm"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(cardDraft.id!)}
+                          className="tf-adm-btn-danger tf-adm-is-sm"
+                        >
+                          Delete Card
+                        </button>
+                      ))}
+                  </div>
+                </div>
 
-                <AdminCard
-                  title="Portfolio Card Core Info & Media"
-                  subtitle="These fields drive both the Homepage Carousel slide and the /portfolio brand index card."
-                  rightAction={
-                    <PublishTogglePill
-                      visible={cardDraft.visible}
-                      onChange={(visible) =>
-                        setCardDraft((prev) => ({ ...prev, visible }))
-                      }
-                    />
-                  }
-                >
+                {portfolioTab === "card" && (
+                  <AdminCard
+                    title="Portfolio Card Core Info & Media"
+                    subtitle="Drives both the Homepage Portfolio showcase slide and the /portfolio brand index grid."
+                    rightAction={
+                      <PublishTogglePill
+                        visible={cardDraft.visible}
+                        onChange={(visible) =>
+                          setCardDraft((prev) => ({ ...prev, visible }))
+                        }
+                      />
+                    }
+                  >
                   <div className="tf-adm-grid-2">
                     <AdminField
                       id="pf-card-brand"
@@ -2145,34 +2282,45 @@ export default function AdminPortfolioView({
                     placeholder="Add tag (e.g. Shopify Plus)"
                     maxItems={12}
                   />
-                </AdminCard>
+                  </AdminCard>
+                )}
 
-                {/* BAND 02: CARD MORE DETAILS PAGE CHANGE */}
-                <div style={{ paddingTop: "10px" }}>
-                  <AdminBandHeader
-                    id="more-details-page-change"
-                    eyebrow={
-                      cardDraft.id
-                        ? `Route: /portfolio/${cardDraft.id}`
-                        : "Route: /portfolio/[new-slug]"
-                    }
-                    title="Card More Details Page Change"
-                    rightSlot={
-                      <span className="tf-adm-hint">
-                        All sections &amp; photography for this brand&apos;s case study detail page
-                      </span>
-                    }
-                  />
-                </div>
+                {portfolioTab === "details" && (
+                  <>
+                    <AdminBandHeader
+                      id="more-details-page-change"
+                      eyebrow={
+                        cardDraft.id
+                          ? `Route: /portfolio/${cardDraft.id}`
+                          : "Route: /portfolio/[new-slug]"
+                      }
+                      title="Case Study More Details Page"
+                      rightSlot={
+                        <span className="tf-adm-hint">
+                          Sections &amp; photography for this brand&apos;s deep-dive case study page
+                        </span>
+                      }
+                    />
 
-                <CaseStudyDetailsEditor
-                  study={studyDraft}
-                  onChange={setStudyDraft}
-                  uploadingKey={uploadingField}
-                  onUploadAsset={uploadMediaAsset}
-                />
+                    <CaseStudyDetailsEditor
+                      study={studyDraft}
+                      onChange={setStudyDraft}
+                      uploadingKey={uploadingField}
+                      onUploadAsset={uploadMediaAsset}
+                    />
+                  </>
+                )}
 
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", paddingTop: "6px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", paddingTop: "6px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="tf-adm-btn-secondary"
+                    onClick={() => setPortfolioTab(portfolioTab === "card" ? "details" : "card")}
+                  >
+                    {portfolioTab === "card"
+                      ? "Next: Edit More Details Page →"
+                      : "← Back to Showcase Card"}
+                  </button>
                   <button
                     type="button"
                     disabled={saving}
@@ -2184,9 +2332,69 @@ export default function AdminPortfolioView({
                 </div>
               </div>
             )}
+
+            {isDirty &&
+              (currentCmsSectionKey !== null ||
+                activeTarget.kind === "portfolio-card" ||
+                activeTarget.kind === "portfolio-pdf") && (
+                <div className="tf-adm-savebar-float" role="region" aria-label="Unsaved Changes Bar">
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <span className="tf-adm-db-dot" />
+                    <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--adm-ink)" }}>
+                      Unsaved changes in {headerMeta.title}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <button
+                      type="button"
+                      onClick={handleDiscardChanges}
+                      className="tf-adm-btn-secondary tf-adm-is-sm"
+                    >
+                      Discard
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={
+                        activeTarget.kind === "portfolio-card"
+                          ? handleSavePortfolioCard
+                          : activeTarget.kind === "portfolio-pdf"
+                            ? handleSavePortfolioPdf
+                            : handleSaveCmsSection
+                      }
+                      className="tf-adm-btn-primary tf-adm-is-sm"
+                    >
+                      {saving
+                        ? "Saving..."
+                        : activeTarget.kind === "portfolio-card"
+                          ? "Save Card & Details"
+                          : activeTarget.kind === "portfolio-pdf"
+                            ? "Rotate PDF URL"
+                            : "Save & Publish Live"}
+                    </button>
+                  </div>
+                </div>
+              )}
           </div>
         </main>
       </div>
+
+      {statusBanner && (
+        <div
+          role="status"
+          className={`tf-adm-toast-floating ${statusBanner.type === "error" ? "is-error" : ""}`}
+        >
+          <span>{statusBanner.text}</span>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            className="tf-adm-toast-close"
+            onClick={() => setStatusBanner(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }
