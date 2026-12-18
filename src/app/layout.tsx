@@ -90,6 +90,9 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: "/favicon.png",
   },
+  verification: {
+    google: "UzCO-TedbGygvLNVHvFTG0qfO_EdzReKJqVKS_6vBFo",
+  },
   other: {
     "msapplication-navbutton-color": "#0077ff",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
