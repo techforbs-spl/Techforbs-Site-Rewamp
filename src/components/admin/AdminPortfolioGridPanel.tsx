@@ -35,19 +35,32 @@ export default function AdminPortfolioGridPanel({
       return (
         item.brand.toLowerCase().includes(q) ||
         item.title.toLowerCase().includes(q) ||
-        item.industry.toLowerCase().includes(q) ||
-        item.deliverable.toLowerCase().includes(q)
+        item.industry.toLowerCase().includes(q)
       );
     });
   }, [categoryFilter, items, query]);
 
   return (
     <div className="tf-admin-stack">
-      <div className="tf-wp-filter-bar">
-        <div className="tf-wp-filter-pills">
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          flexWrap: "wrap",
+          paddingBottom: "14px",
+          borderBottom: "1px solid var(--adm-border)",
+        }}
+      >
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           <button
             type="button"
-            className={`tf-wp-filter-pill ${categoryFilter === "all" ? "is-active" : ""}`}
+            className={
+              categoryFilter === "all"
+                ? "tf-adm-btn-primary tf-adm-is-sm"
+                : "tf-adm-btn-ghost tf-adm-is-sm"
+            }
             onClick={() => setCategoryFilter("all")}
           >
             All ({items.length})
@@ -56,7 +69,11 @@ export default function AdminPortfolioGridPanel({
             <button
               key={cat}
               type="button"
-              className={`tf-wp-filter-pill ${categoryFilter === cat ? "is-active" : ""}`}
+              className={
+                categoryFilter === cat
+                  ? "tf-adm-btn-primary tf-adm-is-sm"
+                  : "tf-adm-btn-ghost tf-adm-is-sm"
+              }
               onClick={() => setCategoryFilter(cat)}
             >
               {CATEGORY_LABELS[cat]}
@@ -66,20 +83,17 @@ export default function AdminPortfolioGridPanel({
 
         <input
           type="search"
-          aria-label="Filter portfolio cards"
+          aria-label="Filter portfolio brands"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search brand, title, industry..."
+          placeholder="Search brands..."
           className="tf-adm-input"
-          style={{ maxWidth: "260px" }}
+          style={{ maxWidth: "240px", background: "var(--adm-surface)" }}
         />
       </div>
 
       {filteredItems.length === 0 ? (
-        <AdminCard
-          title="No Matching Portfolio Brands"
-          subtitle="Adjust filters or create a brand-new client showcase & case study."
-        >
+        <AdminCard title="No Matching Portfolio Brands">
           <button
             type="button"
             className="tf-adm-btn-primary"
@@ -93,68 +107,63 @@ export default function AdminPortfolioGridPanel({
           {filteredItems.map((item) => {
             const visible = item.visible !== false;
             return (
-              <div key={item.id} className="tf-pf-admin-card">
+              <article key={item.id} className="tf-pf-gallery-item">
                 <div
-                  className="tf-pf-admin-media"
-                  style={{ backgroundColor: item.bgColor || "#13141f" }}
+                  className="tf-pf-gallery-visual"
+                  style={{ backgroundColor: item.bgColor || "#14171f" }}
+                  onClick={() => onSelectCard(item.id, "card")}
                 >
                   <img
                     src={item.image}
                     alt={item.brand}
-                    width={420}
-                    height={236}
+                    width={520}
+                    height={310}
                     loading="lazy"
                     className="tf-pf-admin-img"
                   />
-                  <span
-                    className={`tf-dash-vis-tag tf-pf-admin-vis ${
-                      visible ? "is-live" : "is-hidden"
-                    }`}
-                  >
-                    {visible ? "● Published" : "● Hidden"}
-                  </span>
-                  <span className="tf-pf-admin-cat">
-                    {CATEGORY_LABELS[item.category] ?? item.category}
-                  </span>
                 </div>
 
-                <div className="tf-pf-admin-body">
-                  <div className="tf-pf-admin-brand-row">
-                    <span className="tf-pf-admin-brand">{item.brand}</span>
-                    <span className="tf-adm-hint">{item.industry}</span>
+                <div className="tf-pf-gallery-meta">
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <span className="tf-pf-admin-brand">{item.brand}</span>
+                      <span className={`tf-dash-vis-tag ${visible ? "is-live" : "is-hidden"}`}>
+                        {visible ? "Live" : "Hidden"}
+                      </span>
+                    </div>
+                    <h3 className="tf-pf-admin-title">{item.title}</h3>
+                    <p className="tf-pf-gallery-sub">
+                      {CATEGORY_LABELS[item.category]} · {item.industry}
+                    </p>
                   </div>
-                  <h3 className="tf-pf-admin-title">{item.title}</h3>
-                  <p className="tf-pf-admin-desc">{item.description}</p>
 
-                  <div className="tf-pf-admin-actions">
+                  <div className="tf-pf-gallery-actions">
                     <button
                       type="button"
-                      className="tf-adm-btn-primary tf-adm-is-sm"
-                      style={{ flex: 1 }}
+                      className="tf-adm-btn-secondary tf-adm-is-sm"
                       onClick={() => onSelectCard(item.id, "card")}
                     >
-                      Edit Card
+                      Card
                     </button>
                     <button
                       type="button"
                       className="tf-adm-btn-brass tf-adm-is-sm"
-                      style={{ flex: 1 }}
                       onClick={() => onSelectCard(item.id, "details")}
                     >
-                      Case Study
+                      Details
                     </button>
                     <Link
                       href={`/portfolio/${item.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="tf-adm-btn-ghost tf-adm-is-sm"
-                      title={`View /portfolio/${item.id}`}
+                      title={`Preview /portfolio/${item.id}`}
                     >
                       ↗
                     </Link>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
