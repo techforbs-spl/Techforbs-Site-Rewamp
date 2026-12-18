@@ -882,6 +882,93 @@ export default function AdminPortfolioView({
     }
   };
 
+  const handleReorderPortfolioItems = async (
+    nextItems: PortfolioShowcaseItem[],
+    successMsg = "Portfolio card order updated live!"
+  ) => {
+    if (saving) return;
+    const previousItems = items;
+    setItems(nextItems);
+    setSaving(true);
+    setStatusBanner(null);
+
+    try {
+      const res = await fetch("/api/portfolio", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: nextItems }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        items?: PortfolioShowcaseItem[];
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Unable to save portfolio card order.");
+      }
+
+      const syncedItems = data.items ?? nextItems;
+      setItems(syncedItems);
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      if (data.source) setDataSource(data.source);
+      notifyCmsUpdated(savedCms, syncedItems);
+      showToast("success", successMsg);
+    } catch (err) {
+      setItems(previousItems);
+      showToast("error", err instanceof Error ? err.message : "Failed to save order.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTogglePortfolioVisibility = async (cardId: string) => {
+    if (saving) return;
+    const target = items.find((i) => i.id === cardId);
+    if (!target) return;
+
+    const nextVisible = !(target.visible !== false);
+    setSaving(true);
+    setStatusBanner(null);
+
+    try {
+      const res = await fetch(`/api/portfolio/${encodeURIComponent(cardId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visible: nextVisible }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        items?: PortfolioShowcaseItem[];
+        caseStudies?: Record<string, PortfolioCaseStudy>;
+        source?: "mysql" | "file" | "default";
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Unable to update visibility.");
+      }
+
+      const syncedItems =
+        data.items ??
+        items.map((it) => (it.id === cardId ? { ...it, visible: nextVisible } : it));
+      setItems(syncedItems);
+      if (data.caseStudies) setCaseStudies(data.caseStudies);
+      if (data.source) setDataSource(data.source);
+      notifyCmsUpdated(savedCms, syncedItems);
+      showToast(
+        "success",
+        nextVisible
+          ? `"${target.brand}" is now live on TechForbs.`
+          : `"${target.brand}" hidden from public site.`
+      );
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Failed to toggle visibility.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDeletePortfolioCard = async (cardId: string) => {
     if (saving) return;
     setSaving(true);
@@ -1801,7 +1888,10 @@ export default function AdminPortfolioView({
             {activeTarget.kind === "portfolio-grid" && can("portfolio.manage") && (
               <AdminPortfolioGridPanel
                 items={items}
+                busy={saving}
                 onSelectCard={(cardId, tab) => selectPortfolioCard(cardId, tab)}
+                onReorderItems={handleReorderPortfolioItems}
+                onToggleVisible={handleTogglePortfolioVisibility}
               />
             )}
 

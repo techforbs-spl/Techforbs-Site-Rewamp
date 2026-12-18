@@ -6,11 +6,18 @@ import type {
   PortfolioShowcaseCategory,
   PortfolioShowcaseItem,
 } from "@/data/siteData";
-import { AdminCard } from "@/components/admin/AdminSharedControls";
+import {
+  AdminCard,
+  GalleryCardOrderBar,
+  useGalleryDragSort,
+} from "@/components/admin/AdminSharedControls";
 
 interface AdminPortfolioGridPanelProps {
   items: PortfolioShowcaseItem[];
+  busy?: boolean;
   onSelectCard: (cardId: string | "new", initialTab?: "card" | "details") => void;
+  onReorderItems: (nextItems: PortfolioShowcaseItem[], successMsg?: string) => void;
+  onToggleVisible: (cardId: string) => void;
 }
 
 const CATEGORY_LABELS: Record<PortfolioShowcaseCategory, string> = {
@@ -22,10 +29,23 @@ const CATEGORY_LABELS: Record<PortfolioShowcaseCategory, string> = {
 
 export default function AdminPortfolioGridPanel({
   items,
+  busy = false,
   onSelectCard,
+  onReorderItems,
+  onToggleVisible,
 }: AdminPortfolioGridPanelProps) {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | PortfolioShowcaseCategory>("all");
+
+  const canDrag = categoryFilter === "all" && !query.trim() && !busy;
+
+  const { positionMap, handleMovePosition, getDragProps } = useGalleryDragSort({
+    items,
+    getId: (i) => i.id,
+    getLabel: (i) => i.brand,
+    canDrag,
+    onCommitOrder: onReorderItems,
+  });
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -106,8 +126,28 @@ export default function AdminPortfolioGridPanel({
         <div className="tf-pf-admin-grid">
           {filteredItems.map((item) => {
             const visible = item.visible !== false;
+            const globalPos = positionMap.get(item.id) ?? 1;
+            const { isDragging, isDropTarget, ...dragEventProps } = getDragProps(item);
+
             return (
-              <article key={item.id} className="tf-pf-gallery-item">
+              <article
+                key={item.id}
+                {...dragEventProps}
+                className={`tf-pf-gallery-item ${isDragging ? "is-dragging" : ""} ${
+                  isDropTarget ? "is-drop-target" : ""
+                } ${!visible ? "is-card-hidden" : ""}`}
+              >
+                <GalleryCardOrderBar
+                  itemLabel={item.brand}
+                  position={globalPos}
+                  totalCount={items.length}
+                  visible={visible}
+                  canDrag={canDrag}
+                  busy={busy}
+                  onMovePosition={(pos) => handleMovePosition(item, pos)}
+                  onToggleVisible={() => onToggleVisible(item.id)}
+                />
+
                 <div
                   className="tf-pf-gallery-visual"
                   style={{ backgroundColor: item.bgColor || "#14171f" }}
@@ -125,13 +165,14 @@ export default function AdminPortfolioGridPanel({
 
                 <div className="tf-pf-gallery-meta">
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      <span className="tf-pf-admin-brand">{item.brand}</span>
-                      <span className={`tf-dash-vis-tag ${visible ? "is-live" : "is-hidden"}`}>
-                        {visible ? "Live" : "Hidden"}
-                      </span>
-                    </div>
-                    <h3 className="tf-pf-admin-title">{item.title}</h3>
+                    <span className="tf-pf-admin-brand">{item.brand}</span>
+                    <h3
+                      className="tf-pf-admin-title"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => onSelectCard(item.id, "card")}
+                    >
+                      {item.title}
+                    </h3>
                     <p className="tf-pf-gallery-sub">
                       {CATEGORY_LABELS[item.category]} · {item.industry}
                     </p>

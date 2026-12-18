@@ -21,6 +21,8 @@ import {
   AdminImageField,
   AdminStringChips,
   AdminTextArea,
+  GalleryCardOrderBar,
+  useGalleryDragSort,
 } from "@/components/admin/AdminSharedControls";
 import { AutoBlogWizard } from "@/components/blog-admin/AutoBlogWizard";
 import { WordPressBodyEditor } from "@/components/blog-admin/WordPressBodyEditor";
@@ -40,6 +42,7 @@ function seoLengthStatus(len: number, idealMax: number): {
 
 export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioController }) {
   const {
+    posts,
     pageSettings,
     savingLayout,
     mode,
@@ -74,11 +77,23 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
     openDuplicatePost,
     handleUpdateBlogIndexTemplate,
     handleQuickStatusToggle,
+    handleReorderPosts,
     handleDeletePost,
     handleResetDefaults,
     onToast,
     onSourceSync,
   } = blog;
+
+  const canDragPosts =
+    statusFilter === "all" && categoryFilter === "all" && !searchQuery.trim() && !saving;
+
+  const { positionMap, handleMovePosition, getDragProps } = useGalleryDragSort({
+    items: posts,
+    getId: (p) => p.slug,
+    getLabel: (p) => p.title,
+    canDrag: canDragPosts,
+    onCommitOrder: handleReorderPosts,
+  });
 
   const [tabState, setTabState] = useState<{ key: string; tab: BlogEditorTab }>({
     key: "",
@@ -617,9 +632,30 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
             const tplName =
               BLOG_DETAIL_TEMPLATES.find((t) => t.id === (post.templateId ?? "classic"))
                 ?.name ?? "Classic";
+            const globalPos = positionMap.get(post.slug) ?? 1;
+            const { isDragging, isDropTarget, ...dragEventProps } = getDragProps(post);
 
             return (
-              <article key={post.slug} className="tf-pf-gallery-item">
+              <article
+                key={post.slug}
+                {...dragEventProps}
+                className={`tf-pf-gallery-item ${isDragging ? "is-dragging" : ""} ${
+                  isDropTarget ? "is-drop-target" : ""
+                } ${!isPublished ? "is-card-hidden" : ""}`}
+              >
+                <GalleryCardOrderBar
+                  itemLabel={post.title}
+                  position={globalPos}
+                  totalCount={posts.length}
+                  visible={isPublished}
+                  canDrag={canDragPosts}
+                  busy={saving}
+                  visibleLabel="Live"
+                  hiddenLabel="Hidden"
+                  onMovePosition={(pos) => handleMovePosition(post, pos)}
+                  onToggleVisible={() => handleQuickStatusToggle(post)}
+                />
+
                 <div
                   className="tf-pf-gallery-visual"
                   style={{ backgroundColor: "#14171f" }}
@@ -641,26 +677,7 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
 
                 <div className="tf-pf-gallery-meta">
                   <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <span className="tf-pf-admin-brand">{post.category}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleQuickStatusToggle(post)}
-                        disabled={saving}
-                        className={`tf-dash-vis-tag ${isPublished ? "is-live" : "is-hidden"}`}
-                        style={{ border: "none", cursor: "pointer" }}
-                        title="Toggle Live / Draft status"
-                      >
-                        {isPublished ? "Live" : "Draft"}
-                      </button>
-                    </div>
+                    <span className="tf-pf-admin-brand">{post.category}</span>
 
                     <h3
                       className="tf-pf-admin-title"

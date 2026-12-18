@@ -134,9 +134,7 @@ async function readLocalBlogPostsFile(): Promise<BlogPost[] | null> {
     const raw = await fs.readFile(getBlogJsonPath(), "utf8");
     const parsed = JSON.parse(raw) as unknown;
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return sortPostsChronological(
-        parsed.map((item) => normalizeBlogPost(item as BlogPost))
-      );
+      return parsed.map((item) => normalizeBlogPost(item as BlogPost));
     }
   } catch {
     // Missing or unreadable file returns null cleanly
@@ -160,7 +158,7 @@ export async function readBlogPostsWithSource(): Promise<{
   if (isMysqlConfigured()) {
     const posts = await readBlogPostsFromMysql();
     return {
-      posts: sortPostsChronological(posts.map(normalizeBlogPost)),
+      posts: posts.map(normalizeBlogPost),
       source: "mysql",
     };
   }
@@ -226,12 +224,12 @@ export async function upsertBlogPost(
   } else {
     next.unshift(normalized);
   }
-  await writeLocalBlogPostsFile(sortPostsChronological(next));
+  await writeLocalBlogPostsFile(next);
   return "file";
 }
 
 export async function saveAllBlogPosts(posts: BlogPost[]): Promise<BlogStoreSource> {
-  const normalized = sortPostsChronological(posts.map(normalizeBlogPost));
+  const normalized = posts.map(normalizeBlogPost);
   if (isMysqlConfigured()) {
     await writeBlogPostsToMysql(normalized);
     try {

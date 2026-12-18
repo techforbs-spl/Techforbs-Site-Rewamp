@@ -280,7 +280,7 @@ async function seedDefaultPostsIfEmpty(pool: Pool): Promise<void> {
 }
 
 /**
- * Reads all blog posts ordered newest date first, then explicit sort order.
+ * Reads all blog posts ordered by explicit sort order first, then newest date.
  */
 export async function readBlogPostsFromMysql(): Promise<BlogPost[]> {
   const pool = await ensureBlogMysqlPool();
@@ -291,7 +291,7 @@ export async function readBlogPostsFromMysql(): Promise<BlogPost[]> {
             read_minutes, title, meta_title, meta_description, cover_image, excerpt,
             tags_json, content_html, template_id, extras_json, updated_at
      FROM blog_posts
-     ORDER BY post_date DESC, sort_order ASC, created_at DESC`
+     ORDER BY sort_order ASC, post_date DESC, created_at DESC`
   );
 
   return rows.map(rowToBlogPost);

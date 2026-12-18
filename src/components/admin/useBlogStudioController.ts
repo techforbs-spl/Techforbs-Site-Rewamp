@@ -344,6 +344,43 @@ export function useBlogStudioController({
     [editingOriginalSlug, onSourceSync, onToast]
   );
 
+  const handleReorderPosts = useCallback(
+    async (nextPosts: BlogPost[], successMsg = "Blog article order updated live!") => {
+      if (saving) return;
+      const previousPosts = posts;
+      setPosts(nextPosts);
+      setSaving(true);
+      try {
+        const res = await fetch("/api/blog", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slugs: nextPosts.map((p) => p.slug),
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          posts?: BlogPost[];
+          source?: BlogStoreSource;
+          error?: string;
+        };
+        if (!res.ok) {
+          setPosts(previousPosts);
+          onToast("error", data.error || "Failed to save blog order.");
+          return;
+        }
+        if (Array.isArray(data.posts)) setPosts(data.posts);
+        if (data.source && onSourceSync) onSourceSync(data.source);
+        onToast("success", successMsg);
+      } catch {
+        setPosts(previousPosts);
+        onToast("error", "Network error while saving blog order.");
+      } finally {
+        setSaving(false);
+      }
+    },
+    [onSourceSync, onToast, posts, saving]
+  );
+
   const handleDeletePost = useCallback(
     async (slugToDelete: string) => {
       setSaving(true);
@@ -487,6 +524,7 @@ export function useBlogStudioController({
     handleUpdateBlogIndexTemplate,
     handleSavePost,
     handleQuickStatusToggle,
+    handleReorderPosts,
     handleDeletePost,
     handleResetDefaults,
     handleDiscardEdits,

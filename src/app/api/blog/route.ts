@@ -4,9 +4,11 @@ import { hasAdminPermission } from "@/lib/adminPermissions";
 import {
   readBlogPostsWithSource,
   resetBlogPosts,
+  saveAllBlogPosts,
   upsertBlogPost,
   validateBlogPostInput,
 } from "@/lib/blogStore";
+import type { BlogPost } from "@/data/blogPosts";
 import { revalidateBlogPaths, toBlogApiErrorResponse } from "@/lib/blogApiUtils";
 
 export const runtime = "nodejs";
@@ -72,5 +74,47 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     return toBlogApiErrorResponse(error, "Failed to save blog post.");
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
+
+  try {
+    const body = (await request.json().catch(() => null)) as {
+      slugs?: unknown;
+    } | null;
+
+    if (!body || !Array.isArray(body.slugs)) {
+      return NextResponse.json(
+        { error: "Expected slugs array to reorder blog posts." },
+        { status: 400 }
+      );
+    }
+
+    const { posts: existing } = await readBlogPostsWithSource();
+    const bySlug = new Map(existing.map((p) => [p.slug, p]));
+    const reordered: BlogPost[] = [];
+    const seen = new Set<string>();
+
+    for (const rawSlug of body.slugs) {
+      if (typeof rawSlug !== "string") continue;
+      const found = bySlug.get(rawSlug);
+      if (found && !seen.has(found.slug)) {
+        seen.add(found.slug);
+        reordered.push(found);
+      }
+    }
+    for (const post of existing) {
+      if (!seen.has(post.slug)) reordered.push(post);
+    }
+
+    const source = await saveAllBlogPosts(reordered);
+    revalidateBlogPaths(reordered.map((p) => p.slug));
+
+    return NextResponse.json({ ok: true, posts: reordered, source });
+  } catch (error) {
+    return toBlogApiErrorResponse(error, "Failed to save blog post order.");
   }
 }
