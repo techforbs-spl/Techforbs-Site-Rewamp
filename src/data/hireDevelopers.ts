@@ -389,6 +389,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to scale with",
       accent: "WooCommerce",
       suffix: "experts?",
+      visualSrc: "/images/team/hardik-patel-framed.jpg",
+      visualAlt: "Hardik Patel, Software Engineer at TechForbs",
+      visualFit: "cover",
+      leaderName: "Hardik Patel",
+      leaderRole: "Software Engineer",
     },
     faqs: [
       {
