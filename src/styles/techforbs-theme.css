@@ -129,6 +129,7 @@ body {
 .header__inner {
     position: relative !important;
     background: transparent !important;
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border: none !important;
     box-shadow: none !important;
@@ -184,6 +185,7 @@ body {
 
 .header__nav-list {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(10, 15, 28, 0.35) 100%) !important;
+    -webkit-backdrop-filter: blur(7px) saturate(180%) brightness(1.08) !important;
     backdrop-filter: blur(7px) saturate(180%) brightness(1.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.24) !important;
     border-radius: 0.45rem !important;
@@ -377,6 +379,7 @@ body {
 .header__inner {
     position: relative !important;
     background: transparent !important;
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border: none !important;
     box-shadow: none !important;
@@ -397,6 +400,7 @@ body {
     inset: 0 !important;
     border-radius: 0.6rem !important;
     background: linear-gradient(135deg, rgba(28, 34, 48, 0.58) 0%, rgba(12, 16, 26, 0.52) 100%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
     backdrop-filter: blur(20px) saturate(185%) !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
@@ -501,6 +505,7 @@ body {
     background:
       radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 100%),
       linear-gradient(168deg, rgba(14, 20, 34, 0.56) 0%, rgba(7, 10, 18, 0.68) 100%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
     backdrop-filter: blur(28px) saturate(185%) !important;
     box-shadow:
       0 24px 60px rgba(0, 0, 0, 0.48),
@@ -559,6 +564,7 @@ body {
     padding: 0 0 0.75rem !important;
     gap: 0.1rem !important;
     background: transparent !important;
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
     border: none !important;
@@ -631,6 +637,7 @@ body {
     padding: 0.75rem !important;
     border-radius: 0.95rem !important;
     background: rgba(255, 255, 255, 0.06) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;

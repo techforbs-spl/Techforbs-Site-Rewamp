@@ -666,6 +666,29 @@ export default function ContactSection(props: ContactSectionProps = {}) {
         >
           <div className="contact__info-item-text">{cmsContact.email}</div>
         </a>
+        <meta itemProp="name" content="TechForbs Services Private Limited" />
+        <meta itemProp="url" content="https://www.techforbs.com" />
+        <meta
+          itemProp="image"
+          content="https://www.techforbs.com/images/brand/techforbs-logo-white.webp"
+        />
+        <meta itemProp="telephone" content={cmsContact.phone} />
+        <meta itemProp="email" content={cmsContact.email.toLowerCase()} />
+        <div
+          itemProp="address"
+          itemScope
+          itemType="https://schema.org/PostalAddress"
+          hidden
+        >
+          <meta
+            itemProp="streetAddress"
+            content="E-1219, Ganesh Glory 11, S.G. Highway"
+          />
+          <meta itemProp="addressLocality" content="Ahmedabad" />
+          <meta itemProp="addressRegion" content="Gujarat" />
+          <meta itemProp="postalCode" content="382470" />
+          <meta itemProp="addressCountry" content="IN" />
+        </div>
       </div>
     </div>
   );

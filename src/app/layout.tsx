@@ -107,7 +107,7 @@ const ORGANIZATION_SCHEMA = {
       url: SITE_URL,
       logo: `${SITE_URL}/images/brand/techforbs-logo-white.webp`,
       email: "info@techforbs.com",
-      telephone: "+91-971-401-9476",
+      telephone: "+91 971 401 9476",
       address: {
         "@type": "PostalAddress",
         streetAddress: "E-1219, Ganesh Glory 11, S.G. Highway",
