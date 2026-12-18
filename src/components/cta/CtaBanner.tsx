@@ -12,14 +12,24 @@ export interface CtaBannerProps {
   ctaLabel?: string;
   /** Anchor or route target for the CTA button. */
   ctaHref?: string;
+  /** Optional custom right-column leader portrait or developer animation asset path. */
+  visualSrc?: string;
+  /** Optional alt description for `visualSrc`. */
+  visualAlt?: string;
+  /** Rendering mode inside the circular frame (`contain` for developer animations, `cover` for portraits). */
+  visualFit?: "cover" | "contain";
+  /** Optional leader or team heading shown below the visual. */
+  leaderName?: string;
+  /** Optional subtitle or role shown below `leaderName`. */
+  leaderRole?: string;
   /** Optional className appended to `.cta-banner`. */
   className?: string;
 }
 
 /**
- * Shared CTA Banner styled with dark facet lighting, 6 continuously drifting
- * blue/cyan triangles, uniform rounded corners, page-tailored headline with
- * accent highlight + left CTA button, and Sunil Panchani portrait on the right.
+ * Shared CTA Banner styled with dark facet lighting, subtle TechForbs blue/cyan geometry,
+ * uniform rounded corners, page-tailored headline + CTA button, and customizable right-column
+ * portrait or developer animation.
  */
 export default function CtaBanner({
   titlePrefix,
@@ -27,11 +37,20 @@ export default function CtaBanner({
   title = "",
   ctaLabel = "Book a call",
   ctaHref = "#contact-section",
+  visualSrc = "/images/team/karan-pawar-framed.jpg",
+  visualAlt,
+  visualFit = "cover",
+  leaderName = "Karan Pawar",
+  leaderRole = "Team Lead & Senior Developer",
   className,
 }: CtaBannerProps) {
+  const isAnim = visualFit === "contain";
+  const resolvedAlt =
+    visualAlt || `${leaderName} — ${leaderRole} at TechForbs`;
+
   return (
     <div className={cx("cta-banner", className)}>
-      {/* Minimal geometric dark facet & 6 gently floating TechForbs blue/cyan triangles */}
+      {/* Minimal geometric dark facet & TechForbs blue/cyan accent */}
       <svg
         className="tf-cta-triangles-bg"
         viewBox="0 0 1200 360"
@@ -77,22 +96,22 @@ export default function CtaBanner({
 
       <div className="cta-banner-right">
         <div className="cta-bn__ceo">
-          <div className="cta-bn__img">
+          <div className={cx("cta-bn__img", isAnim && "is-anim")}>
             <img
-              src="/images/team/karan-pawar-framed.jpg"
+              src={visualSrc}
               loading="lazy"
               decoding="async"
-              width={120}
-              height={120}
-              alt="Karan Pawar photo, Team Lead & Senior Developer at TechForbs"
-              title="Karan Pawar, Team Lead & Senior Developer at TechForbs"
-              className="img_cover"
-              style={{ objectPosition: "center 26%" }}
+              width={148}
+              height={148}
+              alt={resolvedAlt}
+              title={leaderName}
+              className={isAnim ? undefined : "img_cover"}
+              style={isAnim ? undefined : { objectPosition: "center 26%" }}
             />
           </div>
           <div className="cta-bn__content">
-            <h4 className="cta-bn__name">Karan Pawar</h4>
-            <p className="cta-bn__position">Team Lead &amp; Senior Developer</p>
+            <h4 className="cta-bn__name">{leaderName}</h4>
+            <p className="cta-bn__position">{leaderRole}</p>
           </div>
         </div>
       </div>

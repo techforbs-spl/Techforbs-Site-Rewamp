@@ -455,6 +455,11 @@ export default function HireDeveloperPage({
                   titlePrefix={config.bottomCta.prefix}
                   titleAccent={config.bottomCta.accent}
                   title={config.bottomCta.suffix}
+                  visualSrc={config.bottomCta.visualSrc}
+                  visualAlt={config.bottomCta.visualAlt}
+                  visualFit={config.bottomCta.visualFit}
+                  leaderName={config.bottomCta.leaderName}
+                  leaderRole={config.bottomCta.leaderRole}
                 />
               </div>
             </div>

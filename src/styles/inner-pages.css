@@ -1250,6 +1250,15 @@
   display: block !important;
 }
 
+.cta-bn__img.is-anim {
+  background-color: #ffffff !important;
+  padding: 0.55rem !important;
+}
+
+.cta-bn__img.is-anim img {
+  object-fit: contain !important;
+}
+
 .tech-hero .button-wrap.is-left .button,
 .tech-hero .button.button_smaller {
   padding: 1.05rem 2.4rem !important;

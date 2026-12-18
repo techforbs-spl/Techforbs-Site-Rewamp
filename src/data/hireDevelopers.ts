@@ -71,6 +71,11 @@ export interface HireDeveloperConfig {
     prefix: string;
     accent: string;
     suffix: string;
+    visualSrc?: string;
+    visualAlt?: string;
+    visualFit?: "cover" | "contain";
+    leaderName?: string;
+    leaderRole?: string;
   };
   faqs: HireFaqItem[];
   contact: {
@@ -574,6 +579,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to scale with",
       accent: "WordPress",
       suffix: "experts?",
+      visualSrc: "/images/hire/animations/hire-wordpress-dev.webp",
+      visualAlt: "WordPress web developer animation from LottieFiles",
+      visualFit: "contain",
+      leaderName: "WordPress Team",
+      leaderRole: "Dedicated CMS Engineers",
     },
     faqs: [
       {
@@ -763,6 +773,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to scale with",
       accent: "PHP",
       suffix: "engineers?",
+      visualSrc: "/images/hire/animations/hire-php-dev.webp",
+      visualAlt: "PHP software developer coding animation from LottieFiles",
+      visualFit: "contain",
+      leaderName: "PHP Engineering",
+      leaderRole: "Dedicated PHP Engineers",
     },
     faqs: [
       {
@@ -952,6 +967,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to craft",
       accent: "UI/UX",
       suffix: "that converts?",
+      visualSrc: "/images/hire/animations/hire-uiux-design.webp",
+      visualAlt: "UI/UX product and web designer workstation animation from LottieFiles",
+      visualFit: "contain",
+      leaderName: "UI/UX Design Studio",
+      leaderRole: "Dedicated Product Designers",
     },
     faqs: [
       {
@@ -1135,6 +1155,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to scale with",
       accent: "React",
       suffix: "engineers?",
+      visualSrc: "/images/hire/animations/hire-react-dev.webp",
+      visualAlt: "React frontend developer coding animation from LottieFiles",
+      visualFit: "contain",
+      leaderName: "React Engineering",
+      leaderRole: "Dedicated React Engineers",
     },
     faqs: [
       {
@@ -1323,6 +1348,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to scale with",
       accent: "Node.js",
       suffix: "engineers?",
+      visualSrc: "/images/hire/animations/hire-nodejs-dev.webp",
+      visualAlt: "Isometric Node.js backend developer animation from LottieFiles",
+      visualFit: "contain",
+      leaderName: "Node.js Engineering",
+      leaderRole: "Dedicated Backend Engineers",
     },
     faqs: [
       {
@@ -1511,6 +1541,11 @@ export const HIRE_DEVELOPER_PAGES: Record<string, HireDeveloperConfig> = {
       prefix: "Ready to scale with",
       accent: "Laravel",
       suffix: "engineers?",
+      visualSrc: "/images/hire/animations/hire-laravel-dev.webp",
+      visualAlt: "Laravel web application developer animation from LottieFiles",
+      visualFit: "contain",
+      leaderName: "Laravel Engineering",
+      leaderRole: "Dedicated Laravel Engineers",
     },
     faqs: [
       {
