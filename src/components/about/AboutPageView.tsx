@@ -88,9 +88,9 @@ export default function AboutPageView() {
                             strokeLinecap="round"
                           />
                         </svg>
-                      </span>
+                      </span>{" "}
                       <br />
-                      that launch fast &amp;
+                      that launch fast &amp;{" "}
                       <br />
                       scale safely
                     </h1>

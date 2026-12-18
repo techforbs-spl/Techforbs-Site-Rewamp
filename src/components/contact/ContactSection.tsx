@@ -635,7 +635,12 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                 <p className="contact__info-item-text">
                   {cmsContact.directHeading}
                   <br />
-                  {cmsContact.phone}
+                  <a
+                    href={`tel:${cmsContact.phone.replace(/[^\d+]/g, "")}`}
+                    style={{ color: "inherit", textDecoration: "none" }}
+                  >
+                    {cmsContact.phone}
+                  </a>
                 </p>
               </li>
             </ul>
@@ -775,7 +780,19 @@ export default function ContactSection(props: ContactSectionProps = {}) {
                   {cmsContact.directHeading}
                   <br />
                   <strong>
-                    {cmsContact.phone} &nbsp;|&nbsp; {cmsContact.email}
+                    <a
+                      href={`tel:${cmsContact.phone.replace(/[^\d+]/g, "")}`}
+                      style={{ color: "inherit", textDecoration: "none" }}
+                    >
+                      {cmsContact.phone}
+                    </a>
+                    {" "}&nbsp;|&nbsp;{" "}
+                    <a
+                      href={`mailto:${cmsContact.email.toLowerCase()}?subject=Contact`}
+                      style={{ color: "inherit", textDecoration: "none" }}
+                    >
+                      {cmsContact.email}
+                    </a>
                   </strong>
                 </p>
               </li>
