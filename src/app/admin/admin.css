@@ -3,8 +3,7 @@
  * Strictly scoped to .tf-admin-shell (/admin only).
  * Every theme enforces clean 3-color harmony:
  *   1. light-blue      (Default): Warm Linen #F6F5F1 · Obsidian #14171F · Studio Cobalt #1E5EFF
- *   2. techforbs-dark  (Obsidian): Night #0D1016 · Chalk #F3F5F8 · TechForbs Cyan #00BEFF
- *   3. editorial-ivory (Sandstone): Ivory #FAF7F2 · Espresso #221D1A · Terracotta #C2591A
+ *   2. editorial-ivory (Sandstone): Ivory #FAF7F2 · Espresso #221D1A · Terracotta #C2591A
  * ========================================================================== */
 
 .tf-admin-shell {
@@ -74,53 +73,7 @@
   font-family: inherit;
 }
 
-/* Palette 2: Night Obsidian + Elevated Graphite + Electric Cyan */
-.tf-admin-shell[data-admin-theme="techforbs-dark"] {
-  --adm-bg-canvas: #0d1016;
-  --adm-main-bg: #0d1016;
-  --adm-login-bg: #0d1016;
-  --adm-surface: #151922;
-  --adm-surface-subtle: #1c212c;
-  --adm-surface-hover: #222836;
-  --adm-topbar-bg: rgba(13, 16, 22, 0.88);
-  --adm-dock-bg: #090b10;
-  --adm-dock-hover: rgba(255, 255, 255, 0.07);
-  --adm-dock-ink: #f3f5f8;
-  --adm-dock-muted: #8b94a6;
-  --adm-dock-border: rgba(255, 255, 255, 0.08);
-  --adm-border: rgba(255, 255, 255, 0.09);
-  --adm-border-strong: rgba(255, 255, 255, 0.16);
-  --adm-border-blue: rgba(0, 190, 255, 0.34);
-  --adm-ink: #f3f5f8;
-  --adm-ink-body: #d6dce6;
-  --adm-ink-muted: #939db0;
-  --adm-ink-faint: #687387;
-  --adm-blue: #00beff;
-  --adm-blue-strong: #3ad2ff;
-  --adm-blue-cyan: #00beff;
-  --adm-blue-tint: rgba(0, 190, 255, 0.12);
-  --adm-blue-tint-hover: rgba(0, 190, 255, 0.22);
-  --adm-band-bg: #151922;
-  --adm-primary-bg: #00beff;
-  --adm-primary-hover: #2eccff;
-  --adm-primary-ink: #071018;
-  --adm-primary-shadow: 0 4px 16px rgba(0, 190, 255, 0.24);
-  --adm-hide-pill-bg: #364154;
-  --adm-hide-pill-ink: #f3f5f8;
-  --adm-thumb-bg: #090b10;
-  --adm-backdrop-bg: rgba(0, 0, 0, 0.68);
-  --adm-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --adm-popover-shadow: 0 22px 48px rgba(0, 0, 0, 0.7);
-  --adm-danger: #f87171;
-  --adm-danger-bg: rgba(248, 113, 113, 0.13);
-  --adm-danger-hover: rgba(248, 113, 113, 0.22);
-  --adm-danger-border: rgba(248, 113, 113, 0.34);
-  --adm-live-ink: #3ad2ff;
-  --adm-live-bg: rgba(0, 190, 255, 0.12);
-  --adm-select-scheme: dark;
-}
-
-/* Palette 3: Sandstone Ivory + Deep Espresso + Burnished Terracotta */
+/* Palette 2: Sandstone Ivory + Deep Espresso + Burnished Terracotta */
 .tf-admin-shell[data-admin-theme="editorial-ivory"] {
   --adm-bg-canvas: #faf6f0;
   --adm-main-bg: #faf6f0;
@@ -1837,53 +1790,97 @@
   max-width: 150px;
 }
 
-/* Accounts & Permissions */
-.tf-acc-role-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.tf-acc-role-card {
-  text-align: left;
-  background: var(--adm-surface-subtle);
-  border: 1.5px solid transparent;
-  border-radius: 14px;
-  padding: 13px 14px;
-  cursor: pointer;
+/* Accounts & Permissions — Clean Architectural Directory & Hairline Matrix */
+.tf-acc-gallery-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: var(--adm-card-shadow);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.tf-acc-role-card:hover {
-  background: var(--adm-surface-hover);
+.tf-acc-gallery-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(20, 23, 31, 0.08);
 }
 
-.tf-acc-role-card.is-selected {
-  background: var(--adm-surface);
-  border-color: var(--adm-blue);
-  box-shadow: var(--adm-card-shadow);
+.tf-acc-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--adm-dock-bg);
+  color: var(--adm-dock-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-.tf-acc-role-top {
+.tf-acc-avatar.is-master {
+  background: var(--adm-primary-bg);
+  color: var(--adm-primary-ink);
+}
+
+.tf-acc-user-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tf-acc-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tf-acc-user-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--adm-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tf-acc-user-email {
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--adm-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tf-acc-gallery-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--adm-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tf-acc-user-actions {
+  display: flex;
+  align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
-.tf-acc-role-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--adm-ink);
-}
-
-.tf-acc-role-desc {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--adm-ink-muted);
+.tf-acc-role-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .tf-acc-quick-row {
@@ -1892,6 +1889,8 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--adm-border);
 }
 
 .tf-acc-quick-pills {
@@ -1902,17 +1901,14 @@
 
 .tf-acc-perm-groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
 }
 
 .tf-acc-perm-group {
-  background: var(--adm-surface-subtle);
-  border-radius: 16px;
-  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .tf-acc-perm-group-head {
@@ -1920,47 +1916,44 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--adm-border);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--adm-border-strong);
 }
 
 .tf-acc-perm-group-title {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--adm-ink);
-}
-
-.tf-acc-perm-group-sub {
-  margin: 2px 0 0;
-  font-size: 11px;
-  color: var(--adm-ink-muted);
 }
 
 .tf-acc-perm-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .tf-acc-perm-item {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--adm-surface);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--adm-border);
   cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.12s ease;
 }
 
-.tf-acc-perm-item.is-checked {
-  border-color: var(--adm-blue);
-  background: var(--adm-blue-tint);
+.tf-acc-perm-item:hover {
+  background: var(--adm-surface-subtle);
+}
+
+.tf-acc-perm-item.is-checked .tf-acc-perm-label {
+  color: var(--adm-blue-strong);
 }
 
 .tf-acc-perm-item input[type="checkbox"] {
-  margin-top: 2px;
   accent-color: var(--adm-blue);
   width: 15px;
   height: 15px;
@@ -1969,89 +1962,10 @@
 }
 
 .tf-acc-perm-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--adm-ink);
-}
-
-.tf-acc-perm-hint {
-  font-size: 11px;
-  color: var(--adm-ink-muted);
-}
-
-.tf-acc-user-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--adm-border);
-}
-
-.tf-acc-user-card {
-  padding: 16px 6px;
-  border-bottom: 1px solid var(--adm-border);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.tf-acc-user-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.tf-acc-user-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.tf-acc-user-title-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.tf-acc-user-name {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--adm-ink);
-}
-
-.tf-acc-user-email {
-  font-size: 11.5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: var(--adm-ink-body);
-  background: var(--adm-surface-subtle);
-  padding: 2px 8px;
-  border-radius: 6px;
-}
-
-.tf-acc-status-pill {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.tf-acc-status-pill.is-active {
-  background: var(--adm-live-bg);
-  color: var(--adm-live-ink);
-}
-
-.tf-acc-status-pill.is-inactive {
-  background: var(--adm-danger-bg);
-  color: var(--adm-danger);
-}
-
-.tf-acc-user-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
+  line-height: 1.3;
 }
 
 /* Floating Bottom Toast & Sticky Save Bar */
@@ -2218,7 +2132,6 @@
   .tf-admin-grid-2,
   .tf-adm-link-row,
   .tf-pf-admin-grid,
-  .tf-acc-role-grid,
   .tf-acc-perm-groups {
     grid-template-columns: 1fr;
   }

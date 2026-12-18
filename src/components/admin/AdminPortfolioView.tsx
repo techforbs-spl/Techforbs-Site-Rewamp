@@ -121,7 +121,7 @@ const CATEGORY_OPTIONS: ReadonlyArray<{
   { value: "experience", label: "Architecture & Mobility" },
 ];
 
-type AdminThemeId = "light-blue" | "techforbs-dark" | "editorial-ivory";
+type AdminThemeId = "light-blue" | "editorial-ivory";
 
 const ADMIN_THEMES: ReadonlyArray<{
   id: AdminThemeId;
@@ -136,13 +136,6 @@ const ADMIN_THEMES: ReadonlyArray<{
     desc: "Warm stone, deep black, cobalt accent",
     surfaceColor: "#F5F4EF",
     accentColor: "#1E5EFF",
-  },
-  {
-    id: "techforbs-dark",
-    name: "Night Obsidian & Cyan",
-    desc: "Charcoal canvas with TechForbs cyan",
-    surfaceColor: "#0D1016",
-    accentColor: "#00BEFF",
   },
   {
     id: "editorial-ivory",
@@ -168,9 +161,7 @@ function subscribeAdminTheme(callback: () => void) {
 function getAdminThemeSnapshot(): AdminThemeId {
   if (typeof window === "undefined") return "light-blue";
   const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-  return saved === "techforbs-dark" || saved === "editorial-ivory"
-    ? saved
-    : "light-blue";
+  return saved === "editorial-ivory" ? "editorial-ivory" : "light-blue";
 }
 
 function getServerAdminThemeSnapshot(): AdminThemeId {
