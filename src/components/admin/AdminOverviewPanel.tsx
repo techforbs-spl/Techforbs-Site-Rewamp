@@ -84,7 +84,7 @@ const SITE_SECTIONS: ReadonlyArray<{
   code: string;
   label: string;
 }> = [
-  { key: "navbar", code: "NAV", label: "Navbar" },
+  { key: "navbar", code: "00", label: "Navbar" },
   { key: "home.hero", code: "01", label: "Hero Stage" },
   { key: "home.buildFor", code: "02", label: "Who We Build For" },
   { key: "home.brandLogos", code: "03", label: "Brand Logos" },
@@ -95,7 +95,7 @@ const SITE_SECTIONS: ReadonlyArray<{
   { key: "home.team", code: "08", label: "Our Team" },
   { key: "home.faq", code: "09", label: "FAQ" },
   { key: "home.contact", code: "10", label: "Contact Us" },
-  { key: "footer", code: "FTR", label: "Footer" },
+  { key: "footer", code: "11", label: "Footer" },
 ];
 
 export default function AdminOverviewPanel({

@@ -2203,6 +2203,13 @@
   .tf-studio-index-row {
     grid-template-columns: 38px minmax(0, 1fr) auto;
   }
+  .tf-studio-metric {
+    border-right: none;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .tf-studio-metric:last-child {
+    border-bottom: none;
+  }
   .tf-studio-row-preview {
     display: none;
   }
