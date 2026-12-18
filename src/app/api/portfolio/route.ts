@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { PORTFOLIO_SHOWCASE_DATA, type PortfolioShowcaseItem } from "@/data/siteData";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { isAdminAuthenticated, requireAdminPermission } from "@/lib/adminAuth";
 import { MysqlConfigError } from "@/lib/mysql";
 import {
   collectCaseStudyAssetUrls,
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
   const data = await readPortfolioShowcase();
   const includeDetails =
     request.nextUrl.searchParams.get("includeDetails") === "1" ||
-    isAdminAuthenticated(request);
+    (await isAdminAuthenticated(request));
 
   const caseStudies = includeDetails
     ? await readAllPortfolioCaseStudies(data.items)
@@ -90,9 +90,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, "portfolio.manage");
+  if (!auth.ok) return auth.response;
 
   let body: Record<string, unknown>;
   try {
@@ -134,9 +133,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, "portfolio.manage");
+  if (!auth.ok) return auth.response;
 
   let body: { action?: string; items?: unknown[] };
   try {

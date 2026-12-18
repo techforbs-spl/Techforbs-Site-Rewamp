@@ -1,6 +1,6 @@
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import { MysqlConfigError } from "@/lib/mysql";
 import { sanitizeSlug, saveUploadedMedia } from "@/lib/portfolioStore";
 
@@ -20,9 +20,22 @@ const MIME_TO_EXT: Record<string, string> = {
 const ALLOWED_EXTS = new Set(["png", "jpg", "jpeg", "webp", "avif", "svg"]);
 
 export async function POST(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, [
+    "portfolio.manage",
+    "navbar",
+    "footer",
+    "home.hero",
+    "home.buildFor",
+    "home.brandLogos",
+    "home.customers",
+    "home.solutions",
+    "home.portfolio",
+    "home.testimonials",
+    "home.team",
+    "home.faq",
+    "home.contact",
+  ]);
+  if (!auth.ok) return auth.response;
 
   let formData: FormData;
   try {

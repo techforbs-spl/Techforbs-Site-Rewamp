@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import { MysqlConfigError } from "@/lib/mysql";
 import {
   collectCaseStudyAssetUrls,
@@ -53,9 +53,8 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, "portfolio.manage");
+  if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
   let body: Record<string, unknown>;
@@ -119,9 +118,8 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, "portfolio.manage");
+  if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
   const current = await readPortfolioShowcase();

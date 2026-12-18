@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import {
   VALID_DETAIL_TEMPLATE_IDS,
   type BlogDetailTemplateId,
@@ -13,13 +13,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
-  const authed = isAdminAuthenticated(request);
-  if (!authed) {
-    return NextResponse.json(
-      { error: "Unauthorized. Please sign in to Blog Studio." },
-      { status: 401 }
-    );
-  }
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json().catch(() => null)) as Record<

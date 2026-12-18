@@ -1,7 +1,7 @@
 import path from "node:path";
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import { normalizeBlogSlug, saveBlogUploadedMedia } from "@/lib/blogStore";
 import { toBlogApiErrorResponse } from "@/lib/blogApiUtils";
 
@@ -30,13 +30,8 @@ const MIME_BY_EXT: Record<string, string> = {
 };
 
 export async function POST(request: NextRequest) {
-  const authed = await isAdminAuthenticated(request);
-  if (!authed) {
-    return NextResponse.json(
-      { error: "Unauthorized. Please sign in to upload blog media." },
-      { status: 401 }
-    );
-  }
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
 
   try {
     const formData = await request.formData();

@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import { MysqlConfigError } from "@/lib/mysql";
 import {
   readActivePortfolioPdfConfig,
@@ -10,9 +10,8 @@ import {
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, "portfolio.pdf");
+  if (!auth.ok) return auth.response;
 
   const config = await readActivePortfolioPdfConfig();
   return NextResponse.json(
@@ -27,9 +26,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
-    return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
-  }
+  const auth = await requireAdminPermission(request, "portfolio.pdf");
+  if (!auth.ok) return auth.response;
 
   let body: { slug?: unknown; displayName?: unknown };
   try {

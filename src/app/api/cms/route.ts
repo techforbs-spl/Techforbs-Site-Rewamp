@@ -1,7 +1,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import type { SiteCmsSectionKey } from "@/data/siteCmsDefaults";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { getRequestAdminSession } from "@/lib/adminAuth";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 import {
   collectCmsAssetUrls,
   readSiteCmsConfig,
@@ -78,7 +79,8 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
+  const session = await getRequestAdminSession(request);
+  if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 
@@ -109,6 +111,16 @@ export async function PUT(request: NextRequest) {
     );
   }
 
+  const permitted = sectionKey
+    ? hasAdminPermission(session, sectionKey)
+    : session.isMaster;
+  if (!permitted) {
+    return NextResponse.json(
+      { ok: false, error: "Forbidden. You do not have permission to edit this section." },
+      { status: 403 }
+    );
+  }
+
   const previous = await readSiteCmsConfig();
   const prevUrls = collectCmsAssetUrls(previous.config);
 
@@ -136,7 +148,8 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminAuthenticated(request)) {
+  const session = await getRequestAdminSession(request);
+  if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 
@@ -155,6 +168,16 @@ export async function POST(request: NextRequest) {
     typeof body.sectionKey === "string" && VALID_SECTION_KEYS.has(body.sectionKey as SiteCmsSectionKey)
       ? (body.sectionKey as SiteCmsSectionKey)
       : undefined;
+
+  const permitted = sectionKey
+    ? hasAdminPermission(session, sectionKey)
+    : session.isMaster;
+  if (!permitted) {
+    return NextResponse.json(
+      { ok: false, error: "Forbidden. You do not have permission to reset this section." },
+      { status: 403 }
+    );
+  }
 
   try {
     const result = await resetSiteCmsConfig(sectionKey);

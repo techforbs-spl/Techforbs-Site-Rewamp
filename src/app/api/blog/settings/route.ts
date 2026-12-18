@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import {
   VALID_INDEX_TEMPLATE_IDS,
   type BlogIndexTemplateId,
@@ -24,13 +24,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  const authed = isAdminAuthenticated(request);
-  if (!authed) {
-    return NextResponse.json(
-      { error: "Unauthorized. Please sign in to update blog page settings." },
-      { status: 401 }
-    );
-  }
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json().catch(() => null)) as Record<

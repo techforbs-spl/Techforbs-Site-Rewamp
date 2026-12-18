@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { getRequestAdminSession, requireAdminPermission } from "@/lib/adminAuth";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 import {
   readBlogPostsWithSource,
   resetBlogPosts,
@@ -13,7 +14,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
-    const authed = await isAdminAuthenticated(request);
+    const session = await getRequestAdminSession(request);
+    const authed = hasAdminPermission(session, "blog.manage");
     const { posts, source } = await readBlogPostsWithSource();
     const visiblePosts = authed
       ? posts
@@ -29,13 +31,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const authed = await isAdminAuthenticated(request);
-  if (!authed) {
-    return NextResponse.json(
-      { error: "Unauthorized. Please sign in to Blog Studio." },
-      { status: 401 }
-    );
-  }
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json().catch(() => null)) as Record<

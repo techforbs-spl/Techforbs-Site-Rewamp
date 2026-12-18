@@ -31,7 +31,7 @@ async function resolveBlogPostAccess(slug: string, previewFlag?: string) {
   if ((post.status ?? "published") === "draft") {
     if (previewFlag !== "1") return null;
     const cookieStore = await cookies();
-    const isAdmin = verifySessionToken(cookieStore.get(ADMIN_COOKIE_NAME)?.value);
+    const isAdmin = await verifySessionToken(cookieStore.get(ADMIN_COOKIE_NAME)?.value);
     if (!isAdmin) return null;
     return { post, isDraftPreview: true };
   }

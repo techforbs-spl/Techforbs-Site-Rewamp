@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { requireAdminPermission } from "@/lib/adminAuth";
 import {
   deleteBlogPost,
   readBlogPostsWithSource,
@@ -16,13 +16,8 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
-  const authed = await isAdminAuthenticated(request);
-  if (!authed) {
-    return NextResponse.json(
-      { error: "Unauthorized. Please sign in to Blog Studio." },
-      { status: 401 }
-    );
-  }
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
 
   try {
     const { slug: routeSlug } = await context.params;
@@ -88,13 +83,8 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
-  const authed = await isAdminAuthenticated(request);
-  if (!authed) {
-    return NextResponse.json(
-      { error: "Unauthorized. Please sign in to Blog Studio." },
-      { status: 401 }
-    );
-  }
+  const auth = await requireAdminPermission(request, "blog.manage");
+  if (!auth.ok) return auth.response;
 
   try {
     const { slug: routeSlug } = await context.params;

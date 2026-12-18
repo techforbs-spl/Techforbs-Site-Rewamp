@@ -165,6 +165,17 @@ const SCHEMA_STATEMENTS = [
     bytes LONGBLOB NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS admin_users (
+    id VARCHAR(96) NOT NULL PRIMARY KEY,
+    display_name VARCHAR(120) NOT NULL,
+    role VARCHAR(48) NOT NULL DEFAULT 'employee',
+    password_hash VARCHAR(255) NOT NULL,
+    permissions_json TEXT NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_by VARCHAR(96) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 declare global {
@@ -361,7 +372,7 @@ export function isMysqlConfigured(): boolean {
   return getMysqlConfig() !== null;
 }
 
-function getPool(): Pool {
+export function getMysqlPool(): Pool {
   const cfg = getMysqlConfig();
   if (!cfg) {
     throw new MysqlConfigError(
@@ -396,6 +407,10 @@ function getPool(): Pool {
   }
 
   return globalThis.__techforbsMysqlPool;
+}
+
+function getPool(): Pool {
+  return getMysqlPool();
 }
 
 export async function ensureMysqlSchema(pool: Pool = getPool()): Promise<void> {
