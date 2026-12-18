@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import type { SiteCmsConfig, SiteCmsSectionKey } from "@/data/siteCmsDefaults";
 import type { PortfolioShowcaseItem } from "@/data/siteData";
 import {
@@ -216,15 +215,6 @@ export default function AdminOverviewPanel({
               aria-label="Filter dashboard sections"
             />
           </div>
-
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="tf-adm-btn-secondary"
-          >
-            Preview Live Site ↗
-          </Link>
         </div>
       </section>
 

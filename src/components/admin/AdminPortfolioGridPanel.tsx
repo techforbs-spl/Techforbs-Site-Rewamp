@@ -6,7 +6,7 @@ import type {
   PortfolioShowcaseCategory,
   PortfolioShowcaseItem,
 } from "@/data/siteData";
-import { AdminBandHeader, AdminCard } from "@/components/admin/AdminSharedControls";
+import { AdminCard } from "@/components/admin/AdminSharedControls";
 
 interface AdminPortfolioGridPanelProps {
   items: PortfolioShowcaseItem[];
@@ -43,30 +43,6 @@ export default function AdminPortfolioGridPanel({
 
   return (
     <div className="tf-admin-stack">
-      <AdminBandHeader
-        eyebrow="Portfolio Gallery & Case Studies"
-        title={`Manage ${items.length} Portfolio Brand Cards`}
-        rightSlot={
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <Link
-              href="/portfolio"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tf-adm-btn-secondary tf-adm-is-sm"
-            >
-              View Live /portfolio ↗
-            </Link>
-            <button
-              type="button"
-              className="tf-adm-btn-primary tf-adm-is-sm"
-              onClick={() => onSelectCard("new", "card")}
-            >
-              + Add New Brand Card
-            </button>
-          </div>
-        }
-      />
-
       <div className="tf-wp-filter-bar">
         <div className="tf-wp-filter-pills">
           <button
