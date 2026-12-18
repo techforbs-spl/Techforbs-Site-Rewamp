@@ -68,6 +68,49 @@ function PermissionMatrix({ idPrefix, selected, onChange }: PermissionMatrixProp
     }
   };
 
+  const renderPermissionGroup = (group: (typeof PERMISSION_GROUPS)[number]) => {
+    const groupKeys = group.items.map((item) => item.key);
+    const groupCount = groupKeys.filter((k) => selectedSet.has(k)).length;
+    const allInGroup = groupCount === groupKeys.length;
+    return (
+      <div key={group.id} className="tf-acc-perm-group">
+        <div className="tf-acc-perm-group-head">
+          <h4 className="tf-acc-perm-group-title">{group.title}</h4>
+          <button
+            type="button"
+            className="tf-adm-btn-ghost tf-adm-is-sm"
+            onClick={() => toggleGroupAll(groupKeys)}
+          >
+            {allInGroup ? "None" : `All (${groupKeys.length})`}
+          </button>
+        </div>
+
+        <div className="tf-acc-perm-list">
+          {group.items.map((item) => {
+            const checked = selectedSet.has(item.key);
+            const inputId = `${idPrefix}-${item.key}`;
+            return (
+              <label
+                key={item.key}
+                htmlFor={inputId}
+                className={`tf-acc-perm-item ${checked ? "is-checked" : ""}`}
+                title={item.description}
+              >
+                <input
+                  id={inputId}
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => togglePermission(item.key)}
+                />
+                <span className="tf-acc-perm-label">{item.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
       <div className="tf-acc-quick-row">
@@ -116,48 +159,12 @@ function PermissionMatrix({ idPrefix, selected, onChange }: PermissionMatrixProp
       </div>
 
       <div className="tf-acc-perm-groups">
-        {PERMISSION_GROUPS.map((group) => {
-          const groupKeys = group.items.map((item) => item.key);
-          const groupCount = groupKeys.filter((k) => selectedSet.has(k)).length;
-          const allInGroup = groupCount === groupKeys.length;
-          return (
-            <div key={group.id} className="tf-acc-perm-group">
-              <div className="tf-acc-perm-group-head">
-                <h4 className="tf-acc-perm-group-title">{group.title}</h4>
-                <button
-                  type="button"
-                  className="tf-adm-btn-ghost tf-adm-is-sm"
-                  onClick={() => toggleGroupAll(groupKeys)}
-                >
-                  {allInGroup ? "None" : `All (${groupKeys.length})`}
-                </button>
-              </div>
-
-              <div className="tf-acc-perm-list">
-                {group.items.map((item) => {
-                  const checked = selectedSet.has(item.key);
-                  const inputId = `${idPrefix}-${item.key}`;
-                  return (
-                    <label
-                      key={item.key}
-                      htmlFor={inputId}
-                      className={`tf-acc-perm-item ${checked ? "is-checked" : ""}`}
-                      title={item.description}
-                    >
-                      <input
-                        id={inputId}
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => togglePermission(item.key)}
-                      />
-                      <span className="tf-acc-perm-label">{item.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+        <div className="tf-acc-perm-col">
+          {PERMISSION_GROUPS.filter((g) => g.items.length > 4).map(renderPermissionGroup)}
+        </div>
+        <div className="tf-acc-perm-col">
+          {PERMISSION_GROUPS.filter((g) => g.items.length <= 4).map(renderPermissionGroup)}
+        </div>
       </div>
     </div>
   );

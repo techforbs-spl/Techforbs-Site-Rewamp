@@ -1901,9 +1901,15 @@
 
 .tf-acc-perm-groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
   align-items: start;
+}
+
+.tf-acc-perm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .tf-acc-perm-group {
