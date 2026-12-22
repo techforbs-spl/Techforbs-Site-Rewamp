@@ -112,12 +112,10 @@ export default function WordPressPortalInteractions() {
           });
         });
 
-      // 3. Background Circuit SVG Line Draws
+      // 3. Background Circuit SVG Fade-in (marquee dashes driven seamlessly by CSS keyframes)
       root.querySelectorAll<SVGPathElement>(".tf-portal-bg-decor path").forEach((bgCircuitPath) => {
-        if (!bgCircuitPath.getTotalLength) return;
-        const len = bgCircuitPath.getTotalLength();
         const sectionTrigger = bgCircuitPath.closest("section") ?? bgCircuitPath;
-        gsap.set(bgCircuitPath, { strokeDasharray: len, strokeDashoffset: len });
+        gsap.set(bgCircuitPath, { opacity: 0.35 });
         ScrollTrigger.create({
           trigger: sectionTrigger,
           start: "top 82%",
@@ -125,8 +123,8 @@ export default function WordPressPortalInteractions() {
           once: true,
           onEnter: () => {
             gsap.to(bgCircuitPath, {
-              strokeDashoffset: 0,
-              duration: 1.8,
+              opacity: 1,
+              duration: 1.1,
               ease: "power2.out",
             });
           },

@@ -8070,7 +8070,9 @@ html.tf-opening-active .case-template-hero .case-template-hero-thumb-wrapper {
 
 .tf-case-study-page .section__pattern.tf-case-pattern path,
 .tf-case-hero-decor path {
-  stroke: rgba(255, 255, 255, 0.065) !important;
+  stroke: rgba(180, 206, 238, 0.16) !important;
+  stroke-dasharray: 11 13 !important;
+  animation: tfCircuitMarquee 5s linear infinite;
 }
 
 .tf-case-study-page .case-content.case-content_narrow {

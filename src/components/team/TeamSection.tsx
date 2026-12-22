@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState, useCallback, useMemo } from "react"
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import CircuitMarqueeSvg from "@/components/ui/CircuitMarqueeSvg";
 
 const TOTAL_TEAM_IMAGES = 32;
 
@@ -406,16 +407,7 @@ export default function TeamSection(props: TeamSectionProps = {}) {
   return (
     <section ref={sectionRef} id={id} className={cx("section--team", className)}>
       <div className="section__pattern team__pattern w-embed" aria-hidden="true">
-        <img
-          src="/images/patterns/team-pattern.svg"
-          width={1096}
-          height={986}
-          loading="lazy"
-          decoding="async"
-          alt="Our team section geometric pattern"
-          title="Our team section geometric pattern"
-          style={{ width: "68.5rem", height: "61.625rem", maxWidth: "none", display: "block" }}
-        />
+        <CircuitMarqueeSvg variant="team" />
       </div>
 
       <div className="container">

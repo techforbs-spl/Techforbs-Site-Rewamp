@@ -19,6 +19,7 @@ import ContactSection from "../contact/ContactSection";
 import Footer from "../footer/Footer";
 import SmoothScroll from "../smooth-scroll/SmoothScroll";
 import BreadcrumbSchema from "../seo/BreadcrumbSchema";
+import CircuitMarqueeSvg from "../ui/CircuitMarqueeSvg";
 
 function BlueCheckBadgeIcon() {
   return (
@@ -272,16 +273,7 @@ export default function TechnologyPageView({
                       </li>
                     ))}
                   </ul>
-                  <img
-                    src="/images/technologies/65c10507e4c82427ebacb631_content-line-1.svg"
-                    loading="lazy"
-                    decoding="async"
-                    width={976}
-                    height={320}
-                    alt={`${config.slug} service delivery workflow line`}
-                    title={`${config.slug} Service Workflow Accent`}
-                    className="tech-services-decor in-new-page"
-                  />
+                  <CircuitMarqueeSvg variant="content-line" className="tech-services-decor in-new-page" />
                 </section>
 
                 {/* Winning with us: 2-Grid Portfolio Carousel from Home */}

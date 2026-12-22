@@ -14,6 +14,7 @@ import {
 } from "@/components";
 import { DEDICATED_TEAM_ECOSYSTEM } from "@/data/siteData";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import CircuitMarqueeSvg from "@/components/ui/CircuitMarqueeSvg";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -60,15 +61,7 @@ export default function DedicatedTeamPage() {
                 title="Dedicated Engineering Team Technology Stack"
                 className="service-hero-bg"
               />
-              <img
-                src="/images/services/dedicated-team/hero-decor.svg"
-                loading="lazy"
-                width={884}
-                height={879}
-                alt="Dedicated engineering team geometric hero accent"
-                title="Dedicated Team Geometric Accent"
-                className="service-hero-inner-decor"
-              />
+              <CircuitMarqueeSvg variant="hero-decor" className="service-hero-inner-decor" />
               <div className="service-hero__content width-42">
                 <div className="fade-up-alt">
                   <div className="services-hero-title-wrap">

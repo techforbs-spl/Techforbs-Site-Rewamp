@@ -11,6 +11,7 @@ import SmoothScroll from "../smooth-scroll/SmoothScroll";
 import HireFaqAccordion from "../hire/HireFaqAccordion";
 import AboutClientInteractions from "./AboutClientInteractions";
 import PortalBgDecor from "../services/PortalBgDecor";
+import CircuitMarqueeSvg from "../ui/CircuitMarqueeSvg";
 import BreadcrumbSchema from "../seo/BreadcrumbSchema";
 import { StatMetricCard } from "../hire/StatMetricHelpers";
 import {
@@ -57,15 +58,7 @@ export default function AboutPageView() {
                 title="TechForbs Technology Stack"
                 className="service-hero-bg"
               />
-              <img
-                src="/images/services/web-development/hero-decor.svg"
-                loading="lazy"
-                width={884}
-                height={879}
-                alt="TechForbs engineering geometric accent"
-                title="TechForbs Hero Accent"
-                className="service-hero-inner-decor"
-              />
+              <CircuitMarqueeSvg variant="hero-decor" className="service-hero-inner-decor" />
               <div className="service-hero__content width-42">
                 <div className="tf-about-classic-copy">
                   <div className="services-hero-title-wrap">

@@ -7,6 +7,7 @@ import { type CustomerCard } from "@/data/siteData";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import CircuitMarqueeSvg from "@/components/ui/CircuitMarqueeSvg";
 
 const CustomersSlider = dynamic(() => import("./CustomersSlider"), {
   ssr: false,
@@ -95,16 +96,7 @@ export default function CustomersSection(props: CustomersSectionProps = {}) {
   return (
     <section ref={sectionRef} id={id} className={cx("section--customers", className)}>
       <div className="section__pattern customers__pattern w-embed" aria-hidden="true">
-        <img
-          src="/images/patterns/customers-pattern.svg"
-          width={1103}
-          height={986}
-          loading="lazy"
-          decoding="async"
-          alt="Customers section geometric pattern"
-          title="Customers section geometric pattern"
-          style={{ width: "68.9375rem", height: "61.625rem", maxWidth: "none", display: "block" }}
-        />
+        <CircuitMarqueeSvg variant="customers" />
       </div>
 
       <div className="container customers-container">

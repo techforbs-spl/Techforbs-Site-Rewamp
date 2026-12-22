@@ -541,11 +541,11 @@ body {
     pointer-events: auto !important;
   }
 
-.header__mobile-wrapper .header__nav-link,
-  .header__mobile-wrapper .header__nav-link-with-sub {
-    font-size: 1.05rem !important;
+.header__mobile-wrapper .header__nav-link {
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
     text-align: left !important;
-    padding: 0.68rem 0.35rem !important;
   }
 
 .header__nav {
@@ -561,8 +561,8 @@ body {
     justify-content: flex-start !important;
     width: 100% !important;
     height: auto !important;
-    padding: 0 0 0.75rem !important;
-    gap: 0.1rem !important;
+    padding: 0 0 0.55rem !important;
+    gap: 0 !important;
     background: transparent !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -572,38 +572,42 @@ body {
 
 .header__nav-item {
     width: 100% !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+    margin: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 
 .header__nav-item:last-child {
     border-bottom: none !important;
   }
 
-.header__nav-item-toggle,
-  .header__nav-link {
+.header__mobile-wrapper .header__nav-item-toggle,
+  .header__mobile-wrapper .header__nav-link {
     width: 100% !important;
+    min-height: 2.85rem !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     text-align: left !important;
-    padding: 0.95rem 0.25rem !important;
-    font-size: 1.125rem !important;
+    padding: 0.78rem 0.35rem !important;
+    margin: 0 !important;
+    font-size: 0.9375rem !important;
     font-weight: 600 !important;
     line-height: 1.3 !important;
     color: #ffffff !important;
   }
 
-.header__nav-link-with-sub {
-    font-size: 1.125rem !important;
+.header__mobile-wrapper .header__nav-link-with-sub {
+    font-size: 0.9375rem !important;
     font-weight: 600 !important;
     line-height: 1.3 !important;
     padding: 0 !important;
+    margin: 0 !important;
     color: #ffffff !important;
   }
 
 .header__nav-icon {
-    width: 1.25rem !important;
-    height: 1.25rem !important;
+    width: 1.05rem !important;
+    height: 1.05rem !important;
     transition: transform 0.25s ease, color 0.25s ease !important;
   }
 
@@ -618,7 +622,7 @@ body {
     transform: none !important;
     width: 100% !important;
     max-width: 100% !important;
-    padding: 0 0 0.9rem !important;
+    padding: 0 0 0.75rem !important;
     background: transparent !important;
     opacity: 1 !important;
     pointer-events: auto !important;
@@ -634,41 +638,41 @@ body {
 
 .header__nav-sub-inner,
   .header__nav-sub-body {
-    padding: 0.75rem !important;
-    border-radius: 0.95rem !important;
+    padding: 0.65rem !important;
+    border-radius: 0.85rem !important;
     background: rgba(255, 255, 255, 0.06) !important;
     -webkit-backdrop-filter: blur(12px) !important;
     backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-    gap: 0.75rem !important;
+    gap: 0.6rem !important;
   }
 
 .header__nav-sub-group {
     grid-template-columns: 1fr !important;
-    gap: 0.3rem !important;
+    gap: 0.25rem !important;
   }
 
 .header__nav-sub-link {
-    font-size: 0.92rem !important;
-    padding: 0.55rem 0.65rem !important;
+    font-size: 0.84rem !important;
+    padding: 0.48rem 0.6rem !important;
     min-width: 0 !important;
   }
 
 .tf-services-mega {
     display: flex !important;
     flex-direction: column !important;
-    gap: 1rem !important;
+    gap: 0.85rem !important;
   }
 
 .tf-services-mega-right {
     grid-template-columns: 1fr !important;
-    gap: 0.85rem !important;
+    gap: 0.75rem !important;
   }
 
 .header__cta {
     width: 100% !important;
-    padding-top: 0.75rem !important;
+    padding-top: 0.65rem !important;
     border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
     display: flex !important;
   }
@@ -679,7 +683,7 @@ body {
 
 .header__cta .button {
     width: 100% !important;
-    height: 2.95rem !important;
+    height: 2.65rem !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -688,7 +692,7 @@ body {
     box-shadow: 0 8px 24px rgba(0, 119, 255, 0.38) !important;
     color: #ffffff !important;
     font-weight: 600 !important;
-    font-size: 0.95rem !important;
+    font-size: 0.875rem !important;
   }
 }
 
@@ -5483,5 +5487,62 @@ html[data-hero-intro="active"] .header {
 
   .footer {
     contain-intrinsic-size: auto 460px;
+  }
+}
+
+/* =========================================================================
+   FINARKEIN-STYLE DASHED MARQUEE ARCHITECTURAL LINES (SITE-WIDE)
+   ========================================================================= */
+@keyframes tfCircuitMarquee {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+
+.tf-circuit-svg path,
+.tf-circuit-svg rect,
+.section__pattern svg path,
+.tf-portal-bg-decor svg path,
+.tech-services-decor path,
+.service-hero-inner-decor path,
+.tf-case-hero-decor svg path,
+.tf-cases-hero-decor rect,
+.tf-case-study-page .section__pattern.tf-case-pattern path,
+.tf-case-study-page .tf-case-hero-decor path {
+  stroke: rgba(180, 206, 238, 0.2) !important;
+  stroke-opacity: 1 !important;
+  stroke-width: 1.7 !important;
+  stroke-linecap: round;
+  stroke-dasharray: 11 13 !important;
+  animation: tfCircuitMarquee 5s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+@media screen and (max-width: 767px) {
+  .section__pattern.customers__pattern,
+  .section__pattern.testimonials__pattern,
+  .section__pattern.team__pattern {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-circuit-svg path,
+  .tf-circuit-svg rect,
+  .section__pattern svg path,
+  .tf-portal-bg-decor svg path,
+  .tech-services-decor path,
+  .service-hero-inner-decor path,
+  .tf-case-hero-decor svg path,
+  .tf-cases-hero-decor rect,
+  .tf-case-study-page .section__pattern.tf-case-pattern path,
+  .tf-case-study-page .tf-case-hero-decor path {
+    animation: none !important;
   }
 }

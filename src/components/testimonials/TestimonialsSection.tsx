@@ -5,6 +5,7 @@ import { resolveTestimonialAvatar, type StackedTestimonial } from "@/data/siteDa
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { cx, type SectionBaseProps } from "@/components/types";
 import { useSiteCms } from "@/components/cms/SiteCmsContext";
+import CircuitMarqueeSvg from "@/components/ui/CircuitMarqueeSvg";
 
 export interface TestimonialsSectionProps extends SectionBaseProps {
   /** Small uppercase eyebrow above the heading. */
@@ -255,16 +256,7 @@ export default function TestimonialsSection(props: TestimonialsSectionProps = {}
   return (
     <section ref={sectionRef} id={id} className={cx("section--testimonials", className)}>
       <div className="section__pattern testimonials__pattern w-embed" aria-hidden="true">
-        <img
-          src="/images/patterns/testimonials-pattern.svg"
-          width={720}
-          height={986}
-          loading="lazy"
-          decoding="async"
-          alt="Testimonials section geometric pattern"
-          title="Testimonials section geometric pattern"
-          style={{ width: "45rem", height: "61.625rem", maxWidth: "none", display: "block" }}
-        />
+        <CircuitMarqueeSvg variant="testimonials" />
       </div>
 
       {/* ZONE 1: Section Heading (True Center Across Viewport) */}

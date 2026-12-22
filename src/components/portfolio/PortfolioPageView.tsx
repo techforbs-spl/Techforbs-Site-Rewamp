@@ -504,7 +504,7 @@ export default function PortfolioPageView({
             </div>
 
             <svg
-              className="tf-cases-hero-decor"
+              className="tf-cases-hero-decor tf-circuit-svg"
               viewBox="0 0 360 120"
               fill="none"
               aria-hidden="true"
