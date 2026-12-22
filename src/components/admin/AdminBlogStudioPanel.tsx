@@ -312,6 +312,7 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
                 onUploadAsset={uploadBlogAsset}
                 onChange={(url) => updateDraftField("coverImage", url)}
                 placeholder="/api/blog/media/... or /images/..."
+                previewLayout="featured"
               />
 
               <div className="tf-adm-field">

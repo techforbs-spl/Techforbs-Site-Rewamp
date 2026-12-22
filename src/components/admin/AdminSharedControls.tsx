@@ -166,6 +166,7 @@ export function AdminImageField({
   onUploadAsset,
   onChange,
   placeholder = "/images/... or upload to MySQL",
+  previewLayout = "compact",
 }: {
   id: string;
   label: string;
@@ -179,12 +180,20 @@ export function AdminImageField({
   ) => Promise<void>;
   onChange: (url: string) => void;
   placeholder?: string;
+  previewLayout?: "compact" | "featured";
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const busy = uploadingKey === uploadKey;
+  const isFeatured = previewLayout === "featured";
 
   return (
-    <div className="tf-adm-upload-box">
+    <div
+      className={
+        isFeatured
+          ? "tf-adm-upload-box tf-adm-upload-featured"
+          : "tf-adm-upload-box"
+      }
+    >
       <div className="tf-adm-upload-head">
         <label className="tf-adm-label" htmlFor={id}>
           {label}
@@ -209,28 +218,63 @@ export function AdminImageField({
         />
       </div>
 
-      <div className="tf-adm-upload-body">
-        {value ? (
-          <img
-            src={value}
-            alt={label}
-            title={label}
-            width={48}
-            height={48}
-            className="tf-adm-thumb"
+      {isFeatured ? (
+        <>
+          <div className="tf-adm-upload-featured-preview">
+            {value ? (
+              <img
+                src={value}
+                alt={label}
+                title={label}
+                width={800}
+                height={475}
+                className="tf-adm-upload-featured-img"
+              />
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => inputRef.current?.click()}
+                className="tf-adm-upload-featured-empty"
+              >
+                <span>No cover image selected</span>
+                <small>Click to upload or paste an image URL below</small>
+              </button>
+            )}
+          </div>
+          <input
+            id={id}
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="tf-adm-input tf-adm-upload-featured-input"
           />
-        ) : (
-          <div className="tf-adm-thumb" aria-hidden="true" />
-        )}
-        <input
-          id={id}
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className="tf-adm-input"
-        />
-      </div>
+        </>
+      ) : (
+        <div className="tf-adm-upload-body">
+          {value ? (
+            <img
+              src={value}
+              alt={label}
+              title={label}
+              width={48}
+              height={48}
+              className="tf-adm-thumb"
+            />
+          ) : (
+            <div className="tf-adm-thumb" aria-hidden="true" />
+          )}
+          <input
+            id={id}
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="tf-adm-input"
+          />
+        </div>
+      )}
     </div>
   );
 }
