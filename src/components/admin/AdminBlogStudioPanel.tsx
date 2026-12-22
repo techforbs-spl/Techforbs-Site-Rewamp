@@ -19,7 +19,6 @@ import {
   AdminCard,
   AdminField,
   AdminImageField,
-  AdminStringChips,
   AdminTextArea,
   GalleryCardOrderBar,
   useGalleryDragSort,
@@ -301,15 +300,6 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
                   </div>
                 </div>
               </div>
-
-              <AdminStringChips
-                id="blog-tags"
-                label="Tags"
-                values={draft.tags ?? []}
-                onChange={(nextTags) => updateDraftField("tags", nextTags)}
-                placeholder="Add tag & press Enter"
-                maxItems={12}
-              />
             </AdminCard>
 
             <AdminCard title="Cover Visual & Page Style">
@@ -323,28 +313,6 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
                 onChange={(url) => updateDraftField("coverImage", url)}
                 placeholder="/api/blog/media/... or /images/..."
               />
-
-              <AdminTextArea
-                id="blog-excerpt"
-                label="Card Summary"
-                value={draft.excerpt}
-                onChange={(v) => updateDraftField("excerpt", v)}
-                rows={3}
-                maxLength={400}
-                placeholder="Short summary for cards and OpenGraph shares"
-              />
-
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <button
-                  type="button"
-                  className="tf-adm-btn-ghost tf-adm-is-sm"
-                  onClick={() =>
-                    updateDraftField("excerpt", extractBlogExcerpt(draft.contentHtml, 180))
-                  }
-                >
-                  Auto-Extract from Body
-                </button>
-              </div>
 
               <div className="tf-adm-field">
                 <label className="tf-adm-label">Article Page Template</label>
@@ -416,7 +384,7 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
                     onChange={(v) => updateDraftField("metaDescription", v)}
                     rows={3}
                     maxLength={500}
-                    placeholder="Defaults to article excerpt"
+                    placeholder="Auto-generated from article content if blank"
                   />
                   <div className="tf-wp-meter-row">
                     <span>Recommended: ≤ 160 chars</span>
