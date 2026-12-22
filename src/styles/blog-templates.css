@@ -714,6 +714,72 @@
   color: #ffffff;
 }
 
+/* ---------- Optional Per-Article FAQ Accordion ---------- */
+.tf-blog-faq-section {
+  max-width: 56rem;
+  margin: clamp(1.5rem, 3vw, 2.5rem) auto clamp(1rem, 2vw, 1.75rem) auto;
+  padding: clamp(2rem, 3.2vw, 2.5rem) 1.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.tf-blog-faq-inner {
+  width: 100%;
+}
+
+.tf-blog-faq-head {
+  text-align: center;
+  margin-bottom: clamp(1.4rem, 2.4vw, 1.95rem);
+}
+
+.tf-blog-faq-eyebrow {
+  display: inline-block;
+  padding: 0.25rem 0.78rem;
+  margin-bottom: 0.7rem;
+  border-radius: 999px;
+  background: rgba(0, 190, 255, 0.14);
+  border: 1px solid rgba(0, 190, 255, 0.34);
+  color: #38bdf8;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tf-blog-faq-title {
+  margin: 0;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  text-transform: none;
+}
+
+.tf-blog-faq-section .faq-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tf-blog-faq-section .faq-item-header {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: var(--font-sora), Sora, Inter, sans-serif;
+  font-size: clamp(1rem, 1.35vw, 1.14rem);
+  font-weight: 500;
+  line-height: 1.45;
+  text-transform: none !important;
+  padding: 1.25rem 3.5rem 1.25rem 0 !important;
+}
+
+.tf-blog-faq-section .faq-item-header-dropdown-inner p {
+  margin: 0;
+  color: rgba(226, 236, 252, 0.78);
+  font-size: 0.96rem;
+  line-height: 1.68;
+  white-space: pre-line;
+}
+
 /* ---------- Responsive Rules ---------- */
 @media screen and (max-width: 991px) {
   .tf-blog-featured-card,
@@ -747,7 +813,8 @@
   .tf-tpl-exec-hero,
   .tf-tpl-exec-cover,
   .tf-tpl-exec-prose,
-  .tf-tpl-related-section {
+  .tf-tpl-related-section,
+  .tf-blog-faq-section {
     padding-left: 1.1rem;
     padding-right: 1.1rem;
   }

@@ -30,6 +30,13 @@ export interface BlogGenerationMeta {
   generatedAt: string;
 }
 
+export interface BlogFaqItem {
+  id?: string;
+  question: string;
+  answer: string;
+  visible?: boolean;
+}
+
 export interface BlogPost {
   slug: string;
   date: string;
@@ -50,6 +57,8 @@ export interface BlogPost {
   copyrightNotice?: string;
   researchSources?: BlogResearchSource[];
   generationMeta?: BlogGenerationMeta;
+  faqTitle?: string;
+  faqs?: BlogFaqItem[];
 }
 
 export const TECHFORBS_BLOG_POSTS: BlogPost[] = [

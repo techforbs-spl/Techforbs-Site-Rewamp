@@ -1,3 +1,5 @@
+import type { BlogFaqItem } from "@/data/blogPosts";
+
 const MONTH_NAMES = [
   "January",
   "February",
@@ -74,4 +76,46 @@ export function extractBlogExcerpt(html: string, maxLength = 180): string {
  */
 export function enforceTechForbsCasing(text: string): string {
   return text.replace(/(?<![/.@-])\btechforbs\b/gi, "TechForbs");
+}
+
+/**
+ * Normalizes optional blog FAQ items while preserving partial drafts and
+ * dropping completely blank rows so publishing never blocks on optional FAQs.
+ */
+export function sanitizeBlogFaqs(raw: unknown): BlogFaqItem[] {
+  if (!Array.isArray(raw)) return [];
+  const cleaned: BlogFaqItem[] = [];
+  for (let i = 0; i < raw.length && cleaned.length < 30; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const obj = item as Record<string, unknown>;
+    const question =
+      typeof obj.question === "string" ? obj.question.trim().slice(0, 300) : "";
+    const answer =
+      typeof obj.answer === "string" ? obj.answer.trim().slice(0, 2000) : "";
+    if (!question && !answer) continue;
+    const id =
+      typeof obj.id === "string" && obj.id.trim()
+        ? obj.id.trim().slice(0, 64)
+        : `blog-faq-${i + 1}`;
+    cleaned.push({
+      id,
+      question,
+      answer,
+      visible: obj.visible !== false,
+    });
+  }
+  return cleaned;
+}
+
+/**
+ * Returns only visible, complete FAQ items safe to render on public blog articles.
+ */
+export function getVisibleBlogFaqs(faqs?: BlogFaqItem[]): BlogFaqItem[] {
+  return sanitizeBlogFaqs(faqs).filter(
+    (item) =>
+      item.visible !== false &&
+      item.question.trim().length > 0 &&
+      item.answer.trim().length > 0
+  );
 }

@@ -22,6 +22,7 @@ import {
   formatBlogDate,
   getTodayIsoDate,
   normalizeBlogSlug,
+  sanitizeBlogFaqs,
   stripHtmlToText,
 } from "@/lib/blogHelpers";
 import {
@@ -99,6 +100,11 @@ function normalizeBlogPost(raw: BlogPost): BlogPost {
   const templateId: BlogDetailTemplateId = VALID_DETAIL_TEMPLATE_IDS.has(templateCandidate)
     ? templateCandidate
     : "classic";
+  const faqs = sanitizeBlogFaqs(raw.faqs);
+  const faqTitle =
+    typeof raw.faqTitle === "string" && raw.faqTitle.trim()
+      ? raw.faqTitle.trim().slice(0, 160)
+      : undefined;
   return {
     ...raw,
     date,
@@ -112,6 +118,8 @@ function normalizeBlogPost(raw: BlogPost): BlogPost {
       Number.isFinite(raw.readMinutes) && raw.readMinutes > 0
         ? Math.round(raw.readMinutes)
         : estimateReadMinutes(raw.contentHtml),
+    ...(faqTitle ? { faqTitle } : {}),
+    faqs,
   };
 }
 
@@ -513,6 +521,12 @@ export function validateBlogPostInput(
       ? (input.generationMeta as BlogGenerationMeta)
       : undefined;
 
+  const faqTitle =
+    typeof input.faqTitle === "string" && input.faqTitle.trim()
+      ? input.faqTitle.trim().slice(0, 160)
+      : undefined;
+  const faqs = sanitizeBlogFaqs(input.faqs);
+
   return {
     ok: true,
     post: {
@@ -534,6 +548,8 @@ export function validateBlogPostInput(
       ...(copyrightNotice ? { copyrightNotice } : {}),
       ...(researchSources && researchSources.length > 0 ? { researchSources } : {}),
       ...(generationMeta ? { generationMeta } : {}),
+      ...(faqTitle ? { faqTitle } : {}),
+      faqs,
       updatedAt: new Date().toISOString(),
     },
   };

@@ -1,11 +1,13 @@
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import {
   TECHFORBS_BLOG_POSTS,
+  type BlogFaqItem,
   type BlogGenerationMeta,
   type BlogPost,
   type BlogPostStatus,
   type BlogResearchSource,
 } from "@/data/blogPosts";
+import { sanitizeBlogFaqs } from "@/lib/blogHelpers";
 import {
   DEFAULT_BLOG_PAGE_SETTINGS,
   VALID_DETAIL_TEMPLATE_IDS,
@@ -163,6 +165,8 @@ interface BlogExtrasPayload {
   copyrightNotice?: string;
   researchSources?: BlogResearchSource[];
   generationMeta?: BlogGenerationMeta;
+  faqTitle?: string;
+  faqs?: BlogFaqItem[];
 }
 
 function parseExtrasJson(raw?: string | null): BlogExtrasPayload {
@@ -185,6 +189,13 @@ function serializeExtrasJson(post: BlogPost): string | null {
     payload.researchSources = post.researchSources;
   }
   if (post.generationMeta) payload.generationMeta = post.generationMeta;
+  if (post.faqTitle && post.faqTitle.trim()) {
+    payload.faqTitle = post.faqTitle.trim().slice(0, 160);
+  }
+  const cleanFaqs = sanitizeBlogFaqs(post.faqs);
+  if (cleanFaqs.length > 0) {
+    payload.faqs = cleanFaqs;
+  }
   return Object.keys(payload).length > 0 ? JSON.stringify(payload) : null;
 }
 
@@ -201,6 +212,11 @@ function rowToBlogPost(row: BlogPostRow): BlogPost {
     ? templateCandidate
     : "classic";
   const extras = parseExtrasJson(row.extras_json);
+  const cleanFaqs = sanitizeBlogFaqs(extras.faqs);
+  const faqTitle =
+    typeof extras.faqTitle === "string" && extras.faqTitle.trim()
+      ? extras.faqTitle.trim().slice(0, 160)
+      : undefined;
 
   return {
     slug: row.slug,
@@ -222,6 +238,8 @@ function rowToBlogPost(row: BlogPostRow): BlogPost {
     ...(extras.copyrightNotice ? { copyrightNotice: extras.copyrightNotice } : {}),
     ...(extras.researchSources ? { researchSources: extras.researchSources } : {}),
     ...(extras.generationMeta ? { generationMeta: extras.generationMeta } : {}),
+    ...(faqTitle ? { faqTitle } : {}),
+    ...(cleanFaqs.length > 0 ? { faqs: cleanFaqs } : {}),
   };
 }
 

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type {
   BlogDetailTemplateId,
+  BlogFaqItem,
   BlogIndexTemplateId,
   BlogPost,
 } from "@/data/blogPosts";
@@ -13,6 +14,7 @@ import {
 import {
   extractBlogExcerpt,
   formatBlogDate,
+  getVisibleBlogFaqs,
   normalizeBlogSlug,
 } from "@/lib/blogHelpers";
 import {
@@ -21,13 +23,23 @@ import {
   AdminImageField,
   AdminTextArea,
   GalleryCardOrderBar,
+  PublishTogglePill,
   useGalleryDragSort,
 } from "@/components/admin/AdminSharedControls";
 import { AutoBlogWizard } from "@/components/blog-admin/AutoBlogWizard";
 import { WordPressBodyEditor } from "@/components/blog-admin/WordPressBodyEditor";
 import type { BlogStudioController } from "@/components/admin/useBlogStudioController";
 
-type BlogEditorTab = "card" | "content" | "seo";
+type BlogEditorTab = "card" | "content" | "seo" | "faq";
+
+const BLOG_EDITOR_STEPS: BlogEditorTab[] = ["card", "content", "seo", "faq"];
+
+const BLOG_NEXT_STEP_LABEL: Record<BlogEditorTab, string> = {
+  card: "Next: Article Body →",
+  content: "Next: Google SEO & Sources →",
+  seo: "Next: Blog FAQs (Optional) →",
+  faq: "",
+};
 
 function seoLengthStatus(len: number, idealMax: number): {
   label: string;
@@ -75,6 +87,7 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
     openExistingPostEditor,
     openDuplicatePost,
     handleUpdateBlogIndexTemplate,
+    handleSavePost,
     handleQuickStatusToggle,
     handleReorderPosts,
     handleDeletePost,
@@ -123,6 +136,10 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
           setDraft({
             ...result.post,
             tags: Array.isArray(result.post.tags) ? [...result.post.tags] : [],
+            faqTitle: result.post.faqTitle || "",
+            faqs: Array.isArray(result.post.faqs)
+              ? result.post.faqs.map((item) => ({ ...item }))
+              : [],
           });
           setEditingOriginalSlug(result.post.slug);
           setSlugManuallyEdited(true);
@@ -139,6 +156,38 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
   }
 
   if (mode === "editor") {
+    const blogFaqs = Array.isArray(draft.faqs) ? draft.faqs : [];
+    const currentStepIdx = BLOG_EDITOR_STEPS.indexOf(editorTab);
+
+    const updateBlogFaqs = (nextFaqs: BlogFaqItem[]) =>
+      updateDraftField("faqs", nextFaqs);
+
+    const addBlogFaqItem = () =>
+      updateBlogFaqs([
+        ...blogFaqs,
+        {
+          id: `blog-faq-${Date.now()}-${blogFaqs.length + 1}`,
+          question: "",
+          answer: "",
+          visible: true,
+        },
+      ]);
+
+    const updateSingleBlogFaq = (index: number, patch: Partial<BlogFaqItem>) => {
+      const next = [...blogFaqs];
+      next[index] = { ...next[index], ...patch };
+      updateBlogFaqs(next);
+    };
+
+    const moveBlogFaq = (index: number, delta: -1 | 1) => {
+      const target = index + delta;
+      if (target < 0 || target >= blogFaqs.length) return;
+      const next = [...blogFaqs];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      updateBlogFaqs(next);
+    };
+
     return (
       <div className="tf-admin-stack">
         {/* Portfolio-Matched Top Navigation & Tab Pills */}
@@ -179,6 +228,15 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
                 onClick={() => setEditorTab("seo")}
               >
                 03 · Google SEO &amp; Sources
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorTab === "faq"}
+                className={`tf-adm-tab-btn ${editorTab === "faq" ? "is-active" : ""}`}
+                onClick={() => setEditorTab("faq")}
+              >
+                04 · Blog FAQs{blogFaqs.length > 0 ? ` (${blogFaqs.length})` : ""}
               </button>
             </div>
           </div>
@@ -447,6 +505,126 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
           </div>
         )}
 
+        {editorTab === "faq" && (
+          <div className="tf-admin-stack">
+            <AdminCard
+              title="Blog FAQ Section (Optional)"
+              subtitle="Optionally add article-specific FAQs shown cleanly on this blog page. Not required to publish."
+            >
+              <AdminField
+                id="blog-faq-title"
+                label="FAQ Section Heading"
+                value={draft.faqTitle || ""}
+                onChange={(v) => updateDraftField("faqTitle", v)}
+                maxLength={160}
+                placeholder="Frequently Asked Questions"
+              />
+            </AdminCard>
+
+            <AdminCard
+              title={`FAQ Items (${blogFaqs.length})`}
+              subtitle="Add Q&As whenever available. Blogs without FAQs publish normally with no FAQ block shown."
+              rightAction={
+                <button
+                  type="button"
+                  onClick={addBlogFaqItem}
+                  className="tf-adm-btn-primary tf-adm-is-sm"
+                >
+                  + Add FAQ Item
+                </button>
+              }
+            >
+              {blogFaqs.length === 0 ? (
+                <div className="tf-adm-upload-box" style={{ alignItems: "flex-start" }}>
+                  <p style={{ margin: 0, fontSize: "13px", color: "var(--adm-ink-body)" }}>
+                    No FAQs added to this article yet. FAQs are completely optional — you can
+                    publish this blog right away and add or update FAQs anytime.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={addBlogFaqItem}
+                    className="tf-adm-btn-secondary tf-adm-is-sm"
+                  >
+                    + Add First FAQ
+                  </button>
+                </div>
+              ) : (
+                blogFaqs.map((faqItem, idx) => {
+                  const hasPartialText =
+                    (faqItem.question.trim().length > 0) !==
+                    (faqItem.answer.trim().length > 0);
+                  return (
+                    <div key={faqItem.id || idx} className="tf-adm-item-row">
+                      <div className="tf-adm-item-bar">
+                        <span className="tf-adm-item-num">
+                          Q{idx + 1}
+                          {hasPartialText && (
+                            <span className="tf-adm-hint" style={{ fontWeight: 500 }}>
+                              · Fill both Question &amp; Answer to display live
+                            </span>
+                          )}
+                        </span>
+                        <div className="tf-adm-item-controls">
+                          <PublishTogglePill
+                            visible={faqItem.visible !== false}
+                            onChange={(visible) => updateSingleBlogFaq(idx, { visible })}
+                          />
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveBlogFaq(idx, -1)}
+                            className="tf-adm-btn-ghost tf-adm-is-sm"
+                            title="Move up"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === blogFaqs.length - 1}
+                            onClick={() => moveBlogFaq(idx, 1)}
+                            className="tf-adm-btn-ghost tf-adm-is-sm"
+                            title="Move down"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateBlogFaqs(blogFaqs.filter((_, i) => i !== idx))
+                            }
+                            className="tf-adm-btn-danger tf-adm-is-sm"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+
+                      <AdminField
+                        id={`blog-faq-q-${idx}`}
+                        label="Question"
+                        value={faqItem.question}
+                        onChange={(question) => updateSingleBlogFaq(idx, { question })}
+                        maxLength={300}
+                        placeholder="e.g. How does this approach improve store conversion speed?"
+                      />
+
+                      <AdminTextArea
+                        id={`blog-faq-a-${idx}`}
+                        label="Answer"
+                        value={faqItem.answer}
+                        onChange={(answer) => updateSingleBlogFaq(idx, { answer })}
+                        rows={3}
+                        maxLength={2000}
+                        placeholder="Provide a clear, practical answer for blog readers..."
+                      />
+                    </div>
+                  );
+                })
+              )}
+            </AdminCard>
+          </div>
+        )}
+
         {/* Bottom Tab Flow Actions */}
         <div
           style={{
@@ -466,22 +644,37 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
           </button>
 
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            {editorTab !== "card" && (
+            {currentStepIdx > 0 && (
               <button
                 type="button"
                 className="tf-adm-btn-secondary tf-adm-is-sm"
-                onClick={() => setEditorTab(editorTab === "seo" ? "content" : "card")}
+                onClick={() => setEditorTab(BLOG_EDITOR_STEPS[currentStepIdx - 1])}
               >
                 ← Previous Step
               </button>
             )}
-            {editorTab !== "seo" && (
+            {currentStepIdx < BLOG_EDITOR_STEPS.length - 1 ? (
               <button
                 type="button"
                 className="tf-adm-btn-primary tf-adm-is-sm"
-                onClick={() => setEditorTab(editorTab === "card" ? "content" : "seo")}
+                onClick={() => setEditorTab(BLOG_EDITOR_STEPS[currentStepIdx + 1])}
               >
-                {editorTab === "card" ? "Next: Article Body →" : "Next: Google SEO →"}
+                {BLOG_NEXT_STEP_LABEL[editorTab]}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="tf-adm-btn-primary tf-adm-is-sm"
+                disabled={saving}
+                onClick={() => handleSavePost()}
+              >
+                {saving
+                  ? "Saving…"
+                  : (draft.status ?? "published") === "draft"
+                    ? "Save Draft"
+                    : blog.editingOriginalSlug
+                      ? "Update Live Article"
+                      : "Publish Live Article"}
               </button>
             )}
           </div>
@@ -601,6 +794,7 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
             const tplName =
               BLOG_DETAIL_TEMPLATES.find((t) => t.id === (post.templateId ?? "classic"))
                 ?.name ?? "Classic";
+            const visibleFaqCount = getVisibleBlogFaqs(post.faqs).length;
             const globalPos = positionMap.get(post.slug) ?? 1;
             const { isDragging, isDropTarget, ...dragEventProps } = getDragProps(post);
 
@@ -661,6 +855,7 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
 
                     <p className="tf-pf-gallery-sub">
                       {post.readMinutes} min · {post.formattedDate} · {tplName}
+                      {visibleFaqCount > 0 ? ` · ${visibleFaqCount} FAQ${visibleFaqCount === 1 ? "" : "s"}` : ""}
                     </p>
                   </div>
 

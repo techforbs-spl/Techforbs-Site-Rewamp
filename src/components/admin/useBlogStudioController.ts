@@ -49,6 +49,8 @@ export function createBlankPostDraft(
     status: "published",
     tags: [],
     templateId: "classic",
+    faqTitle: "",
+    faqs: [],
   };
 }
 
@@ -175,6 +177,8 @@ export function useBlogStudioController({
       ...post,
       status: post.status === "draft" ? "draft" : "published",
       tags: Array.isArray(post.tags) ? [...post.tags] : [],
+      faqTitle: post.faqTitle || "",
+      faqs: Array.isArray(post.faqs) ? post.faqs.map((item) => ({ ...item })) : [],
     });
     setEditingOriginalSlug(post.slug);
     setSlugManuallyEdited(true);
@@ -193,6 +197,8 @@ export function useBlogStudioController({
       formattedDate: formatBlogDate(today),
       status: "draft",
       tags: Array.isArray(post.tags) ? [...post.tags] : [],
+      faqTitle: post.faqTitle || "",
+      faqs: Array.isArray(post.faqs) ? post.faqs.map((item) => ({ ...item })) : [],
     });
     setEditingOriginalSlug(null);
     setSlugManuallyEdited(false);
@@ -289,7 +295,14 @@ export function useBlogStudioController({
 
         if (Array.isArray(data.posts)) setPosts(data.posts);
         if (data.source && onSourceSync) onSourceSync(data.source);
-        setDraft({ ...data.post, tags: data.post.tags ?? [] });
+        setDraft({
+          ...data.post,
+          tags: data.post.tags ?? [],
+          faqTitle: data.post.faqTitle || "",
+          faqs: Array.isArray(data.post.faqs)
+            ? data.post.faqs.map((item) => ({ ...item }))
+            : [],
+        });
         setEditingOriginalSlug(data.post.slug);
         setSlugManuallyEdited(true);
         onToast(

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { BlogPost } from "@/data/blogPosts";
 import { stripHtmlToText } from "@/lib/blogHelpers";
+import { BlogFaqSection } from "./BlogFaqSection";
 import { BlogReadingEnhancer, type TocHeadingItem } from "./BlogReadingEnhancer";
 
 interface BlogDetailViewProps {
@@ -126,8 +127,10 @@ export function BlogDetailView({
   const coverDims = getCoverAspectDimensions(post.coverImage);
   const { html: enrichedHtml, headings } = prepareArticleHtmlAndToc(post.contentHtml);
 
+  let articleView: React.ReactNode;
+
   if (templateId === "magazine-toc") {
-    return (
+    articleView = (
       <>
         <section className="tf-tpl-mag-hero">
           <div className="tf-tpl-mag-hero-grid">
@@ -187,10 +190,8 @@ export function BlogDetailView({
         </div>
       </>
     );
-  }
-
-  if (templateId === "tech-blueprint") {
-    return (
+  } else if (templateId === "tech-blueprint") {
+    articleView = (
       <>
         <section className="tf-tpl-bp-hero">
           <div className="tf-tpl-bp-inner">
@@ -261,10 +262,8 @@ export function BlogDetailView({
         </article>
       </>
     );
-  }
-
-  if (templateId === "executive-spotlight") {
-    return (
+  } else if (templateId === "executive-spotlight") {
+    articleView = (
       <>
         <section className="tf-tpl-exec-hero">
           <div className="tf-tpl-exec-inner">
@@ -325,112 +324,117 @@ export function BlogDetailView({
           />
           <ArticleFooterMeta post={post} />
         </article>
+      </>
+    );
+  } else {
+    articleView = (
+      <>
+        <section className="article-hero">
+          <div className="tech-hero-gradient" />
+          <div className="article-hero-inner">
+            <img
+              src="/images/blog/blog-hero.webp"
+              alt="TechForbs engineering article header backdrop"
+              title="TechForbs Engineering Blog"
+              width={2136}
+              height={1101}
+              loading="eager"
+              className="article-hero-bg"
+            />
 
-        {relatedPosts.length > 0 && (
-          <section className="tf-tpl-related-section" aria-label="Continue Reading">
-            <h2 className="tf-tpl-related-heading">Continue Reading from TechForbs</h2>
-            <div className="tf-tpl-related-grid">
-              {relatedPosts.slice(0, 3).map((rel) => {
-                const relDims = getCoverAspectDimensions(rel.coverImage);
-                return (
-                  <Link
-                    key={rel.slug}
-                    href={`/blog/${rel.slug}`}
-                    className="tf-tpl-related-card"
-                  >
-                    <img
-                      src={rel.coverImage}
-                      alt={rel.title}
-                      title={rel.title}
-                      width={relDims.width}
-                      height={relDims.height}
-                      loading="lazy"
-                    />
-                    <div className="tf-blog-badge-row" style={{ fontSize: "0.75rem" }}>
-                      <span className="tf-blog-cat-chip">{rel.category}</span>
-                      <span>{rel.readMinutes} min. read</span>
-                    </div>
-                    <h3 className="tf-tpl-related-title">{rel.title}</h3>
-                  </Link>
-                );
-              })}
+            <Link href="/blog" className="tf-article-back">
+              <span aria-hidden="true">←</span>
+              <span>Back to Blog</span>
+            </Link>
+
+            <div className="news_info" style={{ position: "relative", zIndex: 4 }}>
+              <div itemProp="datePublished" className="article-date">
+                {post.formattedDate}
+              </div>
+              <div className="article-date mid">|</div>
+              <div className="article-date read-ratio">
+                <div>{post.readMinutes}</div>
+                <div>min. read</div>
+              </div>
+              <div className="article-date mid">|</div>
+              <div className="article-date">{post.category}</div>
             </div>
-          </section>
-        )}
+
+            <div className="article-hero-title">
+              <h1 itemProp="headline" className="article-title">
+                {post.title}
+              </h1>
+            </div>
+
+            <div
+              style={{
+                position: "relative",
+                zIndex: 4,
+                fontSize: "0.9rem",
+                color: "rgba(255, 255, 255, 0.7)",
+              }}
+            >
+              By <span style={{ color: "#00d2ff", fontWeight: 600 }}>{post.author}</span>
+            </div>
+          </div>
+        </section>
+
+        <article itemProp="articleBody" className="article__content">
+          <DraftBanner isDraftPreview={isDraftPreview} />
+          <img
+            src={post.coverImage}
+            alt={post.title}
+            title={post.title}
+            width={coverDims.width}
+            height={coverDims.height}
+            loading="eager"
+            className="article_cover"
+          />
+          <div
+            className="article__rich"
+            dangerouslySetInnerHTML={{ __html: enrichedHtml }}
+          />
+          <ArticleFooterMeta post={post} />
+        </article>
       </>
     );
   }
 
-  // Default: "classic" Signature TechForbs Editorial
   return (
     <>
-      <section className="article-hero">
-        <div className="tech-hero-gradient" />
-        <div className="article-hero-inner">
-          <img
-            src="/images/blog/blog-hero.webp"
-            alt="TechForbs engineering article header backdrop"
-            title="TechForbs Engineering Blog"
-            width={2136}
-            height={1101}
-            loading="eager"
-            className="article-hero-bg"
-          />
-
-          <Link href="/blog" className="tf-article-back">
-            <span aria-hidden="true">←</span>
-            <span>Back to Blog</span>
-          </Link>
-
-          <div className="news_info" style={{ position: "relative", zIndex: 4 }}>
-            <div itemProp="datePublished" className="article-date">
-              {post.formattedDate}
-            </div>
-            <div className="article-date mid">|</div>
-            <div className="article-date read-ratio">
-              <div>{post.readMinutes}</div>
-              <div>min. read</div>
-            </div>
-            <div className="article-date mid">|</div>
-            <div className="article-date">{post.category}</div>
+      {articleView}
+      <BlogFaqSection title={post.faqTitle} faqs={post.faqs} />
+      {templateId === "executive-spotlight" && relatedPosts.length > 0 && (
+        <section className="tf-tpl-related-section" aria-label="Continue Reading">
+          <h2 className="tf-tpl-related-heading">Continue Reading from TechForbs</h2>
+          <div className="tf-tpl-related-grid">
+            {relatedPosts.slice(0, 3).map((rel) => {
+              const relDims = getCoverAspectDimensions(rel.coverImage);
+              return (
+                <Link
+                  key={rel.slug}
+                  href={`/blog/${rel.slug}`}
+                  className="tf-tpl-related-card"
+                >
+                  <img
+                    src={rel.coverImage}
+                    alt={rel.title}
+                    title={rel.title}
+                    width={relDims.width}
+                    height={relDims.height}
+                    loading="lazy"
+                  />
+                  <div className="tf-blog-badge-row" style={{ fontSize: "0.75rem" }}>
+                    <span className="tf-blog-cat-chip">{rel.category}</span>
+                    <span>{rel.readMinutes} min. read</span>
+                  </div>
+                  <h3 className="tf-tpl-related-title">{rel.title}</h3>
+                </Link>
+              );
+            })}
           </div>
-
-          <div className="article-hero-title">
-            <h1 itemProp="headline" className="article-title">
-              {post.title}
-            </h1>
-          </div>
-
-          <div
-            style={{
-              position: "relative",
-              zIndex: 4,
-              fontSize: "0.9rem",
-              color: "rgba(255, 255, 255, 0.7)",
-            }}
-          >
-            By <span style={{ color: "#00d2ff", fontWeight: 600 }}>{post.author}</span>
-          </div>
-        </div>
-      </section>
-
-      <article itemProp="articleBody" className="article__content">
-        <DraftBanner isDraftPreview={isDraftPreview} />
-        <img
-          src={post.coverImage}
-          alt={post.title}
-          title={post.title}
-          width={coverDims.width}
-          height={coverDims.height}
-          loading="eager"
-          className="article_cover"
-        />
-        <div
-          className="article__rich"
-          dangerouslySetInnerHTML={{ __html: enrichedHtml }}
-        />
-        <ArticleFooterMeta post={post} />
-      </article>
+        </section>
+      )}
     </>
   );
 }
