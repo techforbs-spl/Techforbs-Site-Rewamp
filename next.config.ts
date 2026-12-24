@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const isStaticExport = process.env.BUILD_STATIC === "1";
 const isStandalone = !isStaticExport && process.env.BUILD_STANDALONE === "1";
+const isVercelProduction = process.env.VERCEL_ENV === "production";
+const vercelRedirectHost = isVercelProduction
+  ? ".*\\.vercel\\.app"
+  : "techforbs\\.vercel\\.app";
 
 const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
@@ -26,6 +30,14 @@ const nextConfig: NextConfig = {
             statusCode: 301 as const,
           });
           return [
+            // Permanently consolidate Vercel default/deployment domains -> primary production domain
+            {
+              source: "/:path((?!_next/|api/|robots[.]txt$).*)",
+              has: [{ type: "host", value: vercelRedirectHost }],
+              destination: "https://www.techforbs.com/:path",
+              statusCode: 301 as const,
+            },
+
             // Legacy Portfolio & Project Pages (Google index + old links)
             r301("/our-projects", "/portfolio"),
             r301("/our-projects/:path*", "/portfolio"),
@@ -183,6 +195,17 @@ const nextConfig: NextConfig = {
             },
           ];
           return [
+            // Never allow any *.vercel.app hostname (preview or alias) to be indexed by search engines
+            {
+              source: "/:path*",
+              has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+              headers: [
+                {
+                  key: "X-Robots-Tag",
+                  value: "noindex, nofollow, noarchive, nosnippet, noimageindex",
+                },
+              ],
+            },
             { source: "/profile/:path*", headers: noIndexHeaders },
             { source: "/admin", headers: noIndexHeaders },
             { source: "/admin/:path*", headers: noIndexHeaders },

@@ -6,7 +6,7 @@ const RAW_ENV_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "")
   .replace(/\/+$/, "");
 
 export const SITE_URL =
-  !RAW_ENV_SITE_URL || RAW_ENV_SITE_URL.includes("techforbs.vercel.app")
+  !RAW_ENV_SITE_URL || RAW_ENV_SITE_URL.includes(".vercel.app")
     ? "https://www.techforbs.com"
     : RAW_ENV_SITE_URL;
 

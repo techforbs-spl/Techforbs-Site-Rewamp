@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { readActivePortfolioPdfConfig } from "@/lib/portfolioPdfStore";
 import { SITE_URL } from "@/lib/seo";
@@ -10,6 +11,26 @@ export const dynamic = "force-dynamic";
  * Sitemap and LLMs-Txt locations directly per technical SEO audit requirements.
  */
 export async function GET() {
+  const hdrs = await headers();
+  const rawHost = (hdrs.get("x-forwarded-host") || hdrs.get("host") || "")
+    .split(",")[0]
+    .split(":", 1)[0]
+    .trim()
+    .toLowerCase();
+
+  // Allow crawlers on *.vercel.app ONLY so Googlebot reads the 301 redirect and
+  // X-Robots-Tag: noindex headers and immediately removes Vercel URLs from Search.
+  if (rawHost.endsWith(".vercel.app")) {
+    return new NextResponse("User-Agent: *\nAllow: /\n", {
+      status: 200,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
   let dynamicPdfDisallows: string[] = [];
   try {
     const pdfCfg = await readActivePortfolioPdfConfig();
