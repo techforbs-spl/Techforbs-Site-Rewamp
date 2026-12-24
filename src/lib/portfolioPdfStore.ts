@@ -21,9 +21,9 @@ export const DEFAULT_PORTFOLIO_PDF_TITLE = "TechForbs Company Profile";
 export const PDF_CHUNK_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB keeps every response safely below Vercel 4.5 MB cap
 
 const DATA_CONFIG_PATH = path.join(process.cwd(), "data", "portfolio-pdf-config.json");
+const PRIVATE_PDF_DIR = path.join(process.cwd(), "private-assets");
 const PRIVATE_PDF_PATH = path.join(
-  process.cwd(),
-  "private-assets",
+  PRIVATE_PDF_DIR,
   "TECHFORBS_Company_Profile.pdf"
 );
 
@@ -53,14 +53,30 @@ const RESERVED_TOP_SLUGS = new Set([
 ]);
 
 export function resolvePrivatePortfolioPdfPath(): string | null {
-  return fs.existsSync(/*turbopackIgnore: true*/ PRIVATE_PDF_PATH)
-    ? PRIVATE_PDF_PATH
-    : null;
+  if (fs.existsSync(/*turbopackIgnore: true*/ PRIVATE_PDF_PATH)) {
+    return PRIVATE_PDF_PATH;
+  }
+  try {
+    const entries = fs.readdirSync(/*turbopackIgnore: true*/ PRIVATE_PDF_DIR);
+    const pdfs = entries
+      .filter((name) => name.toLowerCase().endsWith(".pdf"))
+      .map((name) => {
+        const full = path.join(PRIVATE_PDF_DIR, name);
+        const stat = fs.statSync(/*turbopackIgnore: true*/ full);
+        return { full, mtimeMs: stat.mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    return pdfs[0]?.full ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function getPrivatePortfolioPdfSizeBytes(): number {
+  const pdfPath = resolvePrivatePortfolioPdfPath();
+  if (!pdfPath) return 0;
   try {
-    return fs.statSync(/*turbopackIgnore: true*/ PRIVATE_PDF_PATH).size;
+    return fs.statSync(/*turbopackIgnore: true*/ pdfPath).size;
   } catch {
     return 0;
   }
@@ -249,9 +265,10 @@ export async function readPrivatePortfolioPdfChunk(partIndex: number): Promise<{
   totalSize: number;
   totalChunks: number;
 } | null> {
-  if (!fs.existsSync(/*turbopackIgnore: true*/ PRIVATE_PDF_PATH)) return null;
+  const pdfPath = resolvePrivatePortfolioPdfPath();
+  if (!pdfPath || !fs.existsSync(/*turbopackIgnore: true*/ pdfPath)) return null;
 
-  const stat = await fsp.stat(/*turbopackIgnore: true*/ PRIVATE_PDF_PATH);
+  const stat = await fsp.stat(/*turbopackIgnore: true*/ pdfPath);
   const totalSize = stat.size;
   const totalChunks = Math.max(1, Math.ceil(totalSize / PDF_CHUNK_SIZE_BYTES));
 
@@ -263,7 +280,7 @@ export async function readPrivatePortfolioPdfChunk(partIndex: number): Promise<{
   const length = Math.min(PDF_CHUNK_SIZE_BYTES, totalSize - startOffset);
   const buf = Buffer.allocUnsafe(length);
 
-  const fh = await fsp.open(/*turbopackIgnore: true*/ PRIVATE_PDF_PATH, "r");
+  const fh = await fsp.open(/*turbopackIgnore: true*/ pdfPath, "r");
   try {
     let totalRead = 0;
     while (totalRead < length) {
