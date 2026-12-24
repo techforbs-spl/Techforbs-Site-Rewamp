@@ -66,6 +66,7 @@ export async function generateMetadata({
     path: `/blog/${resolved.post.slug}`,
     type: "article",
     image: resolveOgPreviewImage(resolved.post.coverImage, resolved.post.category),
+    imageAlt: resolved.post.coverImageAlt || resolved.post.title,
     noIndex: resolved.isDraftPreview,
   });
 }

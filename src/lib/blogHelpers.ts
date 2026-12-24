@@ -119,3 +119,67 @@ export function getVisibleBlogFaqs(faqs?: BlogFaqItem[]): BlogFaqItem[] {
       item.answer.trim().length > 0
   );
 }
+
+/**
+ * Resolves accessible alt text and title tooltip for any blog cover image,
+ * falling back cleanly to the headline so no image ever renders without SEO attributes.
+ */
+export function resolveBlogCoverSeo(post: {
+  title?: string;
+  coverImageAlt?: string;
+  coverImageTitle?: string;
+}): { alt: string; title: string } {
+  const headline = post.title?.trim() || "TechForbs Engineering Blog";
+  const alt = post.coverImageAlt?.trim() || headline;
+  const title = post.coverImageTitle?.trim() || alt;
+  return { alt, title };
+}
+
+function escapeAttrValue(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Guarantees every inline `<img>` inside article HTML carries non-empty `alt`
+ * and `title` attributes without overwriting author-supplied values.
+ */
+export function ensureBlogInlineImagesSeo(html: string, fallbackText: string): string {
+  if (!html || !/<img\b/i.test(html)) return html;
+  const cleanFallback = fallbackText.trim().slice(0, 220) || "TechForbs blog graphic";
+
+  return html.replace(/<img\b([^>]*?)(\s*\/?)>/gi, (_full, attrsRaw: string, selfClose: string) => {
+    let attrs = attrsRaw;
+    const altMatch = /\balt\s*=\s*(["'])([\s\S]*?)\1/i.exec(attrs);
+    const titleMatch = /\btitle\s*=\s*(["'])([\s\S]*?)\1/i.exec(attrs);
+
+    const existingAlt = altMatch?.[2]?.trim() || "";
+    const existingTitle = titleMatch?.[2]?.trim() || "";
+
+    const resolvedAlt = existingAlt || existingTitle || cleanFallback;
+    const resolvedTitle = existingTitle || resolvedAlt;
+
+    if (!altMatch) {
+      attrs += ` alt="${escapeAttrValue(resolvedAlt)}"`;
+    } else if (!existingAlt) {
+      attrs = attrs.replace(
+        /\balt\s*=\s*(["'])([\s\S]*?)\1/i,
+        `alt="${escapeAttrValue(resolvedAlt)}"`
+      );
+    }
+
+    if (!titleMatch) {
+      attrs += ` title="${escapeAttrValue(resolvedTitle)}"`;
+    } else if (!existingTitle) {
+      attrs = attrs.replace(
+        /\btitle\s*=\s*(["'])([\s\S]*?)\1/i,
+        `title="${escapeAttrValue(resolvedTitle)}"`
+      );
+    }
+
+    return `<img${attrs}${selfClose}>`;
+  });
+}

@@ -48,6 +48,8 @@ export interface BlogPost {
   metaTitle: string;
   metaDescription: string;
   coverImage: string;
+  coverImageAlt?: string;
+  coverImageTitle?: string;
   excerpt: string;
   contentHtml: string;
   status?: BlogPostStatus;

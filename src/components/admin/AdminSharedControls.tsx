@@ -167,6 +167,12 @@ export function AdminImageField({
   onChange,
   placeholder = "/images/... or upload to MySQL",
   previewLayout = "compact",
+  altValue,
+  onAltChange,
+  altPlaceholder = "Descriptive alt text for SEO",
+  titleValue,
+  onTitleChange,
+  titlePlaceholder = "Image title attribute (hover & SEO)",
 }: {
   id: string;
   label: string;
@@ -181,10 +187,18 @@ export function AdminImageField({
   onChange: (url: string) => void;
   placeholder?: string;
   previewLayout?: "compact" | "featured";
+  altValue?: string;
+  onAltChange?: (alt: string) => void;
+  altPlaceholder?: string;
+  titleValue?: string;
+  onTitleChange?: (title: string) => void;
+  titlePlaceholder?: string;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const busy = uploadingKey === uploadKey;
   const isFeatured = previewLayout === "featured";
+  const resolvedAlt = altValue?.trim() || label;
+  const resolvedTitle = titleValue?.trim() || resolvedAlt;
 
   return (
     <div
@@ -224,8 +238,8 @@ export function AdminImageField({
             {value ? (
               <img
                 src={value}
-                alt={label}
-                title={label}
+                alt={resolvedAlt}
+                title={resolvedTitle}
                 width={800}
                 height={475}
                 className="tf-adm-upload-featured-img"
@@ -256,8 +270,8 @@ export function AdminImageField({
           {value ? (
             <img
               src={value}
-              alt={label}
-              title={label}
+              alt={resolvedAlt}
+              title={resolvedTitle}
               width={48}
               height={48}
               className="tf-adm-thumb"
@@ -273,6 +287,43 @@ export function AdminImageField({
             placeholder={placeholder}
             className="tf-adm-input"
           />
+        </div>
+      )}
+
+      {(onAltChange || onTitleChange) && (
+        <div className="tf-adm-grid-2">
+          {onAltChange && (
+            <div className="tf-adm-field">
+              <label className="tf-adm-label" htmlFor={`${id}-alt`}>
+                Image Alt Text (SEO)
+              </label>
+              <input
+                id={`${id}-alt`}
+                type="text"
+                value={altValue ?? ""}
+                onChange={(e) => onAltChange(e.target.value)}
+                placeholder={altPlaceholder}
+                maxLength={220}
+                className="tf-adm-input"
+              />
+            </div>
+          )}
+          {onTitleChange && (
+            <div className="tf-adm-field">
+              <label className="tf-adm-label" htmlFor={`${id}-title`}>
+                Image Title Attribute (SEO)
+              </label>
+              <input
+                id={`${id}-title`}
+                type="text"
+                value={titleValue ?? ""}
+                onChange={(e) => onTitleChange(e.target.value)}
+                placeholder={titlePlaceholder}
+                maxLength={220}
+                className="tf-adm-input"
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

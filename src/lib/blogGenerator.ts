@@ -625,6 +625,8 @@ export async function generateOriginalBlogDraft(
     metaTitle,
     metaDescription,
     coverImage: media.coverUrl,
+    coverImageAlt: `${cleanTopic} — TechForbs ${cleanCategory}`.slice(0, 220),
+    coverImageTitle: cleanTopic.slice(0, 220),
     excerpt,
     contentHtml: cleanHtml,
     status: "draft",

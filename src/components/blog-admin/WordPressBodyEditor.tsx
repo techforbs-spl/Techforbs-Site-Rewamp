@@ -13,6 +13,8 @@ interface WordPressBodyEditorProps {
   formattedDate: string;
   readMinutes: number;
   coverImage: string;
+  coverImageAlt?: string;
+  coverImageTitle?: string;
   onUploadInlineImage: (file: File) => Promise<string | null>;
 }
 
@@ -43,6 +45,8 @@ export function WordPressBodyEditor({
   formattedDate,
   readMinutes,
   coverImage,
+  coverImageAlt,
+  coverImageTitle,
   onUploadInlineImage,
 }: WordPressBodyEditorProps) {
   const [activeTab, setActiveTab] = useState<EditorTab>("visual");
@@ -196,11 +200,13 @@ export function WordPressBodyEditor({
       const uploaded = await onUploadInlineImage(file);
       if (uploaded) {
         setImageUrl(uploaded);
-        if (!imageAlt) {
-          const cleanName = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-          setImageAlt(cleanName);
-          setImageTitle(cleanName);
-        }
+        const cleanName = file.name
+          .replace(/\.[^.]+$/, "")
+          .replace(/[-_]+/g, " ")
+          .replace(/\s+\d{8,}$/, "")
+          .trim();
+        if (!imageAlt) setImageAlt(cleanName);
+        if (!imageTitle) setImageTitle(cleanName);
       } else {
         setInlineError("Upload failed. Please verify the file type and size (max 5 MB).");
       }
@@ -534,7 +540,7 @@ export function WordPressBodyEditor({
                 </div>
                 <div className="tf-adm-field">
                   <label className="tf-adm-label" htmlFor="wp-inline-img-alt">
-                    Alt Text (SEO Required)
+                    Image Alt Text (SEO)
                   </label>
                   <input
                     id="wp-inline-img-alt"
@@ -547,7 +553,7 @@ export function WordPressBodyEditor({
                 </div>
                 <div className="tf-adm-field">
                   <label className="tf-adm-label" htmlFor="wp-inline-img-title">
-                    Image Title Attribute
+                    Image Title Attribute (SEO)
                   </label>
                   <input
                     id="wp-inline-img-title"
@@ -641,8 +647,8 @@ export function WordPressBodyEditor({
             <div className="tf-wp-preview-cover">
               <img
                 src={coverImage}
-                alt={title || "Featured cover image"}
-                title={title || "Featured cover image"}
+                alt={coverImageAlt?.trim() || title || "Featured cover image"}
+                title={coverImageTitle?.trim() || coverImageAlt?.trim() || title || "Featured cover image"}
                 width={1200}
                 height={900}
               />

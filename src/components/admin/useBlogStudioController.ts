@@ -43,6 +43,8 @@ export function createBlankPostDraft(
     metaTitle: "",
     metaDescription: "",
     coverImage: defaultCover,
+    coverImageAlt: "",
+    coverImageTitle: "",
     excerpt: "",
     contentHtml:
       "<h2>Overview</h2><p>Start writing your TechForbs engineering insight or case guide here.</p>",
@@ -175,6 +177,8 @@ export function useBlogStudioController({
   const openExistingPostEditor = useCallback((post: BlogPost) => {
     setDraft({
       ...post,
+      coverImageAlt: post.coverImageAlt || "",
+      coverImageTitle: post.coverImageTitle || "",
       status: post.status === "draft" ? "draft" : "published",
       tags: Array.isArray(post.tags) ? [...post.tags] : [],
       faqTitle: post.faqTitle || "",
@@ -195,6 +199,8 @@ export function useBlogStudioController({
       slug: normalizeBlogSlug(`${post.slug}-copy`),
       date: today,
       formattedDate: formatBlogDate(today),
+      coverImageAlt: post.coverImageAlt || "",
+      coverImageTitle: post.coverImageTitle || "",
       status: "draft",
       tags: Array.isArray(post.tags) ? [...post.tags] : [],
       faqTitle: post.faqTitle || "",
@@ -297,6 +303,8 @@ export function useBlogStudioController({
         if (data.source && onSourceSync) onSourceSync(data.source);
         setDraft({
           ...data.post,
+          coverImageAlt: data.post.coverImageAlt || "",
+          coverImageTitle: data.post.coverImageTitle || "",
           tags: data.post.tags ?? [],
           faqTitle: data.post.faqTitle || "",
           faqs: Array.isArray(data.post.faqs)

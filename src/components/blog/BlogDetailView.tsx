@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { BlogPost } from "@/data/blogPosts";
-import { stripHtmlToText } from "@/lib/blogHelpers";
+import { resolveBlogCoverSeo, stripHtmlToText } from "@/lib/blogHelpers";
 import { BlogFaqSection } from "./BlogFaqSection";
 import { BlogReadingEnhancer, type TocHeadingItem } from "./BlogReadingEnhancer";
 
@@ -125,6 +125,7 @@ export function BlogDetailView({
 }: BlogDetailViewProps) {
   const templateId = post.templateId ?? "classic";
   const coverDims = getCoverAspectDimensions(post.coverImage);
+  const coverSeo = resolveBlogCoverSeo(post);
   const { html: enrichedHtml, headings } = prepareArticleHtmlAndToc(post.contentHtml);
 
   let articleView: React.ReactNode;
@@ -166,8 +167,8 @@ export function BlogDetailView({
             <div className="tf-tpl-mag-hero-cover">
               <img
                 src={post.coverImage}
-                alt={post.title}
-                title={post.title}
+                alt={coverSeo.alt}
+                title={coverSeo.title}
                 width={coverDims.width}
                 height={coverDims.height}
                 loading="eager"
@@ -247,8 +248,8 @@ export function BlogDetailView({
           <div className="tf-tpl-bp-cover">
             <img
               src={post.coverImage}
-              alt={post.title}
-              title={post.title}
+              alt={coverSeo.alt}
+              title={coverSeo.title}
               width={coverDims.width}
               height={coverDims.height}
               loading="eager"
@@ -299,8 +300,8 @@ export function BlogDetailView({
           <div className="tf-tpl-exec-cover-frame">
             <img
               src={post.coverImage}
-              alt={post.title}
-              title={post.title}
+              alt={coverSeo.alt}
+              title={coverSeo.title}
               width={coverDims.width}
               height={coverDims.height}
               loading="eager"
@@ -383,8 +384,8 @@ export function BlogDetailView({
           <DraftBanner isDraftPreview={isDraftPreview} />
           <img
             src={post.coverImage}
-            alt={post.title}
-            title={post.title}
+            alt={coverSeo.alt}
+            title={coverSeo.title}
             width={coverDims.width}
             height={coverDims.height}
             loading="eager"
@@ -410,6 +411,7 @@ export function BlogDetailView({
           <div className="tf-tpl-related-grid">
             {relatedPosts.slice(0, 3).map((rel) => {
               const relDims = getCoverAspectDimensions(rel.coverImage);
+              const relSeo = resolveBlogCoverSeo(rel);
               return (
                 <Link
                   key={rel.slug}
@@ -418,8 +420,8 @@ export function BlogDetailView({
                 >
                   <img
                     src={rel.coverImage}
-                    alt={rel.title}
-                    title={rel.title}
+                    alt={relSeo.alt}
+                    title={relSeo.title}
                     width={relDims.width}
                     height={relDims.height}
                     loading="lazy"

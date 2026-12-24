@@ -144,6 +144,7 @@ interface PageMetadataInput {
   keywords?: string[];
   type?: "website" | "article";
   image?: string;
+  imageAlt?: string;
   noIndex?: boolean;
 }
 
@@ -157,6 +158,7 @@ export function buildPageMetadata({
   keywords,
   type = "website",
   image = "/images/hero/hero-section-image-extended.webp",
+  imageAlt,
   noIndex = false,
 }: PageMetadataInput): Metadata {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -208,7 +210,7 @@ export function buildPageMetadata({
       title,
       description,
       url: canonicalUrl,
-      images: [{ url: image, alt: title }],
+      images: [{ url: image, alt: imageAlt || title }],
     },
     twitter: {
       card: "summary_large_image",

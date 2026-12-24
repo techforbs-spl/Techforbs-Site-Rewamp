@@ -17,6 +17,7 @@ import {
 } from "@/data/blogTemplates";
 import { isMysqlConfigured } from "@/lib/mysql";
 import {
+  ensureBlogInlineImagesSeo,
   estimateReadMinutes,
   extractBlogExcerpt,
   formatBlogDate,
@@ -101,6 +102,14 @@ function normalizeBlogPost(raw: BlogPost): BlogPost {
     ? templateCandidate
     : "classic";
   const faqs = sanitizeBlogFaqs(raw.faqs);
+  const coverImageAlt =
+    typeof raw.coverImageAlt === "string" && raw.coverImageAlt.trim()
+      ? raw.coverImageAlt.trim().slice(0, 220)
+      : undefined;
+  const coverImageTitle =
+    typeof raw.coverImageTitle === "string" && raw.coverImageTitle.trim()
+      ? raw.coverImageTitle.trim().slice(0, 220)
+      : undefined;
   const faqTitle =
     typeof raw.faqTitle === "string" && raw.faqTitle.trim()
       ? raw.faqTitle.trim().slice(0, 160)
@@ -118,6 +127,8 @@ function normalizeBlogPost(raw: BlogPost): BlogPost {
       Number.isFinite(raw.readMinutes) && raw.readMinutes > 0
         ? Math.round(raw.readMinutes)
         : estimateReadMinutes(raw.contentHtml),
+    ...(coverImageAlt ? { coverImageAlt } : {}),
+    ...(coverImageTitle ? { coverImageTitle } : {}),
     ...(faqTitle ? { faqTitle } : {}),
     faqs,
   };
@@ -402,7 +413,16 @@ export function validateBlogPostInput(
     typeof input.coverImage === "string" ? input.coverImage.trim() : "";
   const rawHtml =
     typeof input.contentHtml === "string" ? input.contentHtml : "";
-  const contentHtml = sanitizeBlogHtml(rawHtml);
+  const sanitizedHtml = sanitizeBlogHtml(rawHtml);
+  const contentHtml = ensureBlogInlineImagesSeo(sanitizedHtml, title);
+  const coverImageAlt =
+    typeof input.coverImageAlt === "string" && input.coverImageAlt.trim()
+      ? input.coverImageAlt.trim().slice(0, 220)
+      : undefined;
+  const coverImageTitle =
+    typeof input.coverImageTitle === "string" && input.coverImageTitle.trim()
+      ? input.coverImageTitle.trim().slice(0, 220)
+      : undefined;
   const plainText = stripHtmlToText(contentHtml);
   const rawExcerpt = typeof input.excerpt === "string" ? input.excerpt.trim() : "";
   const rawMetaTitle =
@@ -540,6 +560,8 @@ export function validateBlogPostInput(
       metaTitle,
       metaDescription,
       coverImage,
+      ...(coverImageAlt ? { coverImageAlt } : {}),
+      ...(coverImageTitle ? { coverImageTitle } : {}),
       excerpt,
       contentHtml,
       status,

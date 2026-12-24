@@ -135,6 +135,8 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
           if (result.source && onSourceSync) onSourceSync(result.source);
           setDraft({
             ...result.post,
+            coverImageAlt: result.post.coverImageAlt || "",
+            coverImageTitle: result.post.coverImageTitle || "",
             tags: Array.isArray(result.post.tags) ? [...result.post.tags] : [],
             faqTitle: result.post.faqTitle || "",
             faqs: Array.isArray(result.post.faqs)
@@ -371,6 +373,12 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
                 onChange={(url) => updateDraftField("coverImage", url)}
                 placeholder="/api/blog/media/... or /images/..."
                 previewLayout="featured"
+                altValue={draft.coverImageAlt || ""}
+                onAltChange={(alt) => updateDraftField("coverImageAlt", alt)}
+                altPlaceholder="e.g. Technical e-commerce checkout errors (defaults to headline if blank)"
+                titleValue={draft.coverImageTitle || ""}
+                onTitleChange={(t) => updateDraftField("coverImageTitle", t)}
+                titlePlaceholder="e.g. Beyond Cart Abandonment Cover (defaults to alt text if blank)"
               />
 
               <div className="tf-adm-field">
@@ -411,6 +419,8 @@ export default function AdminBlogStudioPanel({ blog }: { blog: BlogStudioControl
               formattedDate={draft.formattedDate || formatBlogDate(draft.date)}
               readMinutes={draft.readMinutes}
               coverImage={draft.coverImage}
+              coverImageAlt={draft.coverImageAlt}
+              coverImageTitle={draft.coverImageTitle}
               onUploadInlineImage={(file) => postBlogUploadFile(file, "blog-inline")}
             />
           </AdminCard>

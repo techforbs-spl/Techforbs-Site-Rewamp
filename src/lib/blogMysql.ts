@@ -165,6 +165,8 @@ interface BlogExtrasPayload {
   copyrightNotice?: string;
   researchSources?: BlogResearchSource[];
   generationMeta?: BlogGenerationMeta;
+  coverImageAlt?: string;
+  coverImageTitle?: string;
   faqTitle?: string;
   faqs?: BlogFaqItem[];
 }
@@ -189,6 +191,12 @@ function serializeExtrasJson(post: BlogPost): string | null {
     payload.researchSources = post.researchSources;
   }
   if (post.generationMeta) payload.generationMeta = post.generationMeta;
+  if (post.coverImageAlt && post.coverImageAlt.trim()) {
+    payload.coverImageAlt = post.coverImageAlt.trim().slice(0, 220);
+  }
+  if (post.coverImageTitle && post.coverImageTitle.trim()) {
+    payload.coverImageTitle = post.coverImageTitle.trim().slice(0, 220);
+  }
   if (post.faqTitle && post.faqTitle.trim()) {
     payload.faqTitle = post.faqTitle.trim().slice(0, 160);
   }
@@ -213,6 +221,14 @@ function rowToBlogPost(row: BlogPostRow): BlogPost {
     : "classic";
   const extras = parseExtrasJson(row.extras_json);
   const cleanFaqs = sanitizeBlogFaqs(extras.faqs);
+  const coverImageAlt =
+    typeof extras.coverImageAlt === "string" && extras.coverImageAlt.trim()
+      ? extras.coverImageAlt.trim().slice(0, 220)
+      : undefined;
+  const coverImageTitle =
+    typeof extras.coverImageTitle === "string" && extras.coverImageTitle.trim()
+      ? extras.coverImageTitle.trim().slice(0, 220)
+      : undefined;
   const faqTitle =
     typeof extras.faqTitle === "string" && extras.faqTitle.trim()
       ? extras.faqTitle.trim().slice(0, 160)
@@ -229,6 +245,8 @@ function rowToBlogPost(row: BlogPostRow): BlogPost {
     metaTitle: row.meta_title,
     metaDescription: row.meta_description,
     coverImage: row.cover_image,
+    ...(coverImageAlt ? { coverImageAlt } : {}),
+    ...(coverImageTitle ? { coverImageTitle } : {}),
     excerpt: row.excerpt,
     contentHtml: row.content_html,
     status,

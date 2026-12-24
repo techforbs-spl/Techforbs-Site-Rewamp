@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import type { BlogIndexTemplateId, BlogPost } from "@/data/blogPosts";
+import { resolveBlogCoverSeo } from "@/lib/blogHelpers";
 
 interface BlogIndexViewProps {
   posts: BlogPost[];
@@ -86,42 +87,45 @@ export function BlogIndexView({
           </div>
         )}
 
-        {templateId === "magazine-featured" && leadPost && (
-          <Link href={`/blog/${leadPost.slug}`} className="tf-blog-featured-card">
-            <div
-              className={`tf-blog-featured-media${
-                isSvgAsset(leadPost.coverImage) ? " is-svg-cover" : ""
-              }`}
-            >
-              <img
-                src={leadPost.coverImage}
-                alt={leadPost.title}
-                title={leadPost.title}
-                {...getCoverAspectDimensions(leadPost.coverImage)}
-                loading="eager"
-              />
-            </div>
-
-            <div className="tf-blog-featured-body">
-              <div className="tf-blog-badge-row">
-                <span className="tf-blog-cat-chip">{leadPost.category}</span>
-                <span>Featured · {leadPost.formattedDate}</span>
-                <span>·</span>
-                <span>{leadPost.readMinutes} min. read</span>
+        {templateId === "magazine-featured" && leadPost && (() => {
+          const leadSeo = resolveBlogCoverSeo(leadPost);
+          return (
+            <Link href={`/blog/${leadPost.slug}`} className="tf-blog-featured-card">
+              <div
+                className={`tf-blog-featured-media${
+                  isSvgAsset(leadPost.coverImage) ? " is-svg-cover" : ""
+                }`}
+              >
+                <img
+                  src={leadPost.coverImage}
+                  alt={leadSeo.alt}
+                  title={leadSeo.title}
+                  {...getCoverAspectDimensions(leadPost.coverImage)}
+                  loading="eager"
+                />
               </div>
 
-              <h2 className="tf-blog-featured-title">{leadPost.title}</h2>
-              <p className="tf-blog-featured-excerpt">{leadPost.excerpt}</p>
+              <div className="tf-blog-featured-body">
+                <div className="tf-blog-badge-row">
+                  <span className="tf-blog-cat-chip">{leadPost.category}</span>
+                  <span>Featured · {leadPost.formattedDate}</span>
+                  <span>·</span>
+                  <span>{leadPost.readMinutes} min. read</span>
+                </div>
 
-              <div className="tf-blog-read-cta">
-                <span>Read full article</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M9 6L15 12L9 18" stroke="#00d2ff" strokeWidth="2.2" />
-                </svg>
+                <h2 className="tf-blog-featured-title">{leadPost.title}</h2>
+                <p className="tf-blog-featured-excerpt">{leadPost.excerpt}</p>
+
+                <div className="tf-blog-read-cta">
+                  <span>Read full article</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 6L15 12L9 18" stroke="#00d2ff" strokeWidth="2.2" />
+                  </svg>
+                </div>
               </div>
-            </div>
-          </Link>
-        )}
+            </Link>
+          );
+        })()}
 
         {templateId === "editorial-stream" ? (
           <div
@@ -132,6 +136,7 @@ export function BlogIndexView({
           >
             {filteredPosts.map((post) => {
               const dims = getCoverAspectDimensions(post.coverImage);
+              const coverSeo = resolveBlogCoverSeo(post);
               return (
                 <article
                   key={post.slug}
@@ -153,8 +158,8 @@ export function BlogIndexView({
                       <img
                         itemProp="image"
                         src={post.coverImage}
-                        alt={post.title}
-                        title={post.title}
+                        alt={coverSeo.alt}
+                        title={coverSeo.title}
                         width={dims.width}
                         height={dims.height}
                         loading="lazy"
@@ -198,6 +203,7 @@ export function BlogIndexView({
           >
             {gridPosts.map((post) => {
               const dims = getCoverAspectDimensions(post.coverImage);
+              const coverSeo = resolveBlogCoverSeo(post);
               return (
                 <article
                   key={post.slug}
@@ -220,8 +226,8 @@ export function BlogIndexView({
                       <img
                         itemProp="image"
                         src={post.coverImage}
-                        alt={post.title}
-                        title={post.title}
+                        alt={coverSeo.alt}
+                        title={coverSeo.title}
                         width={dims.width}
                         height={dims.height}
                         loading="lazy"
